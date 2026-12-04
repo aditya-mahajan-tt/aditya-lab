@@ -8,9 +8,13 @@ test.describe("homepage tour", () => {
 
     await page.goto("/");
     const prompt = page.getByRole("region", { name: "Site tour" });
-    // Held back until the visitor scrolls, so it never covers the hero.
+    // Held back until the hero has left the viewport, so it never covers the CTAs.
     await expect(prompt).toBeHidden();
-    await page.mouse.wheel(0, 400);
+    await page.mouse.wheel(0, 200);
+    await expect(prompt).toBeHidden();
+    await page
+      .locator('section[aria-labelledby="hero-heading"]')
+      .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 1));
     await expect(prompt).toBeVisible();
     await prompt.getByRole("button", { name: "Not now" }).click();
     await expect(prompt).toBeHidden();

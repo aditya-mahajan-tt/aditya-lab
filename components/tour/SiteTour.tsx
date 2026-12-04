@@ -43,12 +43,17 @@ export function SiteTour() {
 
   const onHome = pathname === "/";
 
-  // One-time chip, held back until the first scroll so it never covers the
-  // hero (name, tagline, CTAs) on first paint. Marked seen as soon as it is
-  // shown, so a visitor who ignores it is not nagged on the next page view.
+  // One-time chip, held back until the hero has scrolled fully out of view:
+  // the hero has its own tour button, and the chip must never sit on the
+  // name, tagline or CTAs. Marked seen as soon as it is shown, so a visitor
+  // who ignores it is not nagged on the next page view.
   useEffect(() => {
     if (!onHome || !bootComplete) return;
-    const show = () => {
+    const hero = document.querySelector('section[aria-labelledby="hero-heading"]');
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting !== false) return;
+      observer.disconnect();
       try {
         if (localStorage.getItem(SEEN_KEY)) return;
         localStorage.setItem(SEEN_KEY, "1");
@@ -56,9 +61,9 @@ export function SiteTour() {
       } catch {
         // Storage blocked: skip the chip; the hero button still works.
       }
-    };
-    window.addEventListener("scroll", show, { once: true, passive: true });
-    return () => window.removeEventListener("scroll", show);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, [onHome, bootComplete]);
 
   useEffect(() => {
@@ -139,7 +144,7 @@ export function SiteTour() {
       <div
         role="region"
         aria-label="Site tour"
-        className="fixed inset-x-4 bottom-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-sm border border-accent bg-surface p-3 sm:right-auto sm:max-w-md"
+        className="fixed inset-x-4 bottom-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-sm border border-accent bg-surface p-3 sm:left-auto sm:max-w-md"
         style={{ zIndex: "var(--z-sticky)" }}
       >
         <p className="min-w-0 flex-1 basis-56 text-sm text-text">{tourPrompt.chip}</p>
