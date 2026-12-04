@@ -9,7 +9,7 @@ import { BootSequence } from "@/components/hero/BootSequence";
 import { LabEnvironmentStage } from "@/components/lab/LabEnvironmentStage";
 import { RevealText } from "@/components/effects/RevealText";
 import { MagneticLink } from "@/components/effects/MagneticButton";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ProjectShutter } from "@/components/projects/ProjectShutter";
 
 /**
  * PLAN.md Phase 5. The homepage stands alone: hero, then a compressed
@@ -92,13 +92,7 @@ export default function HomePage() {
               </h2>
             </RevealText>
 
-            <ul className="mt-10 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((project) => (
-                <li key={project.slug} className="bg-surface">
-                  <ProjectCard project={project} />
-                </li>
-              ))}
-            </ul>
+            <ProjectShutter projects={featured} />
           </div>
         </section>
 
