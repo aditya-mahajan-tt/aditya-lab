@@ -115,7 +115,7 @@ Rules:
 --space-12: 3rem;    --space-16: 4rem;    --space-24: 6rem;
 --space-32: 8rem;    --space-48: 12rem;
 
---container:      1280px;
+--container:      1536px;
 --container-prose:  680px;
 --gutter: clamp(1.25rem, 4vw, 4rem);
 
