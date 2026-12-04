@@ -10,6 +10,8 @@ import { LabEnvironmentStage } from "@/components/lab/LabEnvironmentStage";
 import { RevealText } from "@/components/effects/RevealText";
 import { MagneticLink } from "@/components/effects/MagneticButton";
 import { ProjectShutter } from "@/components/projects/ProjectShutter";
+import { MiniBrain } from "@/components/thinking/MiniBrain";
+import { MiniIdentityHub } from "@/components/about/MiniIdentityHub";
 
 /**
  * PLAN.md Phase 5. The homepage stands alone: hero, then a compressed
@@ -97,7 +99,7 @@ export default function HomePage() {
         </section>
 
         <section className="section border-t border-border" aria-labelledby="thinking-heading">
-          <div className="container-lab">
+          <div className="container-lab lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-center lg:gap-16">
             <RevealText>
               <p className="label mb-4">03 — THINKING</p>
               <h2 id="thinking-heading" className="text-[length:var(--text-2xl)]">
@@ -114,11 +116,15 @@ export default function HomePage() {
                 See the framework →
               </Link>
             </RevealText>
+            {/* Decorative thumbnail; desktop only, the full version lives on its page. */}
+            <RevealText className="hidden lg:block" delay={0.1}>
+              <MiniBrain stepCount={thinking.steps.length} />
+            </RevealText>
           </div>
         </section>
 
         <section className="section border-t border-border" aria-labelledby="about-heading">
-          <div className="container-lab">
+          <div className="container-lab lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-center lg:gap-16">
             <RevealText>
               <p className="label mb-4">04 — ABOUT</p>
               <h2 id="about-heading" className="text-[length:var(--text-2xl)]">
@@ -134,6 +140,10 @@ export default function HomePage() {
               >
                 Full background →
               </Link>
+            </RevealText>
+            {/* Decorative thumbnail; desktop only, the full version lives on its page. */}
+            <RevealText className="hidden lg:block" delay={0.1}>
+              <MiniIdentityHub labels={about.progression.map((s) => s.label)} />
             </RevealText>
           </div>
         </section>
