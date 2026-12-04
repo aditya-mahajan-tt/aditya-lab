@@ -349,3 +349,18 @@ test("homepage lists work separately from projects", async ({ page }) => {
   const projects = page.getByRole("region", { name: "Selected projects" });
   await expect(projects.locator('a[href="/work/turbotork"]')).toHaveCount(0);
 });
+
+test("homepage project strips: keyboard focus opens a strip, Enter then follows it", async ({ page }) => {
+  await page.goto("/");
+  const strips = page.getByRole("region", { name: "Selected projects" }).locator(".shutter-item");
+  await expect(strips).toHaveCount(4);
+  await expect(strips.nth(0)).toHaveAttribute("data-active", "true");
+
+  await strips.nth(0).locator("a").focus();
+  await page.keyboard.press("Tab");
+  await expect(strips.nth(1)).toHaveAttribute("data-active", "true");
+  await expect(strips.nth(0)).toHaveAttribute("data-active", "false");
+
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/leadiq$/);
+});
