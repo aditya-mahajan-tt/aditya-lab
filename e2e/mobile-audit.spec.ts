@@ -53,9 +53,11 @@ test("no interactive element renders under 44px in either dimension at 375px", a
         // non-hit-testable content. checkVisibility() correctly reports false
         // for it; fall back to the cruder checks where it's unsupported.
         const checkable = el as unknown as { checkVisibility?: () => boolean };
-        if (typeof checkable.checkVisibility === "function" && !checkable.checkVisibility()) return false;
+        if (typeof checkable.checkVisibility === "function" && !checkable.checkVisibility())
+          return false;
         const style = getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return false;
+        if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")
+          return false;
         const rect = el.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0;
       };
@@ -65,10 +67,16 @@ test("no interactive element renders under 44px in either dimension at 375px", a
         // sr-only elements (skip link, visually-hidden form controls paired
         // with a visible label) are intentionally smaller than 44px until
         // focused — not a tap-target defect.
-        if (getComputedStyle(el).position === "absolute" && el.className.toString().includes("sr-only")) continue;
+        if (
+          getComputedStyle(el).position === "absolute" &&
+          el.className.toString().includes("sr-only")
+        )
+          continue;
         const rect = el.getBoundingClientRect();
         if (rect.height < 44 || rect.width < 44) {
-          bad.push(`${el.tagName.toLowerCase()} "${(el.textContent || "").trim().slice(0, 30)}" ${Math.round(rect.width)}x${Math.round(rect.height)}`);
+          bad.push(
+            `${el.tagName.toLowerCase()} "${(el.textContent || "").trim().slice(0, 30)}" ${Math.round(rect.width)}x${Math.round(rect.height)}`,
+          );
         }
       }
       return bad;
@@ -82,7 +90,9 @@ test("no interactive element renders under 44px in either dimension at 375px", a
   expect(offenders, offenders.join("\n")).toEqual([]);
 });
 
-test("the command palette trigger is hidden at 375px but Ctrl+K still opens it", async ({ page }) => {
+test("the command palette trigger is hidden at 375px but Ctrl+K still opens it", async ({
+  page,
+}) => {
   await page.goto("/");
 
   await expect(page.getByRole("button", { name: "Open command palette" })).toBeHidden();
@@ -100,7 +110,9 @@ test("MENU carries the same border as its header siblings at 375px", async ({ pa
   // "doesn't". borderTopWidth is the property Tailwind's `border` utility
   // actually changes (0px -> 1px), so it's the one that can fail if the
   // border is ever removed.
-  const menuBorderWidth = await page.locator("header summary").evaluate((el) => getComputedStyle(el).borderTopWidth);
+  const menuBorderWidth = await page
+    .locator("header summary")
+    .evaluate((el) => getComputedStyle(el).borderTopWidth);
   const askBorderWidth = await page
     .getByRole("button", { name: "Open Ask the Lab" })
     .evaluate((el) => getComputedStyle(el).borderTopWidth);
@@ -108,18 +120,25 @@ test("MENU carries the same border as its header siblings at 375px", async ({ pa
   expect(menuBorderWidth).toBe(askBorderWidth);
 });
 
-test("the mobile menu opens directly into content, without a large empty band above it", async ({ page }) => {
+test("the mobile menu opens directly into content, without a large empty band above it", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.locator("header summary").click();
 
   const panel = page.locator('nav[aria-label="Full site"]');
   await expect(panel).toBeVisible();
 
-  const firstItemTop = await panel.locator("a").first().evaluate((el) => el.getBoundingClientRect().top);
+  const firstItemTop = await panel
+    .locator("a")
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top);
   expect(firstItemTop, "first nav item starts too far down the viewport").toBeLessThan(180);
 });
 
-test("the full mobile menu is compact enough that CONTACT and RESUME are within a short scroll", async ({ page }) => {
+test("the full mobile menu is compact enough that CONTACT and RESUME are within a short scroll", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.locator("header summary").click();
 
@@ -137,7 +156,9 @@ test("the full mobile menu is compact enough that CONTACT and RESUME are within 
   await expect(resumeLink).toBeVisible();
 });
 
-test("the Strategy Wall diagram renders as a real SVG (not a text list) at 375px", async ({ page }) => {
+test("the Strategy Wall diagram renders as a real SVG (not a text list) at 375px", async ({
+  page,
+}) => {
   await page.goto("/systems", { waitUntil: "networkidle" });
 
   const strategySection = page.locator("section", { hasText: "Strategy Wall" }).first();
@@ -148,10 +169,14 @@ test("the Strategy Wall diagram renders as a real SVG (not a text list) at 375px
   expect(nodeCount).toBeGreaterThanOrEqual(6); // MARKET, SEGMENTATION, ICP, POSITIONING, CHANNEL, GTM
 
   await mobileFigure.locator("g").first().click();
-  await expect(strategySection.locator("figcaption").last()).not.toHaveText("Tap a stage for detail.");
+  await expect(strategySection.locator("figcaption").last()).not.toHaveText(
+    "Tap a stage for detail.",
+  );
 });
 
-test("the goSTOPS process diagram renders on the project detail page at 375px", async ({ page }) => {
+test("the goSTOPS process diagram renders on the project detail page at 375px", async ({
+  page,
+}) => {
   await page.goto("/projects/gostops-gtm", { waitUntil: "networkidle" });
 
   const figures = page.locator("figure");
@@ -162,16 +187,25 @@ test("the goSTOPS process diagram renders on the project detail page at 375px", 
   expect(nodeCount).toBe(5); // PROBLEM, RESEARCH, SEGMENTATION, STRATEGY, EXECUTION
 });
 
-test("every orbital hero body is a real, working link even with JavaScript disabled", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+test("every orbital hero body is a real, working link even with JavaScript disabled", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 375, height: 812 },
+  });
   const page = await context.newPage();
   await page.goto("/");
 
   // 5 skill groups + 8 projects (Turbotork included) + 1 work entry (Accordion) + 1 experiment = 15.
   // This asserted 11 while main already had 6 projects (real count 12), so it was stale before the projects restructure.
-  const links = page.locator("h2:has-text('What I work on, by discipline') ~ * a, h2:has-text('What I work on, by discipline') + * a");
+  const links = page.locator(
+    "h2:has-text('What I work on, by discipline') ~ * a, h2:has-text('What I work on, by discipline') + * a",
+  );
   const hrefs = await page.evaluate(() => {
-    const heading = [...document.querySelectorAll("h2")].find((h) => h.textContent === "What I work on, by discipline");
+    const heading = [...document.querySelectorAll("h2")].find(
+      (h) => h.textContent === "What I work on, by discipline",
+    );
     const container = heading?.parentElement;
     return container ? [...container.querySelectorAll("a")].map((a) => a.getAttribute("href")) : [];
   });
@@ -198,166 +232,71 @@ test("every orbital hero body is a real, working link even with JavaScript disab
   await context.close();
 });
 
-test("the SVG orbital hero renders 15 real, focusable, distinctly-positioned bodies", async ({ page }) => {
-  // The stage's idle `core-rotate` animation (48s/rotation, globals.css)
-  // never stops moving, which makes Playwright's hover-stability check
-  // spin forever waiting for the target to settle. Freezing motion here
-  // mirrors the same fix already used elsewhere in this suite
-  // (e2e/smoke.spec.ts, e2e/webgl.spec.ts) for the identical animation —
-  // globals.css's prefers-reduced-motion rule sets animation-duration to
-  // ~0, so this only removes motion, not the geometry under test.
+test("the web has 15 distinct keyboard and pointer destinations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-
-  const stageLinks = page.locator(".core-dom a");
-  await expect(stageLinks).toHaveCount(15);
-
-  // Turbotork spans all three planes — layoutBodyAngles lands it at 0°,
-  // the point equidistant from AI (-90°), PRODUCT (30°) and BUSINESS
-  // (150°). Confirm its aria-label marks it as spanning.
-  const turbotorkLink = page.locator('.core-dom a[href="/work/turbotork"]');
-  await expect(turbotorkLink).toHaveAttribute("aria-label", /spans multiple planes/);
-
-  // Hovering the Kensara AI body (business+product) updates the caption row.
-  // Target the body's marker <rect> specifically, not the wrapping <a>'s
-  // full bounding box: that box also spans the thin connector <line> back
-  // to the core, and its geometric center can land on unpainted SVG space
-  // (SVG child shapes only accept pointer events over actual paint), which
-  // would make Playwright report the ancestor <svg> as intercepting.
-  // .last() picks the small visible marker rect, not the invisible,
-  // larger 44px-minimum hit-target rect that precedes it in the DOM.
-  const kensaraLink = page.locator('.core-dom a[href="/projects/kensara-ai-gtm"]');
-  await kensaraLink.locator("rect").last().hover();
-  // The sr-only accessible link list (Task 4) also contains "Kensara AI"
-  // text, so match on the em-dash the caption row alone renders, not a
-  // bare substring.
-  await expect(page.getByText("Kensara AI —", { exact: false })).toBeVisible();
+  const nodes = page.locator(".core-dom a");
+  await expect(nodes).toHaveCount(15);
+  const targets = await nodes.evaluateAll((links) =>
+    links.map((link) => {
+      const rect = link.getBoundingClientRect();
+      return (
+        document
+          .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+          ?.closest("a") === link
+      );
+    }),
+  );
+  expect(targets.every(Boolean)).toBe(true);
+  const feature = page.locator('.web-node[href="/work/turbotork"]');
+  await expect(feature).toHaveAttribute("aria-label", /ai, product, business/);
+  await feature.focus();
+  await expect(feature).toBeFocused();
+  expect(await feature.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
 });
 
-test("hovering a hero body never moves the diagram (caption is fixed-height)", async ({ page }) => {
+test("the web stays in place when inspecting each star", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => {
-    sessionStorage.setItem("aditya-lab:booted", "1");
-    localStorage.setItem("aditya-lab:tour-seen", "1");
-  });
   await page.goto("/", { waitUntil: "networkidle" });
-
-  const core = page.locator('[data-tour="core"]');
-  const before = await core.boundingBox();
-  expect(before).not.toBeNull();
-
-  const links = page.locator("svg.core-dom a");
-  const n = await links.count();
-  expect(n).toBeGreaterThan(0);
-  for (let i = 0; i < n; i++) {
-    const box = await links.nth(i).locator("rect").last().boundingBox();
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await page.waitForTimeout(200);
-    const after = await core.boundingBox();
-    expect(Math.abs(after!.y - before!.y), `body ${i} y`).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(after!.height - before!.height), `body ${i} height`).toBeLessThanOrEqual(0.5);
-    await page.mouse.move(2, 2);
+  const field = page.locator(".web-field");
+  const before = await field.boundingBox();
+  for (const a of await field.getByRole("link").all()) {
+    await a.focus();
+    await expect(page.locator(".web-hint")).toContainText(" — ");
+    expect(await field.boundingBox()).toEqual(before);
   }
 });
 
-test("every SVG orbital body remains keyboard-reachable and shows a visible focus state", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  const firstBody = page.locator(".core-dom a").first();
-  await firstBody.focus();
-  await expect(firstBody).toBeFocused();
-  const outline = await firstBody.evaluate((el) => getComputedStyle(el).outlineStyle);
-  expect(outline).not.toBe("none");
-});
-
-test("the mobile plane tabs are 44px, filter dimmed bodies, and keep spanning bodies visible", async ({
-  page,
-  browserName,
-}) => {
-  // Scope note (see the SVG-layer test below for the full explanation):
-  // headless Chromium rasterises WebGL through SwiftShader, so lib/quality
-  // auto-declines and .core-dom stays live. Headless WebKit's WebGL is real,
-  // so the 3D layer actually mounts and correctly suppresses .core-dom
-  // (tabindex -1 on every link, not just the plane-dimmed ones) in favour of
-  // the 3D layer's own always-in-DOM accessible link list.
-  test.skip(browserName === "webkit", "assumes the Chromium SwiftShader auto-decline keeps .core-dom live");
-  await page.goto("/", { waitUntil: "networkidle" });
-
-  const tabs = page.getByRole("tab");
-  await expect(tabs).toHaveCount(3);
-  for (const tab of await tabs.all()) {
-    const box = await tab.boundingBox();
-    expect(box?.height, "tab height").toBeGreaterThanOrEqual(44);
-  }
-
-  const productTab = page.getByRole("tab", { name: "PRODUCT" });
-  await productTab.click();
-  await expect(productTab).toHaveAttribute("aria-selected", "true");
-
-  // AUTOMATE (product-only) should be tabbable; INTELLIGENCE (ai-only) should not.
-  const automateLink = page.locator('.core-dom a[href="/systems?capability=AUTOMATE#neural-heading"]');
-  const kensaraLink = page.locator('.core-dom a[href="/projects/kensara-ai-gtm"]');
-  await expect(kensaraLink).toHaveAttribute("tabindex", "0"); // spans product+business — stays visible/tabbable
-});
-
-test("every multi-plane body stays undimmed and tabbable on all three mobile tabs", async ({ page, browserName }) => {
-  // Scope note: same Chromium-SwiftShader-vs-WebKit-real-WebGL dependency as
-  // the plane-tabs test above — see its comment and the SVG-layer test below.
-  test.skip(browserName === "webkit", "assumes the Chromium SwiftShader auto-decline keeps .core-dom live");
-  // Regression guard: an earlier version of the per-body dimmed formula
-  // (`!body.planes.includes(activePlane)`) only exempted a spanning body
-  // from dimming when the ACTIVE tab happened to be one of its OWN planes —
-  // so a 2-plane body still dimmed (and lost its tab stop) on the one tab
-  // outside its plane set. Only Turbotork (spanning all three planes)
-  // accidentally satisfied "multi-plane bodies remain visible on every
-  // tab" by coincidence. This checks all four multi-plane bodies across
-  // all three tabs, per docs/superpowers/plans/2026-09-07-orbital-hero.md.
-  await page.goto("/", { waitUntil: "networkidle" });
-
-  const spanningHrefs = [
-    "/work/turbotork", // ai + product + business
-    "/projects/kensara-ai-gtm", // business + product
-    "/projects/adda-d2c", // product + business
-    "/experiments/ai-lead-generation-engine", // ai + product
-  ];
-
-  for (const tabName of ["AI", "PRODUCT", "BUSINESS"]) {
-    const tab = page.getByRole("tab", { name: tabName });
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-selected", "true");
-
-    for (const href of spanningHrefs) {
-      const link = page.locator(`.core-dom a[href="${href}"]`);
-      await expect(link, `${href} should stay tabbable on the ${tabName} tab`).toHaveAttribute("tabindex", "0");
+test("discipline filters expose only matching stars and index entries", async ({ page }) => {
+  await page.goto("/");
+  const group = page.getByRole("group", { name: "Filter destinations" });
+  for (const [name, count] of [
+    ["AI", 3],
+    ["Product", 8],
+    ["Business", 9],
+    ["All", 15],
+  ] as const) {
+    const button = group.getByRole("button", { name: new RegExp("^" + name) });
+    await button.click();
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".web-node:visible")).toHaveCount(count);
+    await expect(page.locator(".node-index a")).toHaveCount(count);
+    await expect(page.locator('.web-node[href="/work/turbotork"]')).toBeVisible();
+    if (name === "Product") {
+      await expect(page.locator('.web-node[href*="AUTOMATE"]')).toBeVisible();
+      await expect(page.locator('.web-node[href*="INTELLIGENCE"]')).toBeHidden();
     }
   }
 });
 
-test("the SVG layer's hero body links stay reachable and navigable after the 3D layer has had time to attempt mounting", async ({
-  page,
-}) => {
-  // Scope note: this test exercises the SVG/DOM route only, never the 3D one.
-  // Headless Chromium rasterises WebGL through SwiftShader, so `lib/quality`
-  // auto-declines it and the 3D layer never actually goes live in CI — even
-  // forced, canvas raycast hit-testing there is unreliable.
-  //
-  // The R3F layer (three/objects/Core) now navigates on click, but it must
-  // never become the *only* route to a body (CLAUDE.md §3, principle 5). The
-  // 3D click path itself is covered by manual QA. This asserts the part that
-  // matters and *is* deterministic: after the 3D layer has had every chance
-  // to mount and cross-fade in, the SVG layer's real anchors are still in the
-  // DOM and still navigate.
+test("keyboard navigation re-centres the web on the selected project", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.waitForTimeout(1000);
-
-  const kensaraLink = page.locator('.core-dom a[href="/projects/kensara-ai-gtm"]');
-  await expect(kensaraLink).toHaveCount(1);
-  // Activated by keyboard, not by a pointer: the bodies ride `.core-rotate`,
-  // a continuous CSS rotation, so Playwright's pointer actionability check
-  // ("element is not stable") can never settle on one. Focus + Enter proves
-  // the same thing — the anchor is real and navigates — and additionally
-  // covers the keyboard route CLAUDE.md §4 requires.
-  await kensaraLink.focus();
+  const selector = '.web-node[href="/projects/kensara-ai-gtm"]';
+  await page.locator(selector).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/projects\/kensara-ai-gtm/);
+  await expect(page.locator(selector)).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".web-connected a").first()).toBeAttached();
 });

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../components/hero/cosmos.css";
 
 /* ============================================================================
    DESIGN TOKENS — the single source of truth.
@@ -230,63 +231,12 @@ html.custom-cursor-active * {
    HERO — PLAN.md Phase 5.
    ========================================================================= */
 
-/* Staged reveal for hero elements below the headline (the headline itself
-   stays immediately visible — it's the LCP candidate, and animating its
-   opacity in would push LCP back toward the animation's own duration). */
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+@media (min-width: 1024px) {
+  .case-section .container-lab > div {
+    display: grid;
+    grid-template-columns: minmax(12rem, 25%) minmax(0, 68ch);
+    align-items: baseline;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.hero-reveal {
-  animation: hero-rise var(--duration-cinema) var(--ease-out-lab) both;
-}
-
-/* The core fallback's rotation/pulse are ambient and continuous, not a UI
-   state transition, so they intentionally sit outside the duration/easing
-   tokens in DESIGN_SYSTEM.md §5 (those govern transitions, not idle loops).
-   Both are frozen by the prefers-reduced-motion rule below regardless. */
-@keyframes core-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes core-pulse {
-  0%,
-  100% {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-.core-rotate {
-  animation: core-rotate 48s linear infinite;
-  transform-origin: 200px 200px;
-}
-/* Hold still while a body is hovered or focused, so it can be read and clicked. */
-.core-rotate:hover,
-.core-rotate:focus-within {
-  animation-play-state: paused;
-}
-/* Keeps capability labels upright inside .core-rotate; mirrors its pause states. */
-.core-counter {
-  animation: core-rotate 48s linear infinite reverse;
-}
-.core-rotate:hover .core-counter,
-.core-rotate:focus-within .core-counter {
-  animation-play-state: paused;
-}
-.core-pulse {
-  animation: core-pulse 3.6s ease-in-out infinite;
-  transform-origin: 200px 200px;
 }
 
 /* The /about identity map's ambient rings — a distinct object from the hero
@@ -322,26 +272,10 @@ html.custom-cursor-active * {
   animation: map-hub-pulse 4.5s ease-in-out infinite;
 }
 
-/* Handover to the 3D core (PLAN.md Phase 8). The DOM core is faded rather
-   than removed — the WebGL canvas above it is aria-hidden, so this SVG stays
-   in the accessibility tree as the object's real description. Parking the
-   ambient loops means an invisible element costs no frames. */
-.core-dom {
-  transition: opacity var(--duration-slow) var(--ease-out-lab);
-}
-.core-dom[data-suppressed="true"] {
-  opacity: 0;
-}
-.core-dom[data-suppressed="true"] .core-rotate,
-.core-dom[data-suppressed="true"] .core-counter,
-.core-dom[data-suppressed="true"] .core-pulse {
-  animation-play-state: paused;
-}
-
 /* ============================================================================
    ASK THE LAB — console-readout redesign. Both loops are idle/ambient
    (status indicator, "thinking" spinner), not state transitions, so like
-   core-pulse/map-hub-pulse above they intentionally sit outside the
+   map-hub-pulse above they intentionally sit outside the
    duration/easing tokens in DESIGN_SYSTEM.md §5. Frozen by the
    reduced-motion rule below regardless.
    ========================================================================= */
@@ -499,7 +433,7 @@ html.custom-cursor-active * {
 
 .shutter-trace {
   position: relative;
-  height: 8.5rem; /* room for a stage label wrapping to two lines */
+  height: 7rem;
   margin-top: 2rem;
 }
 .shutter-trace svg {
@@ -538,8 +472,9 @@ html.custom-cursor-active * {
 }
 .shutter-stage {
   position: absolute;
-  top: 100px;
-  padding-right: 0.75rem;
+  top: 60px;
+  padding-right: 0.5rem;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-mono);
@@ -581,7 +516,7 @@ html.custom-cursor-active * {
   padding-top: 1.125rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .shutter {
     flex-direction: row;
     height: 32rem;
@@ -687,12 +622,6 @@ html.custom-cursor-active * {
     scroll-behavior: auto !important;
   }
 
-  /* The blanket rule above neutralises animation-duration but not
-     animation-delay — without this, staggered hero elements would still
-     visibly pop in one after another over ~450ms. */
-  .hero-reveal {
-    animation-delay: 0ms !important;
-  }
   .ask-lab-spinner-dot {
     animation-delay: 0ms !important;
   }

@@ -5,7 +5,6 @@ import { getFeaturedProjects, getWorkEntries, workHref } from "@/data/queries";
 import { formatRange } from "@/lib/utils/formatDate";
 import { Fill } from "@/components/ui/Placeholder";
 import { Hero } from "@/components/hero/Hero";
-import { BootSequence } from "@/components/hero/BootSequence";
 import { LabEnvironmentStage } from "@/components/lab/LabEnvironmentStage";
 import { RevealText } from "@/components/effects/RevealText";
 import { MagneticLink } from "@/components/effects/MagneticButton";
@@ -24,41 +23,53 @@ export default function HomePage() {
 
   return (
     <>
-      <BootSequence />
       <Hero />
 
       <div id="lab">
-        <section className="section border-t border-border" aria-labelledby="lab-env-heading" data-tour="lab">
+        <section
+          className="section border-t border-border"
+          aria-labelledby="lab-env-heading"
+          data-tour="lab"
+        >
           <LabEnvironmentStage />
         </section>
 
-        <section className="section border-t border-border" aria-labelledby="work-heading" data-tour="work">
+        <section
+          className="section border-t border-border"
+          aria-labelledby="work-heading"
+          data-tour="work"
+        >
           <div className="container-lab">
             <RevealText>
-              <p className="label mb-4">01 — WORK</p>
               <h2 id="work-heading" className="text-[length:var(--text-2xl)]">
                 Where I&rsquo;ve worked
               </h2>
             </RevealText>
 
-            <ul className="mt-10 grid gap-px border border-border bg-border sm:grid-cols-2">
+            <ul className="mt-8 divide-y divide-border border-y border-border">
               {jobs.map((job) => {
                 const hasCaseStudy = !workHref(job).startsWith("/work#");
                 return (
-                  <li key={job.id} className="flex flex-col justify-between gap-6 bg-surface p-6">
-                    <div>
-                      <p className="label">{formatRange(job.start, job.end)}</p>
-                      <h3 className="mt-3 text-[length:var(--text-xl)]">{job.company}</h3>
-                      <p className="mt-1 text-sm text-text-muted">
-                        {job.role}
-                        {job.location && ` · ${job.location}`}
-                      </p>
+                  <li key={job.id} className="flex flex-col justify-between gap-3 py-8">
+                    <div className="grid items-start gap-5 lg:grid-cols-[1fr_1fr]">
+                      <div>
+                        <p className="label">{formatRange(job.start, job.end)}</p>
+                        <h3 className="mt-3 text-[length:var(--text-xl)]">{job.company}</h3>
+                        <p className="mt-1 text-sm text-text-muted">
+                          {job.role}
+                          {job.location && ` · ${job.location}`}
+                        </p>
+                      </div>
                       {job.highlights.length > 0 && (
-                        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                        <dl className="grid gap-6 sm:grid-cols-2">
                           {job.highlights.slice(0, 2).map((h) => (
                             <div key={h.label}>
-                              <dt className="font-mono text-[length:var(--text-lg)] text-accent">{h.value}</dt>
-                              <dd className="mt-1 max-w-[16rem] text-sm text-text-muted">{h.label}</dd>
+                              <dt className="font-mono text-[length:var(--text-2xl)] text-text">
+                                {h.value}
+                              </dt>
+                              <dd className="mt-1 max-w-[16rem] text-sm text-text-muted">
+                                {h.label}
+                              </dd>
                             </div>
                           ))}
                         </dl>
@@ -88,7 +99,6 @@ export default function HomePage() {
         <section className="section border-t border-border" aria-labelledby="projects-heading">
           <div className="container-lab">
             <RevealText>
-              <p className="label mb-4">02 — PROJECTS</p>
               <h2 id="projects-heading" className="text-[length:var(--text-2xl)]">
                 Selected projects
               </h2>
@@ -101,7 +111,6 @@ export default function HomePage() {
         <section className="section border-t border-border" aria-labelledby="thinking-heading">
           <div className="container-lab lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-center lg:gap-16">
             <RevealText>
-              <p className="label mb-4">03 — THINKING</p>
               <h2 id="thinking-heading" className="text-[length:var(--text-2xl)]">
                 {thinking.heading}
               </h2>
@@ -126,7 +135,6 @@ export default function HomePage() {
         <section className="section border-t border-border" aria-labelledby="about-heading">
           <div className="container-lab lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-center lg:gap-16">
             <RevealText>
-              <p className="label mb-4">04 — ABOUT</p>
               <h2 id="about-heading" className="text-[length:var(--text-2xl)]">
                 Who I am
               </h2>
@@ -148,7 +156,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section border-t border-border" aria-labelledby="contact-heading" data-tour="contact">
+        <section
+          className="section border-t border-border"
+          aria-labelledby="contact-heading"
+          data-tour="contact"
+        >
           <div className="container-lab">
             <RevealText>
               <h2 id="contact-heading" className="text-[length:var(--text-3xl)]">

@@ -47,9 +47,12 @@ export function useWheelOrbitProgress(
     if (!el) return;
 
     function onWheel(event: WheelEvent) {
+      if (event.ctrlKey || event.metaKey || !event.deltaY) return;
+      const next = Math.min(1, Math.max(0, progress.current + event.deltaY * SENSITIVITY));
+      // At either stop the wheel resumes scrolling the page, even over the canvas.
+      if (next === progress.current) return;
       event.preventDefault();
-      const next = progress.current + event.deltaY * SENSITIVITY;
-      progress.current = Math.min(1, Math.max(0, next));
+      progress.current = next;
       callback.current();
     }
 

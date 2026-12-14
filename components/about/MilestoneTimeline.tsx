@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import { education } from "@/data/education";
 import { experience } from "@/data/experience";
 import { timelineIcons } from "@/components/icons/TimelineIcons";
@@ -123,28 +122,14 @@ function Panel({ entry }: { entry: Entry }) {
  */
 export function MilestoneTimeline() {
   const entries = buildEntries();
-  const [active, setActive] = useState<number | null>(null);
-  const refs = useRef<Array<HTMLDetailsElement | null>>([]);
-
-  useEffect(() => {
-    refs.current.forEach((el, i) => {
-      if (el && el.open !== (active === i)) el.open = active === i;
-    });
-  }, [active]);
-
-  const handleToggle = useCallback((index: number, open: boolean) => {
-    // Functional updater: a click on dot A can programmatically close
-    // details B via the effect above, which fires B's own native `toggle`
-    // event — reading the latest `current` (not a stale closure) is what
-    // makes that echo a no-op instead of clobbering the just-opened A.
-    setActive((current) => (open ? index : current === index ? null : current));
-  }, []);
-
   return (
     <div className="relative mt-16">
       <div
         className="flex flex-col md:grid md:items-stretch"
-        style={{ gridTemplateColumns: `repeat(${entries.length}, minmax(0,1fr))`, gridTemplateRows: "auto 28px auto" }}
+        style={{
+          gridTemplateColumns: `repeat(${entries.length}, minmax(0,1fr))`,
+          gridTemplateRows: "auto 28px auto",
+        }}
       >
         <div
           aria-hidden="true"
@@ -155,43 +140,39 @@ export function MilestoneTimeline() {
         {entries.map((entry, i) => {
           const up = i % 2 === 0;
           const Icon = timelineIcons[entry.kind === "work" ? "WORK" : "EDUCATION"];
-          const isOpen = active === i;
           const isNow = !entry.end;
           return (
             <div key={entry.id} className="contents">
-              <button
-                type="button"
-                aria-label={`${entry.title} details`}
-                data-testid={`timeline-dot-${i}`}
-                onClick={() => setActive((current) => (current === i ? null : i))}
-                className="relative z-[1] hidden h-5 w-5 items-center justify-center md:flex md:justify-self-center md:self-center"
-                style={{ gridRow: 2, gridColumn: i + 1 }}
-              >
-                <span
-                  className={cn(
-                    "h-2.5 w-2.5 rounded-full border-2 transition-all duration-[var(--duration-fast)]",
-                    isOpen || isNow
-                      ? "border-accent bg-accent shadow-[0_0_0_4px_rgba(182,255,74,0.16)]"
-                      : "border-text-faint bg-bg",
-                  )}
-                />
-              </button>
-
               <details
-                ref={(el) => {
-                  refs.current[i] = el;
-                }}
+                name="milestones"
                 data-testid={`timeline-entry-${i}`}
                 id={anchorId(entry)}
-                onToggle={(e) => handleToggle(i, e.currentTarget.open)}
                 className={cn(
-                  "scroll-mt-24 border-b border-border py-5 text-left last:border-b-0",
+                  "group relative scroll-mt-24 border-b border-border py-5 text-left last:border-b-0",
                   "md:border-none md:px-2 md:py-0 md:text-center",
                   up ? "md:self-end md:pb-6" : "md:self-start md:pt-6",
                 )}
                 style={{ gridRow: up ? 1 : 3, gridColumn: i + 1 }}
               >
                 <summary className="cursor-pointer list-none marker:hidden [&::-webkit-details-marker]:hidden">
+                  {/* The dot belongs to the native disclosure even before hydration. */}
+                  <span
+                    data-testid={`timeline-dot-${i}`}
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute left-1/2 z-[1] hidden h-11 w-11 -translate-x-1/2 items-center justify-center md:flex",
+                      up ? "bottom-[-36px]" : "top-[-36px]",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-2.5 w-2.5 rounded-full border-2 transition-colors group-open:border-accent group-open:bg-accent group-open:ring-4 group-open:ring-accent-glow",
+                        isNow
+                          ? "border-accent bg-accent ring-4 ring-accent-glow"
+                          : "border-text-faint bg-bg",
+                      )}
+                    />
+                  </span>
                   <span className="label block">{formatRange(entry.start, entry.end)}</span>
                   <span
                     className={cn(

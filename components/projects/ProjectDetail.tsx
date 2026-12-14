@@ -1,3 +1,4 @@
+import { ConnectedWeb } from "@/components/hero/ConnectedWeb";
 import Link from "next/link";
 import type { Project } from "@/data/schema";
 import { getProjectNeighbours, projectHref } from "@/data/queries";
@@ -23,21 +24,71 @@ export function ProjectDetail({ project }: { project: Project }) {
 
   return (
     <article>
-      <header className="section">
+      <ConnectedWeb id={`project-${project.id}`} read="#case-study">
+        <h1>
+          <Fill value={project.title} />
+        </h1>
+        {project.subtitle && (
+          <p className="web-scope">
+            <Fill value={project.subtitle} />
+          </p>
+        )}
+        <p className="web-lead">
+          <Fill value={project.summary} />
+        </p>
+      </ConnectedWeb>
+      <header id="case-study" className="scroll-mt-20 py-12 md:py-16">
         <div className="container-lab">
           <RevealText>
-            <p className="label mb-4">PROJECT_{project.id} · {project.year}</p>
-            <h1 className="text-[length:var(--text-3xl)]">
-              <Fill value={project.title} />
-            </h1>
-            {project.subtitle && (
-              <p className="mt-2 text-[length:var(--text-lg)] text-text-muted">{project.subtitle}</p>
-            )}
-            <p className="prose-lab mt-8 text-[length:var(--text-lg)]">
-              <Fill value={project.summary} />
-            </p>
-
+            <div className="grid gap-8 lg:grid-cols-2">
+              <div>
+                <h2 className="text-[length:var(--text-xl)]">{project.title}</h2>
+                {project.links.filter((l) => filled(l.url)).length > 0 && (
+                  <div className="mt-6">
+                    <ul className="flex flex-wrap gap-4">
+                      {project.links
+                        .filter((l) => filled(l.url))
+                        .map((l) => (
+                          <li key={l.url}>
+                            <Link
+                              href={l.url}
+                              data-cursor="open"
+                              className="inline-flex min-h-11 items-center rounded-sm border border-border px-4 py-2 font-mono text-xs uppercase tracking-widest text-text-muted hover:border-accent hover:text-accent"
+                            >
+                              {l.label} ↗
+                            </Link>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+              {project.metrics && project.metrics.length > 0 && (
+                <dl className="divide-y divide-border border-y border-border">
+                  {project.metrics.map((metric) => (
+                    <div
+                      key={metric.label}
+                      className="grid grid-cols-[minmax(6rem,1fr)_2fr] items-center gap-4 py-4"
+                    >
+                      <dt className="col-start-2 text-sm">
+                        {metric.label}
+                        {metric.note && (
+                          <span className="block text-text-muted">{metric.note}</span>
+                        )}
+                      </dt>
+                      <dd className="col-start-1 row-start-1 font-mono text-[length:var(--text-xl)] text-accent">
+                        {metric.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
             <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-4">
+              <div>
+                <dt className="label">Year</dt>
+                <dd className="mt-1 font-mono text-sm">{project.year}</dd>
+              </div>
               <div>
                 <dt className="label">Status</dt>
                 <dd className="mt-1 font-mono text-sm">{project.status}</dd>
@@ -84,12 +135,14 @@ export function ProjectDetail({ project }: { project: Project }) {
       {sections
         .filter((s) => s.body !== undefined)
         .map((section) => (
-          <section key={section.n} className="border-t border-border py-14" aria-labelledby={`s-${section.n}`}>
+          <section
+            key={section.n}
+            className="case-section border-t border-border py-10"
+            aria-labelledby={`s-${section.n}`}
+          >
             <div className="container-lab">
               <RevealText>
-                <p className="label mb-4">
-                  {section.n} — {section.label}
-                </p>
+                <p className="label mb-4">{section.label}</p>
                 <h2 id={`s-${section.n}`} className="sr-only">
                   {section.label}
                 </h2>
@@ -102,10 +155,10 @@ export function ProjectDetail({ project }: { project: Project }) {
         ))}
 
       {project.learnings.length > 0 && (
-        <section className="border-t border-border py-14" aria-labelledby="s-08">
+        <section className="case-section border-t border-border py-10" aria-labelledby="s-08">
           <div className="container-lab">
             <RevealText>
-              <p className="label mb-4">08 — LEARNING</p>
+              <p className="label mb-4">LEARNING</p>
               <h2 id="s-08" className="sr-only">
                 Learning
               </h2>
@@ -122,38 +175,21 @@ export function ProjectDetail({ project }: { project: Project }) {
         </section>
       )}
 
-      {project.links.filter((l) => filled(l.url)).length > 0 && (
-        <section className="border-t border-border py-14">
-          <div className="container-lab">
-            <p className="label mb-4">ARTIFACTS</p>
-            <ul className="flex flex-wrap gap-4">
-              {project.links
-                .filter((l) => filled(l.url))
-                .map((l) => (
-                  <li key={l.url}>
-                    <Link
-                      href={l.url}
-                      data-cursor="open"
-                      className="rounded-sm border border-border px-4 py-2 font-mono text-xs uppercase tracking-widest text-text-muted hover:border-accent hover:text-accent"
-                    >
-                      {l.label} ↗
-                    </Link>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       <nav aria-label="Project navigation" className="border-t border-border py-10">
         <div className="container-lab flex justify-between gap-6">
           {previous && previous.slug !== project.slug && (
-            <Link href={projectHref(previous)} className="label flex min-h-11 items-center hover:text-accent">
+            <Link
+              href={projectHref(previous)}
+              className="label flex min-h-11 items-center hover:text-accent"
+            >
               ← Previous
             </Link>
           )}
           {next && next.slug !== project.slug && (
-            <Link href={projectHref(next)} className="label ml-auto flex min-h-11 items-center hover:text-accent">
+            <Link
+              href={projectHref(next)}
+              className="label ml-auto flex min-h-11 items-center hover:text-accent"
+            >
               Next →
             </Link>
           )}

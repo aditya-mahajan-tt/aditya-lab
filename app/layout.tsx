@@ -5,6 +5,7 @@ import "./globals.css";
 import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { Header } from "@/components/layout/Header";
+import { commandIndex } from "@/lib/search";
 import { workflowCommandItems } from "@/lib/workflowCommands";
 import { Footer } from "@/components/layout/Footer";
 import { CustomCursor } from "@/components/effects/CustomCursor";
@@ -71,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PersonJsonLd />
         <SkipLink />
         <CustomCursor />
-        <Header commandItems={workflowCommandItems()} />
+        <Header commandItems={[...commandIndex,...workflowCommandItems()]} />
         <main id="main">
           <PageTransition>{children}</PageTransition>
         </main>

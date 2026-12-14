@@ -63,7 +63,14 @@ export default function ContactPage() {
                 {...trackingFor(link.label)}
                 className="flex items-center justify-between py-6 font-mono text-sm uppercase tracking-widest text-text-muted transition-colors hover:text-accent"
               >
-                {link.label}
+                <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
+                  {link.label}
+                  {link.label === "Email" && (
+                    <span className="break-all font-sans text-base normal-case tracking-normal text-text">
+                      {site.email}
+                    </span>
+                  )}
+                </span>
                 <span aria-hidden="true">→</span>
               </TrackedLink>
             </li>

@@ -36,7 +36,8 @@ export function CustomCursor() {
   // this fixed-position cursor can never paint above it, so it must bail
   // out entirely and let the real OS cursor back in, or the visitor gets
   // no visible pointer at all inside the dialog.
-  const overlayOpen = menuOpen || commandPaletteOpen || aiOpen || tourOpen;
+  const paused = useLabStore((s) => s.paused || s.reducedMotion);
+  const overlayOpen = paused || menuOpen || commandPaletteOpen || aiOpen || tourOpen;
 
   const [eligible, setEligible] = useState(false);
   const [state, setState] = useState<CursorState>("default");
@@ -91,7 +92,7 @@ export function CustomCursor() {
   if (!eligible || overlayOpen) return null;
 
   return (
-    <div ref={dotRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[var(--z-cursor)]">
+    <div data-lab-pointer ref={dotRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[var(--z-cursor)]">
       <div
         className={cn(
           "flex items-center justify-center rounded-full border border-accent transition-[width,height,padding,background-color] duration-[var(--duration-fast)]",

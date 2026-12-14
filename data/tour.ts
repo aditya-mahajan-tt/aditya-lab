@@ -21,7 +21,7 @@ export const tourSteps: TourStep[] = [
   {
     target: "core",
     title: "The lab at a glance",
-    body: "Each bright, ringed node is a real page: a capability, a project or an experiment. Hover for a preview, click to open it.",
+    body: "Each galaxy links to a project, a skill or an experiment. Choose AI, Product or Business to trace the connections, or browse the index by name.",
   },
   {
     target: "ask",

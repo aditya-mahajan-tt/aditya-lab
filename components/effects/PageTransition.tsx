@@ -1,50 +1,90 @@
 "use client";
-
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { runPageTransition } from "@/animations/transitions";
-import { prefersReducedMotion } from "@/animations/tokens";
+import { useLabStore } from "@/lib/store";
 
-/**
- * Wraps <main>'s children. Fades in on client-side route changes (skipped
- * on first load), and announces the new page to screen readers via a
- * visually-hidden aria-live region — QA_AND_PERFORMANCE.md §5's "route
- * changes announced". A full page load re-announces itself automatically;
- * client-side navigation in an SPA doesn't, so this replaces that.
- */
 export function PageTransition({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const isFirstRender = useRef(true);
   const [announcement, setAnnouncement] = useState("");
-
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    const el = ref.current;
-    let tween: ReturnType<typeof runPageTransition> | undefined;
-    if (el && !prefersReducedMotion()) {
-      tween = runPageTransition(el);
-    }
-
-    // A tick so Next has committed the new route's <title> before we read it.
-    const announceTimer = window.setTimeout(() => setAnnouncement(document.title), 100);
-
-    return () => {
-      tween?.kill();
-      window.clearTimeout(announceTimer);
-    };
+    const timer = setTimeout(() => setAnnouncement(document.title), 100);
+    return () => clearTimeout(timer);
   }, [pathname]);
-
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let stop: (() => void) | undefined;
+    let begin: typeof import("./transit").beginTransit | undefined;
+    let mounted = true;
+    function sync() {
+      useLabStore.getState().setReducedMotion(motion.matches);
+      if (motion.matches) {
+        stop?.();
+        return;
+      }
+      if (!begin)
+        import("./transit")
+          .then((module) => {
+            if (mounted) begin = module.beginTransit;
+          })
+          .catch(() => {});
+    }
+    sync();
+    function navigate(e: MouseEvent) {
+      stop?.();
+      const { paused, quality, transit, tourOpen } = useLabStore.getState();
+      if (
+        !begin ||
+        tourOpen ||
+        paused ||
+        quality === "low" ||
+        motion.matches ||
+        e.button !== 0 ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.metaKey
+      )
+        return;
+      const a = (e.target as Element).closest("a");
+      if (
+        !(a instanceof HTMLAnchorElement) ||
+        a.target ||
+        a.hasAttribute("download") ||
+        a.origin !== location.origin ||
+        a.pathname === location.pathname ||
+        /\.|^\/(contact|resume)(\/|$)/.test(a.pathname)
+      )
+        return;
+      try {
+        stop = begin(transit);
+      } catch {
+        /* Canvas is optional. The link still navigates. */
+      }
+    }
+    function skip() {
+      stop?.();
+    }
+    motion.addEventListener("change", sync);
+    document.addEventListener("click", navigate, true);
+    document.addEventListener("keydown", skip);
+    window.addEventListener("popstate", skip);
+    window.addEventListener("pagehide", skip);
+    return () => {
+      mounted = false;
+      skip();
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("click", navigate, true);
+      document.removeEventListener("keydown", skip);
+      window.removeEventListener("popstate", skip);
+      window.removeEventListener("pagehide", skip);
+    };
+  }, []);
   return (
-    <div ref={ref}>
+    <>
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
       {children}
-    </div>
+    </>
   );
 }

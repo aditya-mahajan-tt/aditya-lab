@@ -33,7 +33,6 @@ export function SiteTour() {
   const pathname = usePathname();
   const open = useLabStore((s) => s.tourOpen);
   const setOpen = useLabStore((s) => s.setTourOpen);
-  const bootComplete = useLabStore((s) => s.bootComplete);
 
   const [chip, setChip] = useState(false);
   const [steps, setSteps] = useState<TourStep[]>([]);
@@ -48,12 +47,14 @@ export function SiteTour() {
   // name, tagline or CTAs. Marked seen as soon as it is shown, so a visitor
   // who ignores it is not nagged on the next page view.
   useEffect(() => {
-    if (!onHome || !bootComplete) return;
+    if (!onHome) return;
     const hero = document.querySelector('section[aria-labelledby="hero-heading"]');
     if (!hero) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting !== false) return;
-      observer.disconnect();
+      if (entry?.isIntersecting !== false) {
+        setChip(false);
+        return;
+      }
       try {
         if (localStorage.getItem(SEEN_KEY)) return;
         localStorage.setItem(SEEN_KEY, "1");
@@ -64,7 +65,7 @@ export function SiteTour() {
     });
     observer.observe(hero);
     return () => observer.disconnect();
-  }, [onHome, bootComplete]);
+  }, [onHome]);
 
   useEffect(() => {
     if (!onHome) {

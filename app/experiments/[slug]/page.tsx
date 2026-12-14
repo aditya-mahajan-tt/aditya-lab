@@ -1,3 +1,4 @@
+import { ConnectedWeb } from "@/components/hero/ConnectedWeb";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllExperiments, getExperiment } from "@/data/queries";
@@ -36,8 +37,8 @@ export default async function ExperimentPage({ params }: Params) {
   ];
 
   return (
-    <article className="section">
-      <div className="container-lab">
+    <article>
+      <ConnectedWeb id={`experiment-${experiment.id}`}>
         <div className="flex items-center gap-4">
           <p className="label">EXPERIMENT_{experiment.id}</p>
           <StatusChip status={experiment.status} />
@@ -49,8 +50,9 @@ export default async function ExperimentPage({ params }: Params) {
         <p className="prose-lab mt-6 text-[length:var(--text-lg)] text-text-muted">
           <Fill value={experiment.summary} />
         </p>
-
-        <div className="mt-14 space-y-12">
+      </ConnectedWeb>
+      <div className="container-lab section">
+        <div className="space-y-12">
           {sections.map((section) => (
             <RevealText key={section.label}>
               <section aria-labelledby={`e-${section.label}`}>

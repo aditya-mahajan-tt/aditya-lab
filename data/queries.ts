@@ -1,3 +1,5 @@
+import {projectHref} from "./projectHref";
+export {projectHref};
 import { projects } from "./projects";
 import { experience } from "./experience";
 import { experiments } from "./experiments";
@@ -27,10 +29,6 @@ export const getAllProjects = (): Project[] =>
 
 export const getFeaturedProjects = (): Project[] =>
   getAllProjects().filter((p) => p.featured);
-
-/** The one place a project URL is built: roles live under /work, everything else under /projects. */
-export const projectHref = (p: Pick<Project, "kind" | "slug">): string =>
-  p.kind === "work" ? `/work/${p.slug}` : `/projects/${p.slug}`;
 
 export const getProject = (slug: string): Project | undefined =>
   projects.find((p) => p.slug === slug);

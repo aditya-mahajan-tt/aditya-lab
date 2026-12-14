@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useLabStore } from "@/lib/store";
 import { useBodyScrollLock } from "@/lib/utils/useBodyScrollLock";
-import { searchCommands, ASK_THE_LAB_COMMAND_HREF, type CommandItem } from "@/lib/search";
+import { matchCommands, ASK_THE_LAB_COMMAND_HREF, type CommandItem } from "@/lib/commandMatch";
 import { cn } from "@/lib/utils/cn";
 import { useMagnetic } from "@/lib/utils/useMagnetic";
 import { analytics } from "@/lib/analytics/events";
@@ -18,7 +18,7 @@ import { playTone } from "@/lib/sound";
  * Escape, and constrains Tab focus for free (see ARCHITECTURE.md's decision
  * to skip the `cmdk` dependency).
  */
-export function CommandPalette({ extraItems = [] }: { extraItems?: CommandItem[] }) {
+export function CommandPalette({ items }: { items: CommandItem[] }) {
   const open = useLabStore((s) => s.commandPaletteOpen);
   const setOpen = useLabStore((s) => s.setCommandPaletteOpen);
   const setAiOpen = useLabStore((s) => s.setAiOpen);
@@ -30,7 +30,7 @@ export function CommandPalette({ extraItems = [] }: { extraItems?: CommandItem[]
 
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const results = searchCommands(query, 8, extraItems);
+  const results = matchCommands(items,query,8);
   const activeItem = results[activeIndex];
   const soundEnabled = useLabStore((s) => s.soundEnabled);
 

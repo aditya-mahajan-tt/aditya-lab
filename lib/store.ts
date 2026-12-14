@@ -1,3 +1,4 @@
+import type { Transit } from "@/data/hero";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -20,7 +21,10 @@ type LabState = {
   quality: Quality;
   webglAvailable: boolean | null;
   reducedMotion: boolean;
-  bootComplete: boolean;
+  paused: boolean;
+  transit: Transit;
+  setPaused: (paused: boolean) => void;
+  setTransit: (transit: Transit) => void;
 
   setActiveSection: (id: string | null) => void;
   setCommandPaletteOpen: (open: boolean) => void;
@@ -32,7 +36,6 @@ type LabState = {
   setQuality: (q: Quality) => void;
   setWebglAvailable: (ok: boolean) => void;
   setReducedMotion: (on: boolean) => void;
-  setBootComplete: (done: boolean) => void;
 };
 
 export const useLabStore = create<LabState>()(
@@ -48,7 +51,10 @@ export const useLabStore = create<LabState>()(
       quality: "auto",
       webglAvailable: null,
       reducedMotion: false,
-      bootComplete: false,
+      paused: false,
+      transit: "bang",
+      setPaused: (paused) => set({ paused }),
+      setTransit: (transit) => set({ transit }),
 
       setActiveSection: (id) => set({ activeSection: id }),
       // The menu overlay, the command palette and Ask the Lab are mutually
@@ -87,7 +93,6 @@ export const useLabStore = create<LabState>()(
       setQuality: (q) => set({ quality: q }),
       setWebglAvailable: (ok) => set({ webglAvailable: ok }),
       setReducedMotion: (on) => set({ reducedMotion: on }),
-      setBootComplete: (done) => set({ bootComplete: done }),
     }),
     {
       name: "aditya-lab",

@@ -23,7 +23,7 @@ export function TourTrigger() {
         analytics.tourStart("hero");
         setTourOpen(true);
       }}
-      className="inline-flex min-h-11 items-center px-2 font-mono text-xs uppercase tracking-widest text-accent transition-colors duration-[var(--duration-fast)] hover:underline"
+      className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-text-muted hover:text-accent transition-colors duration-[var(--duration-fast)] hover:underline"
     >
       {tourPrompt.trigger} →
     </button>

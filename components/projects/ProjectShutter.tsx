@@ -3,44 +3,27 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Project } from "@/data/schema";
-import { projectHref } from "@/data/queries";
+import { projectHref } from "@/data/projectHref";
 import { isPlaceholder } from "@/data/schema";
 import { Fill } from "@/components/ui/Placeholder";
 import { useMagnetic } from "@/lib/utils/useMagnetic";
 import { analytics } from "@/lib/analytics/events";
 import { duration, prefersReducedMotion } from "@/animations/tokens";
 
-/**
- * Stage k of n on a rising staircase, in the trace's 100×88 viewBox. Each
- * stage owns an equal column with its node at the column's left edge, so the
- * label beneath can wrap inside the column instead of colliding.
- */
+// Process is an ordered sequence. Keep a constant baseline so no
+// upward slope implies performance data that the case study doesn't have.
 const stagePoints = (n: number) =>
-  Array.from({ length: n }, (_, k) => ({
-    x: (k * 100) / n,
-    y: n === 1 ? 80 : 80 - (k * 72) / (n - 1),
-  }));
-
-function stairsPath(n: number): string {
-  if (n === 0) return "M0 60 L100 60"; // no process: a flat line
-  const p = stagePoints(n);
-  const d = p.map((b, k) => {
-    const a = p[k - 1];
-    return a ? `L${a.x + (b.x - a.x) * 0.72} ${a.y} L${b.x} ${b.y}` : `M${b.x} ${b.y}`;
-  });
-  return `${d.join(" ")} L100 ${p[n - 1]?.y ?? 80}`; // last stage runs flat to the edge
-}
+  Array.from({ length: n }, (_, k) => ({ x: (k * 100) / n, y: 44 }));
 
 /**
  * Homepage "Selected projects": four strips share one row. One is open; the
  * rest fold to a spine (ID, name, a ghost of the process trace). Opening a
- * strip draws its process as a rising trace whose stage nodes light as the
+ * strip draws its process as a trace whose stage nodes light as the
  * line reaches them. All motion is CSS keyed off data-active (globals.css,
  * "PROJECT SHUTTER"), so with JS off the first strip is open and every strip
  * is still a plain link.
  *
- * Mouse hover and keyboard focus open a strip; click then navigates. On touch
- * the first tap opens, the second navigates.
+ * Mouse hover and keyboard focus open a strip; click then navigates. Touch follows the real link on the first tap.
  */
 export function ProjectShutter({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState(0);
@@ -78,7 +61,7 @@ function Strip({
   const idRef = useTickingId(project.id, fromId, isOpen);
   const stages = project.process ?? [];
   const n = stages.length;
-  const path = stairsPath(n);
+  const path = "M0 44 H100";
   const tags = (project.tools.length ? project.tools : project.category).slice(0, 4);
   const showOutcome = n === 0 && project.outcome && !isPlaceholder(project.outcome);
 
@@ -90,12 +73,7 @@ function Strip({
       className="shutter-strip"
       onPointerEnter={(e) => e.pointerType === "mouse" && onOpen()}
       onFocus={(e) => e.currentTarget.matches(":focus-visible") && onOpen()}
-      onClick={(e) => {
-        if (!isOpen) {
-          e.preventDefault();
-          onOpen();
-          return;
-        }
+      onClick={() => {
         analytics.projectOpen(project.slug);
       }}
     >
@@ -109,7 +87,9 @@ function Strip({
         </h3>
         <div className="shutter-spine-foot" aria-hidden="true">
           <svg className="shutter-ghost" viewBox="0 0 100 88" preserveAspectRatio="none">
-            <path d={path} />
+            {stagePoints(n).map((pt) => (
+              <circle key={pt.x} cx={pt.x + 5} cy="44" r="4" fill="var(--color-text-muted)" />
+            ))}
           </svg>
           <span className="label">{project.year}</span>
         </div>
@@ -173,7 +153,10 @@ function Strip({
 
         <div className="shutter-foot">
           <span className="label truncate">{tags.join(" · ")}</span>
-          <span ref={targetRef} className="shrink-0 font-mono text-xs uppercase tracking-widest text-accent">
+          <span
+            ref={targetRef}
+            className="shrink-0 font-mono text-xs uppercase tracking-widest text-accent"
+          >
             Explore →
           </span>
         </div>

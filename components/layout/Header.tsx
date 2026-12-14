@@ -8,6 +8,7 @@ import { NavOverlay } from "@/components/navigation/NavOverlay";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
 import { AskTheLab } from "@/components/ai/AskTheLab";
 import type { CommandItem } from "@/lib/search";
+import { hero } from "@/data/hero";
 import { site } from "@/data/site";
 import { analytics } from "@/lib/analytics/events";
 
@@ -54,26 +55,69 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
         className="absolute inset-0 -z-10 border-b border-border bg-bg/80 backdrop-blur-md"
       />
 
-      <nav aria-label="Primary" className="container-lab relative flex items-center justify-between py-3">
+      <nav
+        aria-label="Primary"
+        className="relative flex items-center justify-between px-[4.6vw] py-3"
+      >
         <Link
           href="/"
-          className="flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-text transition-colors duration-[var(--duration-fast)] hover:text-accent"
+          className="flex min-h-11 items-center font-mono text-[10px] sm:text-sm uppercase tracking-wide sm:tracking-widest text-text transition-colors duration-[var(--duration-fast)] hover:text-accent"
         >
+          <svg
+            width="48"
+            height="34"
+            viewBox="0 0 52 34"
+            fill="none"
+            aria-hidden="true"
+            className="mr-2 w-7 sm:mr-3 sm:w-12"
+          >
+            <ellipse
+              cx="26"
+              cy="17"
+              rx="25"
+              ry="7"
+              transform="rotate(-23 26 17)"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <circle className="fill-accent" cx="43" cy="5" r="4" />
+          </svg>
           Aditya Lab
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="web-nav-links flex items-center gap-2">
+          <Link
+            href="/projects"
+            className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent lg:flex"
+          >
+            Projects
+          </Link>
+          <Link
+            href="/about"
+            className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent lg:flex"
+          >
+            About
+          </Link>
+          <Link
+            href="/contact"
+            className="mr-0 flex min-h-11 min-w-11 items-center font-mono text-[10px] uppercase hover:text-accent sm:mr-4 sm:text-xs sm:tracking-widest"
+          >
+            {hero.contact}
+          </Link>
           {/* CLAUDE.md §2: the resume is one tap from every page, not buried in the menu. */}
           <a
             href={site.resumePath}
             onClick={() => analytics.resumeClick()}
-            className="flex min-h-11 items-center rounded-sm border border-accent px-3 font-mono text-xs uppercase tracking-widest text-accent transition-colors duration-[var(--duration-fast)] hover:bg-accent hover:text-bg"
+            className="flex min-h-11 min-w-11 items-center font-mono text-[10px] uppercase hover:text-accent sm:mr-3 sm:text-xs sm:tracking-widest"
           >
-            Resume
+            Resume{" "}
+            <span aria-hidden="true" className="ml-2 hidden sm:inline">
+              ↗
+            </span>
           </a>
           <AskTheLab />
           <NavOverlay />
-          <CommandPalette extraItems={commandItems} />
+          <CommandPalette items={commandItems} />
         </div>
       </nav>
     </header>
