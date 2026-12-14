@@ -33,4 +33,7 @@ next-env.d.ts
 /Aditya_Mahajan_Product_Resume.pdf
 /design-update-referene.md
 /skills-lock.json
-/.claude/skills/
+# Local third-party skills stay ignored; the repo's own skills (symlinks into .agents/skills/) are tracked.
+/.claude/skills/*
+!/.claude/skills/checkpoint-report
+!/.claude/skills/verify-ui

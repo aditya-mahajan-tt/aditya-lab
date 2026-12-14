@@ -58,19 +58,7 @@ A feature is done when **all** of the following are true:
 
 ## 5. Self-verification loop (mandatory)
 
-You cannot see the screen. Do not claim something "looks good" or "works" without evidence. After every meaningful change, run the verification script and read its output:
-
-```bash
-npm run verify        # typecheck + lint + build + playwright smoke + console-error check
-npm run shot          # captures screenshots to .screenshots/ at 4 breakpoints
-```
-
-`npm run shot` writes PNGs. **Read them with the Read tool** — do not describe a UI you have not looked at.
-
-Rules:
-- If `verify` fails, fix it before doing anything else. Never stack a new feature on a red build.
-- If you cannot verify something programmatically (subjective visual quality, feel of an animation), say so explicitly and ask Aditya to look. Do not silently approve your own work.
-- Report console errors verbatim. Do not summarise them away.
+You cannot see the screen. Never claim something "looks good" or "works" without evidence. After every meaningful change, run the **`verify-ui` skill** (`.agents/skills/verify-ui/SKILL.md`): `npm run verify` → `npm run shot` → Read the PNGs at all 4 breakpoints → report console errors verbatim → say explicitly what you could not verify and ask Aditya to look (never silently approve your own work). If `verify` fails, fix it before anything else — never stack a feature on a red build.
 
 ---
 
@@ -85,18 +73,7 @@ READ PLAN.md phase  →  BUILD smallest slice  →  npm run verify  →  READ sc
 - Commit at every green slice. Small commits, imperative messages (`feat(scope): …`, `fix: …`, `content: …`).
 - **Stop at every checkpoint listed in `PLAN.md` and report.** Do not roll into the next phase unprompted.
 
-Checkpoint report format:
-
-```
-CHECKPOINT N — <name>
-BUILT:        <what now exists>
-CHANGED:      <what was modified or refactored>
-VERIFIED:     <commands run + result; screenshots reviewed>
-KNOWN ISSUES: <honest list, including things you could not verify>
-BUDGET:       <bundle size, LCP, any budget movement>
-BLOCKED ON:   <content or decisions needed from Aditya>
-NEXT:         <next phase, first 3 actions>
-```
+Checkpoint report: use the **`checkpoint-report` skill** (`.agents/skills/checkpoint-report/SKILL.md`) — it holds the exact template.
 
 ---
 
@@ -169,3 +146,4 @@ Position Aditya as a curious builder who connects technology and business — **
 | `CONTENT_INTAKE.md` | Everything Aditya must supply, and which phase it blocks |
 | `QA_AND_PERFORMANCE.md` | Budgets, validation tests, accessibility checklist, browser matrix |
 | `CONTENT_TODO.md` | Auto-generated outstanding placeholders |
+| `.agents/skills/` | Repeatable procedures (`verify-ui`, `checkpoint-report`); symlinked into `.claude/skills/` |
