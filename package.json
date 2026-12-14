@@ -10,7 +10,7 @@
     "prebuild": "node scripts/check-placeholders.mjs --strict",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "check:placeholders": "node scripts/check-placeholders.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
