@@ -5,7 +5,7 @@ import {
   getKnowledgeSections,
   selectKnowledge,
 } from "@/lib/ai/knowledge";
-import { SUGGESTED_QUESTIONS } from "@/lib/ai/suggested-questions";
+import { SUGGESTED_QUESTIONS } from "@/data/ask";
 
 /**
  * A build-time guard on the one number that can silently kill Ask the Lab.

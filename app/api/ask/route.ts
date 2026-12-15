@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getKnowledge, selectKnowledge, selectSectionIds } from "@/lib/ai/knowledge";
+import { getKnowledge, selectKnowledge } from "@/lib/ai/knowledge";
 import { buildSystemPrompt, REFUSAL_STRING } from "@/lib/ai/system-prompt";
 import {
   AskRequestSchema,
@@ -8,6 +8,8 @@ import {
   isPromptInjection,
   sanitizeAnswer,
 } from "@/lib/ai/guardrails";
+import { contact, instantAnswer, resume } from "@/data/ask";
+import { signTurn, trustedHistory } from "@/lib/ai/history";
 import { checkRateLimit, getClientIp } from "@/lib/ai/rate-limit";
 import { recordSpend, spendCapExceeded } from "@/lib/ai/spend-cap";
 import { getCached, setCached } from "@/lib/ai/cache";
@@ -32,139 +34,130 @@ import { isInjectionByClassifier } from "@/lib/ai/prompt-guard";
  */
 export const runtime = "nodejs";
 
-type AskResponse =
-  | {
-      status: "answered";
-      message: string;
-      links?: { label: string; href: string }[];
-      cached?: boolean;
-    }
-  | { status: "redirected"; message: string }
-  | { status: "invalid" }
-  | { status: "rate_limited" }
-  | { status: "offline" };
+const privateTopic =
+  /\b(salar(?:y|ies)|compensation|ctc|visa|immigration|notice period|availability|personal (?:phone|address)|references?)\b|\b(?:earliest|potential|possible) start date\b|\b(?:can|could|would|will) (?:he|aditya|you) (?:start|join)\b|\b(?:he|aditya) available\b/i;
 
-export async function POST(req: NextRequest): Promise<NextResponse<AskResponse>> {
+function navigation(question: string) {
+  const q = question
+    .toLowerCase()
+    .replace(/[?.!]+$/, "")
+    .trim();
+  if (
+    /^(?:(?:can i |could i |where can i )?(?:get|see|view|download|find|show|send|share)(?: me)? )?(?:(?:his|aditya['’]s|the|your) )?(?:resume|résumé|cv)(?: link)?$/.test(
+      q,
+    )
+  ) {
+    return { message: "You can view or download Aditya’s résumé here.", links: [resume] };
+  }
+  if (
+    /^(?:(?:how (?:can|do) i )?(?:reach|contact|email|get in touch with)(?: him| aditya)?|(?:what is |what['’]s )?(?:his|aditya['’]s) (?:email(?: address)?|linkedin|github|contact details))$/.test(
+      q,
+    )
+  ) {
+    return {
+      message: "Aditya’s email and social profiles are on the contact page.",
+      links: [contact],
+    };
+  }
+}
+
+function answerLinks(answer: string, question: string) {
+  const links = suggestLinks(answer, question);
+  if (links.length) return links;
+  if (/\b(resume|cv)\b|résumé/i.test(question)) return [resume];
+  if (/\b(contact|email|linkedin|github)\b/i.test(question)) return [contact];
+  if (
+    /\b(education|study|studied|college|university|degree|school|background|skills)\b/i.test(
+      question,
+    )
+  ) {
+    return [{ label: "About Aditya", href: "/about" }];
+  }
+  return [];
+}
+
+export async function POST(req: NextRequest) {
   const start = Date.now();
-  const ip = getClientIp(req.headers);
-
-  const rateLimit = checkRateLimit(ip);
-  if (!rateLimit.allowed) {
-    return NextResponse.json({ status: "rate_limited" }, { status: 429 });
-  }
-
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ status: "invalid" }, { status: 400 });
-  }
-
-  const parsed = AskRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ status: "invalid" }, { status: 400 });
-  }
+  const parsed = AskRequestSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ status: "invalid" }, { status: 400 });
   const { question, history } = parsed.data;
+  const key = process.env.AI_PROVIDER_API_KEY;
+  const local = instantAnswer(question) ?? navigation(question);
+  if (local) return NextResponse.json({ status: "answered", ...local });
 
-  // Two layers, because each misses what the other catches. The regex is
-  // free and instant and catches persona-swaps ("you are now Aditya") that
-  // Prompt Guard scores as harmless; Prompt Guard catches the phrasings
-  // nobody wrote a pattern for. Regex first, so an obvious attempt never
-  // costs a network round trip. See lib/ai/prompt-guard.ts for the scores.
-  if (isPromptInjection(question) || (await isInjectionByClassifier(question))) {
+  function redirect(message: string) {
     logQuestion({ question, outcome: "blocked", latencyMs: Date.now() - start });
-    return NextResponse.json({ status: "redirected", message: FRIENDLY_REDIRECT });
+    return NextResponse.json({ status: "redirected", message, links: [contact] });
   }
 
-  // The cache is keyed on the question text alone, so only a context-free
-  // question may touch it: "tell me more about that" means something
-  // different in every conversation (2026-11-25).
+  if (isPromptInjection(question)) return redirect(FRIENDLY_REDIRECT);
+  if (privateTopic.test(question)) return redirect("Please ask Aditya directly about that.");
+
   const useCache = history.length === 0;
+  function reply(message: string, cached = false) {
+    const refused = message === REFUSAL_STRING;
+    return NextResponse.json({
+      status: "answered",
+      message,
+      cached,
+      links: refused
+        ? [{ label: "Browse the work", href: "/work" }, contact]
+        : answerLinks(message, question),
+      ...(key && !refused ? { signature: signTurn(question, message, key) } : {}),
+    });
+  }
+
   const cached = useCache ? getCached(question) : null;
   if (cached) {
     logQuestion({ question, outcome: "cached", latencyMs: Date.now() - start });
-    return NextResponse.json({ status: "answered", message: cached, cached: true });
+    return reply(cached, true);
   }
 
-  // AI_SPEC.md §7: budget cap hit → silently serve canned-only, no error
-  // shown. A free-form question isn't one of the six cached ones, so the
-  // nearest honest behaviour is the same offline state as a real API
-  // failure — no fabricated content either way.
-  if (spendCapExceeded() || !process.env.AI_PROVIDER_API_KEY) {
+  if (!key || spendCapExceeded()) {
     logQuestion({ question, outcome: "offline", latencyMs: Date.now() - start });
     return NextResponse.json({ status: "offline" });
   }
+  if (!checkRateLimit(getClientIp(req.headers)).allowed) {
+    logQuestion({ question, outcome: "rate_limited", latencyMs: Date.now() - start });
+    return NextResponse.json({ status: "rate_limited" }, { status: 429 });
+  }
+  if (await isInjectionByClassifier(question)) return redirect(FRIENDLY_REDIRECT);
 
-  // Retrieval is per-question (AI_SPEC.md §2): the whole corpus no longer
-  // fits one request's token allowance, so the model is shown only these
-  // sections. The grounding check below, though, runs against the FULL
-  // corpus (2026-11-25): a fact stated anywhere in the portfolio is not
-  // fabricated, and checking only the retrieved slice refused correct
-  // answers whose supporting section simply was not retrieved.
-  //
-  // The last two turns (both roles: the assistant turn is what names the
-  // entity) join the question as retrieval context, so a follow-up such as
-  // "tell me more about that" is grounded in what it refers to.
-  const context = history.slice(-2).map((h) => h.content);
+  const cleanHistory = trustedHistory(history, key);
+  const context = cleanHistory.slice(-2).map((h) => h.content);
   const knowledge = selectKnowledge(question, context);
-  const sections = selectSectionIds(question, context);
-  // Prior refusals / redirects (and the question that drew them) are dropped
-  // from what the model sees: replayed, they prime it to refuse again.
-  const cleanHistory = history.filter((h, i) => {
-    const isCanned = (t: typeof h) =>
-      t.role === "assistant" && (t.content === REFUSAL_STRING || t.content === FRIENDLY_REDIRECT);
-    const next = history[i + 1];
-    return !isCanned(h) && !(h.role === "user" && next && isCanned(next));
-  });
   const messages: ChatMessage[] = [
     { role: "system", content: buildSystemPrompt(knowledge.text) },
-    ...cleanHistory.map((h): ChatMessage => ({ role: h.role, content: h.content })),
+    ...cleanHistory.map(({ role, content }) => ({ role, content })),
     { role: "user", content: question },
   ];
 
   try {
-    const result = await callGroq(messages);
-    // Sanitize before grounding, not after: a stray URL or citation marker
-    // should clean up, not cost the visitor an otherwise correct answer.
-    let answer = stripUnknownInternalPaths(sanitizeAnswer(result.text));
-    const ungrounded = findUngrounded(answer, getKnowledge().text);
-    const grounded = ungrounded.length === 0;
-    if (!grounded) {
-      answer = REFUSAL_STRING;
-    }
-
+    const result = await callGroq(messages, start + 10_000);
+    const answer = stripUnknownInternalPaths(sanitizeAnswer(result.text));
+    const ungrounded = findUngrounded(answer, getKnowledge().text, knowledge.metricEvidence);
+    // A model refusal is still a refusal when a curly quote or a suggestion
+    // follows it. Never turn a transient miss into a day-long cache entry.
+    const refused =
+      !/\p{L}/u.test(answer) ||
+      answer.length > 1200 ||
+      ungrounded.length > 0 ||
+      /\bi (?:don['’]t|do not) have that in aditya['’]s portfolio|primary reference|portfolio knowledge/i.test(
+        answer,
+      );
     recordSpend(result.totalTokens);
-    // Only cache real answers. The grounding check is deliberately cheap and
-    // imperfect (guardrails.ts), so it will occasionally reject a correct
-    // answer over one unlucky word. Caching that outcome froze the refusal
-    // in for 24h and, worse, baked it into the pre-generated canned answers
-    // — "What technologies does he use?" shipped as "I don't have that in
-    // Aditya's portfolio." on a page whose whole point is the technologies.
-    // A retry costs one cheap API call; a stuck refusal costs a recruiter.
-    if (grounded && useCache) {
-      setCached(question, answer);
-    }
+    if (!refused && useCache) setCached(question, answer);
     logQuestion({
       question,
-      outcome: grounded ? "answered" : "refused",
+      outcome: refused ? "refused" : "answered",
       latencyMs: Date.now() - start,
       totalTokens: result.totalTokens,
       model: result.model,
       failedOver: result.failedOver,
-      sections,
+      sections: knowledge.ids,
       ungrounded,
     });
-
-    // A bare refusal is a dead end; point at the work so the visitor has a
-    // next step (2026-11-25).
-    const links = grounded
-      ? suggestLinks(answer, question)
-      : [{ label: "Browse the work", href: "/work" }];
-    return NextResponse.json({
-      status: "answered",
-      message: answer,
-      ...(links.length > 0 ? { links } : {}),
-    });
+    return reply(refused ? REFUSAL_STRING : answer);
   } catch (err) {
     console.error("[ask-the-lab] Groq call failed:", err);
     logQuestion({ question, outcome: "offline", latencyMs: Date.now() - start });

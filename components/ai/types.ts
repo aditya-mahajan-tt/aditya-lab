@@ -2,6 +2,7 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   links?: { label: string; href: string }[];
+  signature?: string;
   timestamp: number;
 };
 

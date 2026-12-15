@@ -2,6 +2,16 @@
 
 > Build in Phase 10. This is the highest-risk and highest-reward feature on the site: done well it *is* the portfolio's proof of AI product capability; done badly it fabricates credentials on a page that carries Aditya's name.
 
+## Implementation notes · December 2026
+
+The original design below records the initial targets. See the [chatbot audit](docs/ask-the-lab-audit.md) for the current behavior, test commands and unresolved items. These decisions supersede the corresponding design details below.
+
+- Maintain the six suggested questions, replies and internal links in `data/ask.ts`. They work without a provider and appear as native disclosures on Contact without JavaScript.
+- Build the knowledge index from reviewed data in memory. Give explicit names priority over broad topics and previous exchanges. Verify the prior two exchanges before replaying them.
+- Buffer model output until checks finish. Check named subjects’ figures against their own entries. Keep the model’s reasoning budget separate from the visible answer length guidance.
+- Log question length and outcome metadata. Keep raw questions and failed terms out of structured logs. Explain provider processing of text and voice in the dialog.
+- Allow microphone requests from this origin with browser permission. Review the transcript before sending. Closing the dialog ends recording and playback.
+
 ---
 
 ## 1. Naming and framing — decide this first

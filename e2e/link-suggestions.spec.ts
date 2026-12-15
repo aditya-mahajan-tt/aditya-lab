@@ -105,7 +105,9 @@ test("system diagrams point at the Turbotork case study @links", () => {
 
   const agents = systemDiagrams.find((d) => d.id === "agent-pipeline");
   expect(agents).toBeDefined();
-  expect(agents!.nodes.length).toBeGreaterThanOrEqual(4);
+  expect(agents!.nodes.map((node) => node.label)).toEqual([
+    "PLAN", "BUILD", "REVIEW", "QA", "DEPLOY",
+  ]);
   expect(agents!.relatedProjectSlug).toBe("turbotork");
 });
 
@@ -159,4 +161,9 @@ test("suggestLinks respects max @links", () => {
   const answer = "Turbotork, Accordion and Kensara AI.";
   expect(suggestLinks(answer, "what did he do", 1)).toHaveLength(1);
   expect(suggestLinks(answer, "what did he do", 3).length).toBeLessThanOrEqual(3);
+});
+
+test("chips respect confidentiality and capitalization @links", () => {
+  expect(suggestLinks("goSTOPS and Pepperfry.", "projects")).toEqual([]);
+  expect(suggestLink("Aditya worked at ACCORDION.", "employers")?.href).toBe("/work#job-accordion");
 });

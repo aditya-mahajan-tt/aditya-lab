@@ -21,7 +21,9 @@ async function openDialog(page: import("@playwright/test").Page) {
   return dialog;
 }
 
-test("the voice control is announced as a toggle and does not submit the form", async ({ page }) => {
+test("the voice control is announced as a toggle and does not submit the form", async ({
+  page,
+}) => {
   const dialog = await openDialog(page);
 
   const mic = dialog.getByRole("button", { name: "Ask by voice" });
@@ -47,16 +49,22 @@ test("the voice control is keyboard reachable and never traps focus before the i
   await expect(dialog.getByRole("button", { name: "Ask by voice" })).toBeFocused();
 });
 
-test("a denied microphone leaves typing working and says so", async ({ page, context }) => {
-  // Chromium grants nothing by default in Playwright, so getUserMedia
-  // rejects — the same path a visitor takes when they click "Block".
-  await context.clearPermissions();
+test("a denied microphone leaves typing working and says so", async ({ page }) => {
+  // Clearing permissions resets to "ask", which can leave a browser prompt
+  // pending indefinitely. Simulate the actual result of choosing Block.
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      throw new DOMException("Permission denied", "NotAllowedError");
+    };
+  });
   const dialog = await openDialog(page);
 
   await dialog.getByRole("button", { name: "Ask by voice" }).click();
 
   // The failure is explained in the live region, not swallowed.
-  await expect(dialog.getByText(/type your question instead/i)).toBeVisible();
+  await expect(
+    dialog.getByText(/microphone permission denied. type your question instead/i),
+  ).toBeVisible();
 
   // And the feature it replaced still works.
   const input = dialog.getByRole("textbox", { name: "Ask the Lab a question" });
@@ -79,4 +87,82 @@ test("spoken answers stay hidden while the TTS model is not configured", async (
   const listen = dialog.getByRole("button", { name: "Read this answer aloud" });
   if (enabled) await expect(listen).toBeVisible();
   else await expect(listen).toHaveCount(0);
+});
+
+test("closing while permission is pending releases a late microphone without uploading", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const state = window as unknown as { grant: () => void; released: boolean };
+    state.released = false;
+    navigator.mediaDevices.getUserMedia = () =>
+      new Promise<MediaStream>((resolve) => {
+        state.grant = () =>
+          resolve({
+            getTracks: () => [
+              {
+                stop: () => {
+                  state.released = true;
+                },
+              },
+            ],
+          } as unknown as MediaStream);
+      });
+  });
+  let sent = false;
+  await page.route("**/api/transcribe", (route) => {
+    sent = true;
+    return route.abort();
+  });
+  const dialog = await openDialog(page);
+  await dialog.getByRole("button", { name: "Ask by voice" }).click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.evaluate(() => (window as unknown as { grant: () => void }).grant());
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { released: boolean }).released))
+    .toBe(true);
+  expect(sent).toBe(false);
+});
+
+test("the site permits first-party voice input and lets the visitor review the transcript", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "featurePolicy API is Chromium specific");
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const audio = new AudioContext();
+      const tone = audio.createOscillator();
+      const destination = audio.createMediaStreamDestination();
+      tone.connect(destination);
+      tone.start();
+      return destination.stream;
+    };
+  });
+  let asked = false;
+  await page.route("**/api/ask", (route) => {
+    asked = true;
+    return route.abort();
+  });
+  await page.route("**/api/transcribe", (route) =>
+    route.fulfill({ json: { status: "transcribed", text: "What has he built?" } }),
+  );
+  const dialog = await openDialog(page);
+  expect(
+    await page.evaluate(() =>
+      (
+        document as Document & { featurePolicy: { allowsFeature: (name: string) => boolean } }
+      ).featurePolicy.allowsFeature("microphone"),
+    ),
+  ).toBe(true);
+  await dialog.getByRole("button", { name: "Ask by voice" }).click();
+  const stop = dialog.getByRole("button", { name: "Stop recording" });
+  await expect(stop).toBeVisible();
+  // MediaRecorder needs samples before the first audio frame can be encoded.
+  await page.waitForTimeout(350);
+  await stop.click();
+  await expect(dialog.getByRole("textbox")).toHaveValue("What has he built?");
+  await expect(dialog.getByText("Lab >", { exact: true })).toHaveCount(0);
+  expect(asked).toBe(false);
 });

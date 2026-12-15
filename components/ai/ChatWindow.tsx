@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
-import { CANNED_ANSWERS } from "@/lib/ai/canned-answers.generated";
+import { instantAnswer } from "@/data/ask";
+import { useLabStore } from "@/lib/store";
 import { REFUSAL_STRING } from "@/lib/ai/system-prompt";
 import { analytics } from "@/lib/analytics/events";
 import { cn } from "@/lib/utils/cn";
@@ -12,8 +13,13 @@ import { useVoiceInput } from "./useVoiceInput";
 import type { AskStatus, ChatMessage } from "./types";
 
 type AskApiResponse =
-  | { status: "answered"; message: string; links?: { label: string; href: string }[]; cached?: boolean }
-  | { status: "redirected"; message: string }
+  | {
+      status: "answered" | "redirected";
+      message: string;
+      signature?: string;
+      links?: { label: string; href: string }[];
+      cached?: boolean;
+    }
   | { status: "invalid" }
   | { status: "rate_limited" }
   | { status: "offline" };
@@ -39,6 +45,7 @@ export function ChatWindow({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [value, setValue] = useState("");
   const [canSpeak, setCanSpeak] = useState(false);
+  const close = useLabStore((state) => state.setAiOpen);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // A transcript lands in the input for the visitor to read, never straight
@@ -48,17 +55,7 @@ export function ChatWindow({
   const voice = useVoiceInput((text) => {
     setValue(text.slice(0, 500));
     inputRef.current?.focus();
-  });
-
-  // Fresh input every time the dialog opens — conversation history is
-  // preserved (closing to re-read an answer shouldn't lose it). Focus
-  // itself is handled by AskTheLab, right after dialog.showModal().
-  useEffect(() => {
-    if (open) {
-      setValue("");
-      setStatus("idle");
-    }
-  }, [open, setStatus]);
+  }, open);
 
   // Asked once per opening rather than at mount: most visitors never open
   // the assistant, and this should not cost them a request.
@@ -80,29 +77,52 @@ export function ChatWindow({
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [messages, status]);
 
-  function selectSuggested(question: string) {
-    const answer = CANNED_ANSWERS[question as keyof typeof CANNED_ANSWERS] ?? REFUSAL_STRING;
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", content: question, timestamp: Date.now() },
-      { role: "assistant", content: answer, timestamp: Date.now() },
-    ]);
-    setStatus("idle");
-    analytics.askLabQuestion(answer === REFUSAL_STRING);
-  }
-
   async function submit(question: string) {
     const trimmed = question.trim();
     if (!trimmed || trimmed.length > 500 || status === "pending") return;
 
-    const history = messages.slice(-4).map((m) => ({ role: m.role, content: m.content }));
+    voice.discard();
+    const local = instantAnswer(trimmed);
+    if (local) {
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: trimmed, timestamp: Date.now() },
+        { role: "assistant", content: local.message, links: local.links, timestamp: Date.now() },
+      ]);
+      setValue("");
+      setStatus("idle");
+      inputRef.current?.focus();
+      analytics.askLabQuestion(false);
+      return;
+    }
+
+    // Only send complete question/answer pairs. An offline attempt, redirect
+    // or refusal must not influence the next question or displace good history.
+    const history = messages
+      .flatMap((m, index) => {
+        const user = messages[index - 1];
+        if (
+          user?.role !== "user" ||
+          m.role !== "assistant" ||
+          (!m.signature && !instantAnswer(user.content))
+        )
+          return [];
+        return [
+          { role: user.role, content: user.content },
+          { role: m.role, content: m.content, signature: m.signature },
+        ];
+      })
+      .slice(-4);
     setMessages((prev) => [...prev, { role: "user", content: trimmed, timestamp: Date.now() }]);
     setValue("");
     setStatus("pending");
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10_000);
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: trimmed, history }),
       });
@@ -114,7 +134,8 @@ export function ChatWindow({
           {
             role: "assistant",
             content: data.message,
-            links: "links" in data ? data.links : undefined,
+            links: data.links,
+            signature: data.signature,
             timestamp: Date.now(),
           },
         ]);
@@ -131,18 +152,25 @@ export function ChatWindow({
       setStatus("offline");
     } catch {
       setStatus("offline");
+    } finally {
+      clearTimeout(timer);
     }
   }
 
-  const showSuggestions = messages.length === 0 && value.trim().length === 0 && status === "idle";
+  const showSuggestions = value.trim().length === 0 && status !== "pending";
 
   return (
-    <div className="flex h-full flex-col">
+    <div
+      className="flex min-h-0 flex-1 flex-col"
+      onClick={(event) => {
+        if ((event.target as Element).closest("a")) close(false);
+      }}
+    >
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
         <MessageList
           messages={messages}
           pending={status === "pending"}
-          canSpeak={canSpeak}
+          canSpeak={open && canSpeak}
           onSpeakUnavailable={() => setCanSpeak(false)}
         />
 
@@ -158,9 +186,9 @@ export function ChatWindow({
               <p className="mt-1.5 text-sm text-text-muted">
                 {status === "offline"
                   ? "Explore the Lab manually."
-                  : "The Lab resets hourly. Explore manually meanwhile."}
+                  : "Try again later or choose a suggested question."}
               </p>
-              <ul className="mt-2 flex gap-4">
+              <ul className="mt-2 flex flex-wrap gap-4">
                 {MANUAL_LINKS.map((l) => (
                   <li key={l.href}>
                     <Link
@@ -176,11 +204,17 @@ export function ChatWindow({
           </div>
         )}
 
-        {showSuggestions && (
-          <div className="mt-2">
-            <SuggestedQuestions onSelect={selectSuggested} />
-          </div>
-        )}
+        {showSuggestions &&
+          (messages.length === 0 ? (
+            <SuggestedQuestions onSelect={submit} />
+          ) : (
+            <details key={messages.length} className="mt-3">
+              <summary className="cursor-pointer py-2 text-sm text-accent">
+                Suggested questions
+              </summary>
+              <SuggestedQuestions onSelect={submit} />
+            </details>
+          ))}
       </div>
 
       <form
@@ -204,14 +238,17 @@ export function ChatWindow({
             maxLength={500}
             value={value}
             placeholder="What do you want to know?"
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => {
+              voice.discard();
+              setValue(e.target.value);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 void submit(value);
               }
             }}
-            className="max-h-32 flex-1 resize-none bg-transparent text-sm text-text placeholder:text-text-faint focus:outline-none"
+            className="max-h-32 min-w-0 flex-1 resize-none bg-transparent text-sm text-text placeholder:text-text-faint focus-visible:outline-accent"
           />
           {voice.state !== "unsupported" && (
             <button
@@ -279,14 +316,17 @@ export function ChatWindow({
                 ? "Transcribing..."
                 : (voice.message ?? "")}
           </span>
-          <span className="shrink-0 font-mono text-xs tabular-nums text-text-faint">{value.length} / 500</span>
+          <span className="shrink-0 font-mono text-xs tabular-nums text-text-faint">
+            {value.length} / 500
+          </span>
         </div>
 
         <p className="mt-2 text-xs text-text-faint">
           Lab assistant. Answers come only from Aditya&rsquo;s written portfolio.
         </p>
         <p className="mt-1 text-xs text-text-faint">
-          Questions are stored anonymously to improve the portfolio. Nothing else is collected.
+          Questions, recent replies and voice recordings may go to the AI provider. Leave out private
+          details.
         </p>
       </form>
     </div>

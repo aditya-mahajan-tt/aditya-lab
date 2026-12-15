@@ -144,6 +144,11 @@ test("Turbotork is a retrievable project section @retrieval", () => {
   expect(getKnowledgeSections().map((s) => s.id)).toContain("project-turbotork");
 });
 
+test("the chatbot retrieves the résumé's five-agent Turbotork workflow @retrieval", () => {
+  const { metricEvidence } = selectKnowledge("How many agents did Turbotork use?");
+  expect(metricEvidence).toContain("5-agent AI workflow covered plan, build, review, QA, deploy");
+});
+
 test("AI, leadership and founding questions retrieve Turbotork @retrieval", () => {
   for (const question of [
     "What AI work has he done?",
@@ -196,4 +201,30 @@ test("the career summary names every job and degree from /data @retrieval", () =
   expect(text).toContain("Turbotork");
   expect(text).toContain("Accordion");
   expect(text).toContain("Masters' Union");
+});
+
+test("common recruiter questions retrieve the right evidence first @retrieval", () => {
+  const pinned = new Set(getKnowledgeSections().filter((s) => s.pinned).map((s) => s.id));
+  for (const [question, expected] of [
+    ["Where did he study?", "education"],
+    ["What technologies does he use?", "skills"],
+    ["Where did he go to college?", "education"],
+    ["What was his role at Accordion?", "experience-accordion"],
+    ["What did Aditya do at Merilytics?", "experience-accordion"],
+  ]) {
+    const result = selectKnowledge(question!);
+    expect(result.ids.filter((id) => !pinned.has(id))[0], question).toBe(expected);
+    expect(result.tokenCount).toBeLessThan(3500);
+  }
+});
+
+test("follow-ups keep evidence but explicit topic switches discard stale context @retrieval", () => {
+  const history = ["What did he build at Turbotork?", "Aditya led the AI agent workflow at Turbotork."];
+  const followUp = selectKnowledge("What would he do differently?", history);
+  expect(followUp.text).toContain("automated tests");
+  const switched = selectKnowledge("What about Adda?", history);
+  expect(switched.ids).toContain("project-adda-d2c");
+  expect(switched.ids).not.toContain("project-turbotork");
+  expect(switched.tokenCount).toBeLessThan(2500);
+  expect(selectKnowledge("AI Lead Generation Engine").text).toContain("custom Python script");
 });

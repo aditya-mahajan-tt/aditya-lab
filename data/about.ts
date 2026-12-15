@@ -13,6 +13,9 @@ import { AboutSchema } from "./schema";
  * role (Co-Founder | Head of Product) and revenue framing, "sprint output
  * ~70%", and the Accordion figures (initiative value, US media major).
  */
+/** Associates the cumulative figure in the headline with its case study. */
+export const headlineProjectSlug = "turbotork";
+
 export const about = AboutSchema.parse({
   // Hero one-liner under the name; every fact here is already in longBio.
   heroRole: "Product manager · ex-co-founder, Head of Product at Turbotork · PGP, Masters' Union",

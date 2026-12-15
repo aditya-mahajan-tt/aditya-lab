@@ -1,4 +1,4 @@
-import { about } from "@/data/about";
+import { about, headlineProjectSlug } from "@/data/about";
 import { site } from "@/data/site";
 import { skillGroups } from "@/data/skills";
 import { thinking } from "@/data/thinking";
@@ -99,6 +99,9 @@ export type KnowledgeSection = {
   topics: string[];
   /** Identity and contact. Always sent, never scored. */
   pinned: boolean;
+  /** An explicit name takes precedence over broad topic matches. */
+  names?: string[];
+  leadTopics?: string[];
 };
 
 function buildProjectSections(): KnowledgeSection[] {
@@ -107,7 +110,7 @@ function buildProjectSections(): KnowledgeSection[] {
     .map((p): KnowledgeSection | null => {
       const title = field(p.title);
       if (!title) return null; // an unnamed project is worse than useless as grounding
-      const text = section(`Project: ${title}${p.subtitle ? ` — ${p.subtitle}` : ""}`, [
+      const text = section(`Project: ${title}${field(p.subtitle) ? ` — ${p.subtitle}` : ""}`, [
         `Category: ${p.category.join(", ")}`,
         `Year: ${p.year}`,
         `Status: ${p.status}`,
@@ -121,7 +124,12 @@ function buildProjectSections(): KnowledgeSection[] {
         field(p.thinking) && `Thinking: ${field(p.thinking)}`,
         field(p.approach) && `Approach: ${field(p.approach)}`,
         field(p.execution) && `Execution: ${field(p.execution)}`,
+        // The headline gives cumulative revenue, the case study the monthly rate.
+        p.kind === "work" && p.slug === headlineProjectSlug
+          ? field(about.heroHeadline) : null,
         field(p.outcome) && `Outcome: ${field(p.outcome)}`,
+        ...p.learnings.map((l) => field(l) && `Learning: ${l}`),
+        field(p.reflection) && `Reflection: ${p.reflection}`,
         p.tools.length > 0 ? `Tools: ${p.tools.join(", ")}` : null,
         `Case study page: ${projectHref(p)}`,
       ]);
@@ -129,7 +137,9 @@ function buildProjectSections(): KnowledgeSection[] {
       return {
         id: `project-${p.slug}`,
         text,
+        names: [title, title.split(" ")[0]!],
         topics: [title, ...p.category, ...p.tools, ...p.leadTopics],
+        leadTopics: p.leadTopics,
         pinned: false,
       };
     })
@@ -150,6 +160,7 @@ function buildExperimentSections(): KnowledgeSection[] {
           : null,
         field(e.summary) && `Summary: ${field(e.summary)}`,
         field(e.hypothesis) && `Hypothesis: ${field(e.hypothesis)}`,
+        field(e.build) && `Build: ${e.build}`,
         field(e.result) && `Result: ${field(e.result)}`,
         field(e.learning) && `Learning: ${field(e.learning)}`,
         e.tools.length > 0 ? `Tools: ${e.tools.join(", ")}` : null,
@@ -159,7 +170,9 @@ function buildExperimentSections(): KnowledgeSection[] {
       return {
         id: `experiment-${e.slug}`,
         text,
+        names: [title],
         topics: [title, e.type, ...e.tools, ...e.leadTopics],
+        leadTopics: e.leadTopics,
         pinned: false,
       };
     })
@@ -176,7 +189,7 @@ function buildWorkflowSections(): KnowledgeSection[] {
     .map((w): KnowledgeSection | null => {
       const title = field(w.title);
       if (!title) return null;
-      const text = section(`Workflow: ${title}${w.subtitle ? ` — ${w.subtitle}` : ""}`, [
+      const text = section(`Workflow: ${title}${field(w.subtitle) ? ` — ${w.subtitle}` : ""}`, [
         `Year: ${w.year}`,
         `Status: ${w.status}`,
         w.leadTopics.length > 0
@@ -197,7 +210,9 @@ function buildWorkflowSections(): KnowledgeSection[] {
       return {
         id: `workflow-${w.slug}`,
         text,
+        names: [title],
         topics: [title, ...w.leadTopics],
+        leadTopics: w.leadTopics,
         pinned: false,
       };
     })
@@ -227,7 +242,9 @@ function buildExperienceSections(): KnowledgeSection[] {
       return {
         id: `experience-${e.id}`,
         text,
+        names: [e.company.split(" ")[0]!, e.company.match(/formerly ([^)]+)/)?.[1] ?? e.company],
         topics: [e.company, e.role, ...e.tools, ...e.leadTopics],
+        leadTopics: e.leadTopics,
         pinned: false,
       };
     })
@@ -243,7 +260,7 @@ function buildEducationSection(): string | null {
       return section(`Education: ${e.program} at ${e.institution}`, [
         `Dates: ${formatDate(e.start)} to ${e.end ? formatDate(e.end) : "Present"}`,
         e.location ? `Location: ${e.location}` : null,
-        e.note ? `Note: ${e.note}` : null,
+        field(e.note) ? `Note: ${e.note}` : null,
         ...highlights,
       ]);
     })
@@ -309,9 +326,9 @@ function buildKnowledgeSections(): KnowledgeSection[] {
     ),
     ...single("about", buildAboutSection(), ["about", "background", "bio", "aditya"], true),
     ...single("career-summary", buildCareerSummarySection(), ["career", "roles", "experience"], true),
-    ...single("skills", buildSkillsSection(), skillGroups.map((g) => g.id)),
+    ...single("skills", buildSkillsSection(), ["skills", "technologies", "tech stack", "tools", "proficiency", ...skillGroups.map((g) => g.id)]),
     ...buildExperienceSections(),
-    ...single("education", buildEducationSection(), ["education", "degree", "university"]),
+    ...single("education", buildEducationSection(), ["education", "degree", "university", "study", "studied", "college", "school", "graduate", "scholarship", "BITS", ...education.map((e) => e.institution)]),
     ...buildProjectSections(),
     ...buildExperimentSections(),
     ...buildWorkflowSections(),
@@ -339,6 +356,7 @@ const RETRIEVAL_STOP_WORDS = new Set([
   "are", "were", "has", "have", "had", "did", "does", "doing", "this", "that",
   "what", "when", "where", "which", "who", "why", "how", "about", "tell",
   "can", "could", "would", "should", "from", "into", "over", "than", "then",
+  "aditya", "mahajan", "please", "give", "use", "used", "work", "done", "get", "there",
   "any", "all", "some", "more", "most", "much", "many", "him", "she", "they",
   // Two-letter function words. Two-letter tokens are kept (see retrievalWords),
   // so the noise has to be stoplisted here rather than dropped by length.
@@ -355,71 +373,76 @@ export function retrievalWords(text: string): string[] {
   return [...new Set(matched.filter((w) => w.length >= 2 && !RETRIEVAL_STOP_WORDS.has(w)))];
 }
 
-function wordSet(text: string): Set<string> {
-  return new Set(text.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+// Index the static corpus once. Exclude structural labels ("Case study
+// page", "Role") so "Where did he study?" doesn't match every case study.
+function normalize(text: string) {
+  return " " + text.toLowerCase().replace(/[’']s\b/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
 }
 
-/**
- * Topic matches score 3x a body match. Topics are the title, category,
- * tools and leadTopics — the same leadTopics signal system-prompt.ts rule 9
- * uses to order content, so a question that makes Turbotork the primary
- * reference for content also makes it the top-scoring section, and
- * link-suggestions.ts (Phase 2) ranks it first too. One signal, three
- * consumers, no disagreement.
- */
-function scoreSection(candidate: KnowledgeSection, questionWords: string[]): number {
-  const topics = candidate.topics.join(" ").toLowerCase();
-  const body = candidate.text.toLowerCase();
-  const topicWords = wordSet(topics);
-  const bodyWords = wordSet(body);
-  // Short words match whole words only: as a substring, "ai" would hit
-  // "maintain" and "detail" and select nearly every section.
-  const hit = (haystack: string, words: Set<string>, word: string) =>
-    word.length <= 3 ? words.has(word) : haystack.includes(word);
-  let score = 0;
-  for (const word of questionWords) {
-    if (hit(topics, topicWords, word)) score += 3;
-    else if (hit(body, bodyWords, word)) score += 1;
-  }
-  return score;
+function indexSections() {
+  return getKnowledgeSections().filter((s) => !s.pinned).map((section) => ({
+    section,
+    names: (section.names ?? []).map(normalize),
+    lead: new Set(retrievalWords((section.leadTopics ?? []).join(" "))),
+    topics: new Set(retrievalWords(section.topics.join(" "))),
+    body: new Set(retrievalWords(section.text.replace(/^[^\n:]+: /gm, ""))),
+  }));
 }
 
-/**
- * Pinned sections plus the best-scoring remainder that fits the budget.
- *
- * Fills to a token budget rather than taking a fixed top-N: sections vary
- * from ~40 tokens (education) to ~700 (a full case study), so "the best
- * three" either wastes most of the allowance or blows straight past it
- * depending on which three.
- */
-function rankSections(question: string, context: string[]): KnowledgeSection[] {
-  const all = getKnowledgeSections();
-  const pinned = all.filter((s) => s.pinned);
-  // A follow-up ("tell me more about that") names nothing itself; the entity
-  // is in the prior turn. Scoring the question alone would ground it in
-  // pinned sections only, and isGrounded would then refuse a correct answer.
-  const words = retrievalWords([question, ...context].join(" "));
+let index: ReturnType<typeof indexSections> | undefined;
 
-  const scored = all
-    .filter((s) => !s.pinned)
-    .map((s) => ({ section: s, score: scoreSection(s, words) }))
+function rankSections(question: string, context: string[]) {
+  const pinned = getKnowledgeSections().filter((s) => s.pinned);
+  const candidates = (index ??= indexSections());
+  const current = normalize(question);
+  const prior = normalize(context.join(" "));
+  const words = retrievalWords(question);
+  const education = /\b(study|studied|education|college|university|degree|scholarship|graduat\w*|school)\b/i
+    .test(question.replace(/\bcase stud(y|ies)\b/gi, ""));
+  const skills = /\b(technologies|skills?|proficiency|tech stack|toolkit|programming languages)\b/i.test(question);
+  const career = /\b(roles?|jobs?|positions?|hire|fit|strengths?|career|experience)\b/i.test(question);
+  const named = candidates.filter((c) => c.names.some((name) => current.includes(name)));
+  const followUp = !named.length && !education && context.length > 0 &&
+    (!words.length || /\b(it|its|that|those|this|they|there|more|else|then|again|why|how so|results?|impact|outcome|stack|metrics?|learn|learning|differently|approach|case study|revenue|funding|how much|how many)\b/i.test(question));
+  const priorWords = followUp ? retrievalWords(context.join(" ")) : [];
+  const scored = candidates
+    .map((c) => {
+      const scoreWords = (terms: string[]) => terms.reduce(
+        (sum, w) => sum + (c.topics.has(w) ? 3 : c.body.has(w) ? 1 : 0), 0,
+      );
+      const previousName = followUp && c.names.some((name) => prior.includes(name));
+      // Even a long answer about the last project must not crowd out a
+      // change of subject. Only use history to resolve an actual follow-up.
+      const intent = (education && c.section.id === "education") ||
+        (skills && c.section.id === "skills") ||
+        (career && c.section.id.startsWith("experience-"));
+      const score = (intent ? 8 : 0) + (named.includes(c) ? 1000 : previousName ? 100 : 0) +
+        scoreWords(words) + words.filter((w) => c.lead.has(w)).length * 2 + Math.min(5, scoreWords(priorWords) / 4);
+      return { section: c.section, score };
+    })
     .filter((r) => r.score > 0)
-    // Tiebreak on id so selection is deterministic, which the answer cache
-    // and these tests both rely on.
     .sort((a, b) => b.score - a.score || a.section.id.localeCompare(b.section.id));
 
+  // Keep a broad question useful without filling every spare token with
+  // weak matches. Explicit comparisons keep all named candidates.
+  const limit = named.length ? named.length + Number(education) : education && !career && !skills ? 1 : 4;
   const chosen = [...pinned];
   let remaining =
     CORPUS_TOKEN_BUDGET - pinned.reduce((total, s) => total + estimateTokens(s.text), 0);
 
-  for (const { section: candidate } of scored) {
+  for (const { section: candidate } of scored.slice(0, limit)) {
     const cost = estimateTokens(candidate.text) + 1; // +1 for the joining newlines
     if (cost > remaining) continue; // skip, don't stop — a smaller section may still fit
     chosen.push(candidate);
     remaining -= cost;
   }
 
-  return chosen;
+  // A pinned bio contains figures from unrelated jobs. For a named
+  // subject, verify quantities against its own evidence, not the bio.
+  const focused = chosen.filter((section) => named.some((c) => c.section === section) ||
+    (followUp && section.names?.some((name) => prior.includes(normalize(name)))) ||
+    (education && section.id === "education"));
+  return { chosen, focused };
 }
 
 /**
@@ -428,15 +451,14 @@ function rankSections(question: string, context: string[]): KnowledgeSection[] {
  * retrieval signal; the budget bounds the result regardless of its length.
  */
 export function selectSectionIds(question: string, context: string[] = []): string[] {
-  return rankSections(question, context).map((s) => s.id);
+  return selectKnowledge(question, context).ids;
 }
 
-/** The grounding text for one question — what actually goes in the prompt. */
-export function selectKnowledge(question: string, context: string[] = []): Knowledge {
-  const text = rankSections(question, context)
-    .map((s) => s.text)
-    .join("\n\n");
-  return { text, tokenCount: estimateTokens(text) };
+export function selectKnowledge(question: string, context: string[] = []) {
+  const { chosen: sections, focused } = rankSections(question, context);
+  const text = sections.map((s) => s.text).join("\n\n");
+  const metricEvidence = focused.length ? focused.map((s) => s.text).join("\n\n") : text;
+  return { text, metricEvidence, tokenCount: estimateTokens(text), ids: sections.map((s) => s.id) };
 }
 
 /** ~4 characters per token is a standard rough estimate for English text. */
@@ -472,7 +494,7 @@ export function estimateTokens(text: string): number {
  */
 const TOKENS_PER_MINUTE = Number(process.env.AI_TOKENS_PER_MINUTE ?? 8_000);
 const RESERVED_FOR_OUTPUT = Number(process.env.AI_MAX_OUTPUT_TOKENS ?? 500);
-const RESERVED_FOR_RULES = 400; // the nine system-prompt rules and delimiters
+const RESERVED_FOR_RULES = 750; // prompt, delimiters and message framing
 const RESERVED_FOR_QUESTION = 125; // the 500-character input cap
 const RESERVED_FOR_HISTORY = 1_000; // two typical prior turns, not the 4x2000 cap
 

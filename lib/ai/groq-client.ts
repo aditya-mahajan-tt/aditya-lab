@@ -6,7 +6,7 @@
  */
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-const TIMEOUT_MS = 10_000; // AI_SPEC.md §7 — >10s is "offline", not "slow".
+
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
@@ -76,7 +76,7 @@ function isFatalStatus(status: number): boolean {
   return status === 401 || status === 403;
 }
 
-export async function callGroq(messages: ChatMessage[]): Promise<GroqResult> {
+export async function callGroq(messages: ChatMessage[], deadline: number): Promise<GroqResult> {
   const apiKey = process.env.AI_PROVIDER_API_KEY;
   const chain = modelChain();
   if (!apiKey || chain.length === 0) {
@@ -87,7 +87,7 @@ export async function callGroq(messages: ChatMessage[]): Promise<GroqResult> {
   // promises the visitor an offline state after 10s; three sequential
   // 10s attempts would make that 30s of staring at a spinner, which is a
   // worse experience than the honest failure it was trying to avoid.
-  const deadline = Date.now() + TIMEOUT_MS;
+
   const failedOver: string[] = [];
   let lastError: Error | null = null;
 
@@ -119,8 +119,8 @@ export async function callGroq(messages: ChatMessage[]): Promise<GroqResult> {
       });
 
       if (!response.ok) {
-        const body = await response.text();
-        const message = `Groq API error on ${model}: ${response.status} ${body}`;
+        await response.body?.cancel();
+        const message = `Groq API error on ${model}: ${response.status}`;
         if (isFatalStatus(response.status)) throw new FatalGroqError(message);
         const error = new Error(message);
         // 429 (this model's per-minute budget is spent), 5xx, and model-
@@ -132,7 +132,7 @@ export async function callGroq(messages: ChatMessage[]): Promise<GroqResult> {
       }
 
       const data = (await response.json()) as {
-        choices: { message: { content: string } }[];
+        choices: { finish_reason?: string; message: { content: string } }[];
         usage?: { total_tokens?: number };
       };
 
@@ -141,8 +141,8 @@ export async function callGroq(messages: ChatMessage[]): Promise<GroqResult> {
       // spent its whole budget thinking. Treat it as a failed attempt so
       // the next model gets a turn, rather than returning "" for the
       // grounding check to reject as an answer the visitor never sees.
-      if (text.trim() === "") {
-        lastError = new Error(`Groq returned an empty completion on ${model}`);
+      if (text.trim() === "" || data.choices[0]?.finish_reason === "length") {
+        lastError = new Error(`Groq returned an incomplete completion on ${model}`);
         failedOver.push(model);
         continue;
       }

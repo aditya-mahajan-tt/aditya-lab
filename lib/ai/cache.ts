@@ -27,5 +27,10 @@ export function getCached(question: string): string | null {
 }
 
 export function setCached(question: string, answer: string) {
-  cache.set(normalize(question), { answer, expiresAt: Date.now() + TTL_MS });
+  // Lazy expiry alone retains one-off questions forever on a warm host.
+  const now = Date.now();
+  for (const [key, entry] of cache) {
+    if (entry.expiresAt <= now) cache.delete(key);
+  }
+  cache.set(normalize(question), { answer, expiresAt: now + TTL_MS });
 }

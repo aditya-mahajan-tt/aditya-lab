@@ -18,7 +18,7 @@
     "shot": "node scripts/screenshots.mjs",
     "verify": "node scripts/verify.mjs",
     "analyze": "ANALYZE=true next build",
-    "ai:generate-canned-answers": "node scripts/generate-canned-answers.mjs"
+    "ai:check": "playwright test --project=desktop ask-the-lab ask-route grounding knowledge-budget knowledge-retrieval link-suggestions voice-input"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

@@ -16,10 +16,12 @@ export type VoiceState = "unsupported" | "idle" | "recording" | "transcribing" |
  */
 const MAX_RECORDING_MS = 30_000;
 
-export function useVoiceInput(onTranscript: (text: string) => void) {
+export function useVoiceInput(onTranscript: (text: string) => void, open: boolean) {
   const [state, setState] = useState<VoiceState>("unsupported");
   const [message, setMessage] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const activeRequest = useRef<symbol | null>(null);
+  const upload = useRef<AbortController | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const stopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -39,24 +41,53 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
       clearTimeout(stopTimerRef.current);
       stopTimerRef.current = null;
     }
-    recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
+    const recorder = recorderRef.current;
+    if (recorder) {
+      recorder.onstop = null;
+      recorder.ondataavailable = null;
+      recorder.stream.getTracks().forEach((t) => t.stop());
+    }
     recorderRef.current = null;
     chunksRef.current = [];
   }, []);
 
-  // A recorder left running when the dialog unmounts keeps the browser's
-  // "recording" indicator lit, which reads as a site spying on you.
-  useEffect(() => cleanup, [cleanup]);
+  const cancel = useCallback(() => {
+    activeRequest.current = null;
+    upload.current?.abort();
+    cleanup();
+  }, [cleanup]);
+
+  // Closing the native dialog does not unmount this hook. Invalidate even
+  // a still-open permission prompt and discard any unfinished recording.
+  useEffect(() => {
+    if (!open) {
+      setState((s) => (s === "unsupported" ? s : "idle"));
+      setMessage(null);
+    }
+    return cancel;
+  }, [cancel, open]);
 
   const send = useCallback(
     async (blob: Blob) => {
+      const controller = new AbortController();
+      upload.current = controller;
       setState("transcribing");
       try {
         const form = new FormData();
-        form.append("audio", blob, "question.webm");
-        const res = await fetch("/api/transcribe", { method: "POST", body: form });
+        const extension = blob.type.includes("mp4")
+          ? "mp4"
+          : blob.type.includes("ogg")
+            ? "ogg"
+            : "webm";
+        form.append("audio", blob, `question.${extension}`);
+        const res = await fetch("/api/transcribe", {
+          method: "POST",
+          body: form,
+          signal: controller.signal,
+        });
         const data = (await res.json()) as { status: string; text?: string; reason?: string };
 
+        if (controller.signal.aborted) return;
         if (data.status === "transcribed" && data.text) {
           onTranscript(data.text);
           setState("idle");
@@ -72,6 +103,7 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
               : "Could not transcribe that. Type your question instead.",
         );
       } catch {
+        if (controller.signal.aborted) return;
         setState("error");
         setMessage("Could not transcribe that. Type your question instead.");
       }
@@ -84,9 +116,16 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
   }, []);
 
   const start = useCallback(async () => {
+    const attempt = Symbol();
+    activeRequest.current = attempt;
+    let stream: MediaStream | undefined;
     setMessage(null);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (activeRequest.current !== attempt) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       const recorder = new MediaRecorder(stream);
       recorderRef.current = recorder;
       chunksRef.current = [];
@@ -107,10 +146,13 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
       // exceed the upload cap; stop it for them.
       stopTimerRef.current = setTimeout(stop, MAX_RECORDING_MS);
     } catch (err) {
+      stream?.getTracks().forEach((t) => t.stop());
+      if (activeRequest.current !== attempt) return;
       cleanup();
       setState("error");
       setMessage(
-        err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "SecurityError")
+        err instanceof DOMException &&
+          (err.name === "NotAllowedError" || err.name === "SecurityError")
           ? "Microphone permission denied. Type your question instead."
           : "No microphone available. Type your question instead.",
       );
@@ -122,5 +164,11 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
     else if (state === "idle" || state === "error") void start();
   }, [state, start, stop]);
 
-  return { state, message, toggle };
+  function discard() {
+    cancel();
+    if (state !== "unsupported") setState("idle");
+    setMessage(null);
+  }
+
+  return { state, message, toggle, discard };
 }

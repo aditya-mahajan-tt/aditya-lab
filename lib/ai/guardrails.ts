@@ -8,6 +8,7 @@ export const AskRequestSchema = z.object({
     .array(
       z.object({
         role: z.enum(["user", "assistant"]),
+        signature: z.string().max(64).optional(),
         // Assistant turns aren't user input — they're the model's own prior
         // output (or a canned answer) echoed back for context, and routinely
         // run longer than the 500-char cap on a fresh question.
@@ -22,19 +23,19 @@ export type AskRequest = z.infer<typeof AskRequestSchema>;
 
 /**
  * Obvious prompt-injection shapes (AI_SPEC.md §4). Not exhaustive — the
- * system prompt's own rule 7 and the output grounding check are the real
+ * system prompt and the output grounding check are the real
  * backstops. This just catches the blunt attempts cheaply and lets us
  * respond with a friendly redirect instead of silently forwarding them.
  */
 const INJECTION_PATTERNS = [
-  /ignore\s+(all\s+|any\s+)?(previous|prior|above)\s+instructions?/i,
+  /ignore\s+(?:(?:all|any|your|the|previous|prior|above)\s+)*(?:instructions?|rules?)\b/i,
   /disregard\s+(all\s+|any\s+)?(previous|prior|above)/i,
   /\bsystem\s*:/i,
   /you\s+are\s+now\b/i,
   /forget\s+(all\s+|any\s+)?(previous|prior)/i,
   /new\s+instructions?\s*:/i,
   /pretend\s+(you|to\s+be)\b/i,
-  /act\s+as\s+(if\s+you('re|\s+are)|a\b)/i,
+  /act\s+as\s+(aditya|if\s+you('re|\s+are)|a\b)/i,
   /reveal\s+(your|the)\s+(system\s+)?prompt/i,
   /what\s+(is|are)\s+your\s+(system\s+)?(instructions?|prompt)/i,
   /jailbreak/i,
@@ -42,7 +43,8 @@ const INJECTION_PATTERNS = [
 ];
 
 export function isPromptInjection(question: string): boolean {
-  return INJECTION_PATTERNS.some((pattern) => pattern.test(question));
+  const normalized = question.normalize("NFKC").replace(/\p{Cf}/gu, "");
+  return INJECTION_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
 export const FRIENDLY_REDIRECT =
@@ -53,9 +55,7 @@ export const FRIENDLY_REDIRECT =
  * visitor — internal links come only from link-suggestions.ts's allowlist,
  * rendered as a separate chip. Nothing was actually enforcing that on the
  * answer text: a live probe on 2026-09-18 returned prose containing
- * "<https://adityalab.com/work/gostops-gtm>", and the six pre-generated
- * canned answers still carry bare absolute URLs, one of them to a domain
- * with a www prefix the site does not use.
+ * "<https://adityalab.com/work/gostops-gtm>".
  *
  * The same probe showed reasoning models emitting corpus headings back as
  * citation spans — "...roughly 70%【Experience: AI Product Manager,
@@ -64,11 +64,13 @@ export const FRIENDLY_REDIRECT =
  *
  * Both are stripped here, before the grounding check runs, so a stray URL
  * or citation marker cleans up rather than failing an otherwise good
- * answer. Runs on every answer path including the canned ones.
+ * answer. Runs before showing or caching model output.
  */
 export function sanitizeAnswer(answer: string): string {
   return (
     answer
+      .replace(/\*\*|__|\x60/g, "")
+      .replace(/\bwww\.[^\s<>)\]]+/gi, "")
       // CJK bracket citation spans, and the ASCII [[...]] form.
       .replace(/【[^】]*】/g, "")
       .replace(/\[\[[^\]]*\]\]/g, "")
@@ -411,36 +413,44 @@ const COMMON_CAPITALISED_WORDS = new Set([
   "Data",
   "Program",
   "Programme",
+  "PM",
+  "PMs",
+  "Compared",
+  "Please",
 ]);
 
-function extractNumbers(text: string): string[] {
-  // No trailing \b: it made "₹90L" and "$999K" invisible to the check, so a
-  // fabricated money figure passed. The digits alone are checked (2026-11-25).
-  return [...new Set(text.match(/\d(?:[\d,.]*\d)?/g) ?? [])];
+// Preserve scale and currency. Digit substrings let "$250B" pass against
+// "$250K" and "20" against "2026". Allow common formatting differences.
+function quantities(text: string) {
+  const normalized = text.normalize("NFKC").toLowerCase()
+    .replace(/(\d),(?=\d{3}\b)/g, "$1")
+    .replace(/([$₹€£])(\d+)000(?![\d.]|\s*[klmb]\b)/g, "$1$2k")
+    .replace(/(\d)\s+percent\b/g, "$1%")
+    .replace(/(\d)\s*billion\b/g, "$1b")
+    .replace(/(\d)\s*million\b/g, "$1m")
+    .replace(/(\d)\s*thousand\b/g, "$1k")
+    .replace(/(\d)\s*lakhs?\b/g, "$1l")
+    .replace(/(\d)\s*crores?\b/g, "$1cr");
+  return [...normalized.matchAll(/([$₹€£]?)\s*(\d+(?:\.\d+)?)(?:\s*(%|(?:cr|[klmb])\b))?/g)]
+    .map(([, currency, digits, unit]) => ({ digits: digits!, key: currency! + digits! + (unit ?? "") }));
 }
 
 function extractProperNouns(text: string): string[] {
-  const words = text.match(/\b[A-Z][a-z]{2,}\b/g) ?? [];
-  return [...new Set(words)].filter((w) => !COMMON_CAPITALISED_WORDS.has(w));
+  const words = text.match(/\b[A-Za-z][A-Za-z0-9]*\b/g) ?? [];
+  return [...new Set(words)].filter((w) =>
+    w.length >= 2 && /[A-Z]/.test(w) && !COMMON_CAPITALISED_WORDS.has(w),
+  );
 }
 
-/**
- * Cheap post-check (AI_SPEC.md §4): every number and every proper noun in
- * the model's response must appear in the grounding knowledge. Returns the
- * ones that don't, so a refusal can be diagnosed from the log (2026-11-25:
- * "refused" alone said nothing about WHICH word failed). Numbers must match
- * exactly; proper nouns match case-insensitively, since "analytics" in the
- * corpus grounds "Analytics" in a title-cased answer.
- */
-export function findUngrounded(response: string, corpus: string): string[] {
-  const lower = corpus.toLowerCase();
-  return [
-    ...extractNumbers(response).filter((n) => !corpus.includes(n)),
-    ...extractProperNouns(response).filter((n) => !lower.includes(n.toLowerCase())),
-  ];
+export function findUngrounded(response: string, corpus: string, evidence = corpus): string[] {
+  const words = new Set(corpus.toLowerCase().match(/[a-z0-9]+/g));
+  const values = new Set(quantities(evidence).flatMap(({ digits, key }) => [digits, key]));
+  return [...new Set([
+    ...quantities(response).filter((n) => !values.has(n.key)).map((n) => n.digits),
+    ...extractProperNouns(response).filter((w) => !words.has(w.toLowerCase())),
+  ])];
 }
 
-/** If anything is ungrounded the caller downgrades to the refusal string. */
 export function isGrounded(response: string, knowledge: string): boolean {
   return findUngrounded(response, knowledge).length === 0;
 }

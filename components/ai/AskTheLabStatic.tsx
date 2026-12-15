@@ -1,5 +1,5 @@
-import { SUGGESTED_QUESTIONS } from "@/lib/ai/suggested-questions";
-import { CANNED_ANSWERS } from "@/lib/ai/canned-answers.generated";
+import Link from "next/link";
+import { SUGGESTED_QUESTIONS, instantAnswers } from "@/data/ask";
 import { OpenAskTheLabButton } from "./OpenAskTheLabButton";
 
 /**
@@ -31,7 +31,12 @@ export function AskTheLabStatic() {
                 ↓
               </span>
             </summary>
-            <p className="pb-4 text-sm text-text-muted">{CANNED_ANSWERS[question]}</p>
+            <p className="pb-4 text-sm text-text-muted">{instantAnswers[question].message}</p>
+            <div className="flex flex-wrap gap-4 pb-4 text-sm text-accent">
+              {instantAnswers[question].links.map((link) => (
+                <Link key={link.href} href={link.href}>→ {link.label}</Link>
+              ))}
+            </div>
           </details>
         ))}
       </div>
