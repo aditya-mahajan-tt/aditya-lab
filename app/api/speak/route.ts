@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
 
     if (!response.ok) {
       const detail = await response.text();
-      console.error(`[ask-the-lab] speech failed: ${response.status} ${detail}`);
+      console.error(`[ask-the-lab] speech failed: ${response.status}`);
       // The terms-acceptance case is a configuration problem, not an
       // outage, and saying so is what tells Aditya to go and accept them.
       // A refusal that is about the model rather than this one request

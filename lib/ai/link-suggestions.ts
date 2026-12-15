@@ -1,6 +1,6 @@
 import { getAllProjects, getAllExperiments, getWorkEntries, projectHref } from "@/data/queries";
 import { getAllWorkflows } from "@/data/workflowQueries";
-import { isPlaceholder } from "@/data/schema";
+import { isDraft, isPlaceholder } from "@/data/schema";
 import { retrievalWords } from "@/lib/ai/knowledge";
 
 /** Static routes that exist in /app. Kept beside the dynamic slugs below. */
@@ -24,7 +24,7 @@ function knownRoutes(): Set<string> {
   if (routeCache) return routeCache;
   routeCache = new Set([
     ...STATIC_ROUTES,
-    ...getAllProjects().map(projectHref),
+    ...getAllProjects().filter((p) => !p.confidential).map(projectHref),
     ...getAllExperiments().map((e) => `/experiments/${e.slug}`),
     ...getAllWorkflows().map((w) => `/systems/${w.slug}`),
   ]);
@@ -67,7 +67,7 @@ type Candidate = LinkSuggestion & { title: string; leadTopics: string[] };
 
 function linkCandidates(): Candidate[] {
   const projects: Candidate[] = getAllProjects()
-    .filter((p) => !isPlaceholder(p.title))
+    .filter((p) => !p.confidential && !isPlaceholder(p.title) && !isDraft(p.title))
     .map((p) => ({
       title: p.title,
       leadTopics: p.leadTopics,
@@ -144,8 +144,9 @@ function linkCandidates(): Candidate[] {
  * made.
  */
 export function suggestLinks(answer: string, question: string, max = 2): LinkSuggestion[] {
+  const normalized = answer.toLowerCase().replaceAll("’", "'");
   const mentioned = linkCandidates()
-    .map((c) => ({ candidate: c, at: answer.indexOf(c.title) }))
+    .map((c) => ({ candidate: c, at: normalized.indexOf(c.title.toLowerCase()) }))
     .filter((m) => m.at !== -1);
 
   if (mentioned.length === 0) return [];

@@ -1,5 +1,5 @@
 /**
- * Anonymous instrumentation (AI_SPEC.md §8): question text, outcome,
+ * Anonymous instrumentation (AI_SPEC.md §8): question length, outcome,
  * latency, token cost — no IP, no fingerprint, no identifiers. Written as
  * a structured console line rather than to a new datastore (no database
  * dependency is approved in ARCHITECTURE.md §1); Vercel's function logs
@@ -19,16 +19,14 @@ export function logQuestion(entry: {
   /** Which corpus sections grounded this answer — the diagnostic for a retrieval miss. */
   sections?: string[];
   /**
-   * The numbers/proper nouns that failed the grounding check on a "refused"
-   * outcome. Added 2026-11-25: without the failing terms a production refusal
-   * is undiagnosable (a stoplist gap and a real fabrication look identical).
+   * Count only. Failed terms could include visitor input.
    */
   ungrounded?: string[];
 }) {
   console.log(
     JSON.stringify({
       at: "ask_the_lab",
-      question: entry.question,
+      questionLength: entry.question.length,
       outcome: entry.outcome,
       latencyMs: entry.latencyMs,
       totalTokens: entry.totalTokens ?? 0,
@@ -37,7 +35,7 @@ export function logQuestion(entry: {
       ...(entry.model ? { model: entry.model } : {}),
       ...(entry.failedOver?.length ? { failedOver: entry.failedOver } : {}),
       ...(entry.sections?.length ? { sections: entry.sections } : {}),
-      ...(entry.ungrounded?.length ? { ungrounded: entry.ungrounded } : {}),
+      ...(entry.ungrounded?.length ? { ungroundedCount: entry.ungrounded.length } : {}),
     }),
   );
 }

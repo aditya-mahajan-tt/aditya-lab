@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { findUngrounded, isGrounded } from "@/lib/ai/guardrails";
-import { getKnowledge } from "@/lib/ai/knowledge";
+import { getKnowledge, selectKnowledge } from "@/lib/ai/knowledge";
 
 /**
  * The grounding check (guardrails.ts) is what turns a correct answer into the
@@ -20,12 +20,6 @@ test("title-cased role vocabulary grounds against the full corpus @grounding", (
   expect(isGrounded(answer, corpus)).toBe(true);
 });
 
-// Known limit, not tested: camel-case names ("DeepMind") never match the
-// proper-noun regex, and "Google" is in the corpus as a tool. Cheap and
-// imperfect by design (AI_SPEC.md §4).
-// Known limit, not tested: camel-case names ("DeepMind") never match the
-// proper-noun regex, and "Google" is in the corpus as a tool. Cheap and
-// imperfect by design (AI_SPEC.md section 4).
 test("a fabricated employer is still ungrounded @grounding", () => {
   for (const employer of ["Microsoft", "Netflix Studios"]) {
     const answer = `Aditya worked at ${employer} as a product lead.`;
@@ -49,4 +43,18 @@ test("proper nouns match case-insensitively, numbers must be in the corpus @grou
   expect(isGrounded("Worked at turbotork.", corpus)).toBe(true);
   expect(isGrounded("Scaled to 40 clients.", corpus)).toBe(true);
   expect(isGrounded("Scaled to 9731 clients.", corpus)).toBe(false);
+});
+
+test("grounding checks complete numbers, units, and mixed-case names @grounding", () => {
+  const text = "Raised $250K in 2026, tracking 1,941 matches. Revenue ₹5–6L and 8% churn.";
+  for (const claim of ["20 clients", "$250B", "₹250K", "6%", "DeepMind", "XYZ"]) {
+    expect(isGrounded(claim, text), claim).toBe(false);
+  }
+  expect(isGrounded("$250 K, 1941 matches, ₹5–6 lakh and 8 percent.", text)).toBe(true);
+});
+
+test("a project cannot borrow financial results from the pinned bio @grounding", () => {
+  const { metricEvidence } = selectKnowledge("What was Mezzala’s revenue?");
+  expect(findUngrounded("Mezzala made ₹5–6L.", corpus, metricEvidence)).toContain("6");
+  expect(findUngrounded("Mezzala used 1,941 matches.", corpus, metricEvidence)).toEqual([]);
 });

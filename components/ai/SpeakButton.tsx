@@ -17,6 +17,7 @@ type SpeakState = "idle" | "loading" | "playing";
 export function SpeakButton({ text, onUnavailable }: { text: string; onUnavailable?: () => void }) {
   const [state, setState] = useState<SpeakState>("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
 
   // An object URL is a live reference to a blob the browser is holding in
@@ -24,6 +25,7 @@ export function SpeakButton({ text, onUnavailable }: { text: string; onUnavailab
   // tab closes.
   useEffect(() => {
     return () => {
+      requestRef.current?.abort();
       audioRef.current?.pause();
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     };
@@ -37,15 +39,18 @@ export function SpeakButton({ text, onUnavailable }: { text: string; onUnavailab
     }
 
     if (urlRef.current && audioRef.current) {
-      void audioRef.current.play();
       setState("playing");
+      await audioRef.current.play().catch(() => setState("idle"));
       return;
     }
 
+    const controller = new AbortController();
+    requestRef.current = controller;
     setState("loading");
     try {
       const res = await fetch("/api/speak", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
@@ -59,6 +64,7 @@ export function SpeakButton({ text, onUnavailable }: { text: string; onUnavailab
         return;
       }
       const blob = await res.blob();
+      if (controller.signal.aborted) return;
       const url = URL.createObjectURL(blob);
       urlRef.current = url;
       const audio = new Audio(url);
@@ -75,6 +81,7 @@ export function SpeakButton({ text, onUnavailable }: { text: string; onUnavailab
   return (
     <button
       type="button"
+      disabled={state === "loading"}
       onClick={() => void play()}
       data-cursor="interact"
       aria-label={state === "playing" ? "Stop reading this answer" : "Read this answer aloud"}

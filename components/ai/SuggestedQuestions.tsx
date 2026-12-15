@@ -1,4 +1,4 @@
-import { SUGGESTED_QUESTIONS } from "@/lib/ai/suggested-questions";
+import { SUGGESTED_QUESTIONS } from "@/data/ask";
 
 /**
  * AI_SPEC.md §6 — always visible when the input is empty. Selecting one

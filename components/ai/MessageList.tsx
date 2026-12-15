@@ -44,7 +44,7 @@ export function MessageList({
           <div className="min-w-0 flex-1">
             <p
               className={cn(
-                "border-l-2 pl-3 text-sm leading-relaxed",
+                "break-words border-l-2 pl-3 text-sm leading-relaxed",
                 m.role === "user" ? "border-border-strong text-text-muted" : "border-accent-dim text-text",
               )}
             >

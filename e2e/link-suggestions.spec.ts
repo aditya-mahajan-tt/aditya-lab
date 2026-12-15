@@ -160,3 +160,8 @@ test("suggestLinks respects max @links", () => {
   expect(suggestLinks(answer, "what did he do", 1)).toHaveLength(1);
   expect(suggestLinks(answer, "what did he do", 3).length).toBeLessThanOrEqual(3);
 });
+
+test("chips respect confidentiality and capitalization @links", () => {
+  expect(suggestLinks("goSTOPS and Pepperfry.", "projects")).toEqual([]);
+  expect(suggestLink("Aditya worked at ACCORDION.", "employers")?.href).toBe("/work#job-accordion");
+});

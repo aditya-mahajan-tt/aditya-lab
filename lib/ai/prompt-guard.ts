@@ -76,7 +76,7 @@ export async function injectionScore(question: string): Promise<number | null> {
     const raw = data.choices?.[0]?.message?.content;
     const score = Number(raw);
     if (!Number.isFinite(score)) {
-      console.warn(`[ask-the-lab] prompt guard returned a non-numeric score: ${JSON.stringify(raw)}`);
+      console.warn(`[ask-the-lab] prompt guard returned a non-numeric score`);
       return null;
     }
     return score;

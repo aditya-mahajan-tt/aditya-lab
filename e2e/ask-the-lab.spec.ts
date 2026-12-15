@@ -1,12 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { CANNED_ANSWERS } from "@/lib/ai/canned-answers.generated";
+import { instantAnswers } from "@/data/ask";
 
 /**
  * PLAN.md Phase 10 / AI_SPEC.md §9 acceptance criteria. Covers: the
  * dialog's accessibility mechanics, the six suggested questions answering
- * instantly with zero API calls (against whatever canned-answers.generated.ts
- * currently holds, real or refusal — imported rather than hardcoded, so
- * this never goes stale when the file is regenerated), every entry point,
+ * instantly with zero API calls, every entry point,
  * the no-JS static fallback, and the offline state on a real API failure.
  *
  * Deliberately NOT covered here: exhausting the rate limiter or spend cap,
@@ -73,8 +71,8 @@ test("a suggested question answers instantly with no network call", async ({ pag
   const dialog = page.locator('dialog[aria-label="Ask the Lab"]');
   await dialog.getByRole("button", { name: "What has he built?" }).click();
 
-  await expect(dialog.getByText("What has he built?")).toBeVisible();
-  await expect(dialog.getByText(CANNED_ANSWERS["What has he built?"])).toBeVisible();
+  await expect(dialog.getByText("What has he built?", { exact: true })).toBeVisible();
+  await expect(dialog.getByText(instantAnswers["What has he built?"].message)).toBeVisible();
   expect(askCalled).toBe(false);
 });
 
@@ -124,7 +122,29 @@ test("Ask the Lab still answers the six suggested questions with JavaScript disa
 
   // Native <details>/<summary> — opens and reveals its answer with zero JS.
   await item.locator("summary").click();
-  await expect(item.getByText(CANNED_ANSWERS["What has he built?"])).toBeVisible();
+  await expect(item.getByText(instantAnswers["What has he built?"].message)).toBeVisible();
 
   await context.close();
+});
+
+test("typed suggestions work offline, preserve source links and dismiss the dialog on navigation", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/ask", (route) => {
+    attempts++;
+    return route.fulfill({ json: { status: "offline" } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open Ask the Lab" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ask the Lab" });
+  const input = dialog.getByRole("textbox");
+  await input.fill("Tell me about product management");
+  await input.press("Enter");
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await input.fill("what has he built");
+  await input.press("Enter");
+  await expect(dialog.getByText(instantAnswers["What has he built?"].message)).toBeVisible();
+  expect(attempts).toBe(1);
+  await dialog.getByRole("link", {name: /Mezzala case study/}).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/projects\/mezzala$/);
 });

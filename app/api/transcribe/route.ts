@@ -92,7 +92,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<TranscribeRes
     });
 
     if (!response.ok) {
-      console.error(`[ask-the-lab] transcription failed: ${response.status} ${await response.text()}`);
+      console.error(`[ask-the-lab] transcription failed: ${response.status}`);
       return NextResponse.json({ status: "offline" });
     }
 
