@@ -23,9 +23,10 @@ export default function ThinkingPage() {
           </div>
         </RevealText>
 
-        <RevealText className="mt-16">
+        {/* Keep the hit targets stationary during hydration and scroll reveal. */}
+        <div className="mt-16">
           <ThinkingFramework steps={thinking.steps} />
-        </RevealText>
+        </div>
 
         <RevealText className="mt-16">
           <section aria-labelledby="worked-example">

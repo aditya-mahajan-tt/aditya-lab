@@ -31,25 +31,15 @@ export default function AboutPage() {
     <>
       <section className="section">
         <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">IDENTITY</p>
-            <h1 className="text-[length:var(--text-3xl)]">Hi, I&rsquo;m Aditya.</h1>
-            <p className="prose-lab mt-4 max-w-[62ch] text-[length:var(--text-lg)] text-text-muted">
-              <Fill value={about.shortBio} />
-            </p>
-          </RevealText>
-
-          <RevealText className="mt-10">
-            {/*
-              IdentityMap renders each stage as an <h3> — without an <h2>
-              between this section's <h1> and those <h3>s, the heading order
-              skips a level. sr-only, since the visual design has no heading
-              here; matches the pattern used for "problems-heading" below.
-            */}
-            <h2 className="sr-only">Identity progression</h2>
-            <IdentityMap />
-          </RevealText>
-
+          <IdentityMap>
+            <RevealText>
+              <p className="label mb-4">IDENTITY</p>
+              <h1 className="text-[length:var(--text-3xl)]">Hi, I&rsquo;m Aditya.</h1>
+              <p className="prose-lab mt-4 max-w-[62ch] text-[length:var(--text-lg)] text-text-muted">
+                <Fill value={about.shortBio} />
+              </p>
+            </RevealText>
+          </IdentityMap>
           <RevealText className="mt-10">
             <details>
               <summary className="label inline-flex min-h-11 cursor-pointer items-center text-accent marker:hidden [&::-webkit-details-marker]:hidden">
@@ -87,19 +77,28 @@ export default function AboutPage() {
             </h2>
           </RevealText>
 
-          <div className="mt-12 grid gap-px border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 divide-y divide-border border-y border-border">
             {skillGroups.map((group) => {
               const Icon = capabilityIcons[group.id];
               return (
-                <section key={group.id} className="bg-surface p-6" aria-labelledby={`sg-${group.id}`}>
-                  <Icon className="h-6 w-6 text-accent" />
-                  <h3 id={`sg-${group.id}`} className="mt-3 font-mono text-sm uppercase tracking-widest text-accent">
-                    {group.id}
-                  </h3>
-                  <p className="mt-3 text-sm text-text-muted">
+                <section
+                  key={group.id}
+                  className="grid items-start gap-4 py-6 md:grid-cols-[10rem_1fr_1fr] md:gap-10"
+                  aria-labelledby={`sg-${group.id}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className="h-5 w-5 text-accent" />
+                    <h3
+                      id={`sg-${group.id}`}
+                      className="font-mono text-sm uppercase tracking-widest text-accent"
+                    >
+                      {group.id}
+                    </h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-text-muted">
                     <Fill value={group.description} />
                   </p>
-                  <ul className="mt-5 space-y-2">
+                  <ul className="flex flex-wrap gap-x-5 gap-y-2">
                     {group.items.map((item) => (
                       <li key={item.name} className={`text-sm ${depthWeight[item.depth]}`}>
                         {item.name}

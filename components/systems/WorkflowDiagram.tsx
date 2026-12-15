@@ -137,10 +137,13 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
         Skip the diagram
       </a>
 
-      <figure className="hidden min-[1280px]:block" onKeyDown={(e) => e.key === "Escape" && setActive(null)}>
+      <figure
+        className="hidden min-[1280px]:block"
+        onKeyDown={(e) => e.key === "Escape" && setActive(null)}
+      >
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full"
+          className="workflow-field w-full"
           aria-label={`${workflow.title} workflow, swimlane diagram`}
         >
           <defs>
@@ -164,7 +167,13 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
           </defs>
 
           {/* Lane headers and dividers */}
-          <line x1={0} x2={width} y1={HEADER_RULE_Y} y2={HEADER_RULE_Y} stroke="var(--color-border)" />
+          <line
+            x1={0}
+            x2={width}
+            y1={HEADER_RULE_Y}
+            y2={HEADER_RULE_Y}
+            stroke="var(--color-border)"
+          />
           {workflow.lanes.map((lane, i) => (
             <g key={lane.id}>
               {i > 0 && (
@@ -181,8 +190,8 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
                 y={HEADER_LABEL_Y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                className="label"
-                fill="currentColor"
+                className="font-mono text-[12px] tracking-widest"
+                fill="var(--color-text)"
               >
                 {lane.label}
               </text>
@@ -199,7 +208,7 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
                   <polyline
                     points={e.routed.points.map((p) => `${p.x},${p.y}`).join(" ")}
                     fill="none"
-                    stroke={on ? "var(--color-accent)" : "var(--color-border-strong)"}
+                    stroke={on ? "var(--color-accent)" : "var(--color-text-faint)"}
                     strokeWidth={1.5}
                     strokeDasharray={e.kind === "data" ? "3 4" : undefined}
                     markerEnd={`url(#${on ? arrowOn : arrow})`}
@@ -242,7 +251,7 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
                 tabIndex={0}
                 role="button"
                 aria-label={`${KIND_TAG[n.kind]}: ${nodeLabel(n)}. ${n.detail}`}
-                className="cursor-default"
+                className="cursor-pointer"
                 onMouseEnter={() => setActive(n.id)}
                 onMouseLeave={() => setActive((a) => (a === n.id ? null : a))}
                 onFocus={() => setActive(n.id)}
@@ -254,6 +263,12 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
                   toggle(n.id);
                 }}
               >
+                <circle
+                  cx={c.x - W / 2 + 3}
+                  cy={c.y - H / 2 - 11}
+                  r={3}
+                  fill={active === n.id ? "var(--color-accent)" : "var(--color-text-faint)"}
+                />
                 <Shape kind={n.kind} x={c.x} y={c.y} active={active === n.id} />
                 <text
                   x={c.x - W / 2 + 10}
@@ -280,7 +295,11 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
 
           {/* Legend: seven shapes, two edge styles */}
           <g aria-hidden="true">
-            <text x={20} y={legendTop} className="fill-text-faint font-mono text-[10px] tracking-[0.08em]">
+            <text
+              x={20}
+              y={legendTop}
+              className="fill-text-faint font-mono text-[10px] tracking-[0.08em]"
+            >
               LEGEND
             </text>
             {LEGEND.map(({ kind, text }, i) => (
@@ -294,7 +313,12 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
                 >
                   {KIND_TAG[kind]}
                 </text>
-                <text x={160} y={shapeY(i)} dominantBaseline="middle" className="fill-text-muted text-[11px]">
+                <text
+                  x={160}
+                  y={shapeY(i)}
+                  dominantBaseline="middle"
+                  className="fill-text-muted text-[11px]"
+                >
                   {text}
                 </text>
               </g>
@@ -311,7 +335,12 @@ export function WorkflowDiagram({ workflow }: { workflow: Workflow }) {
                   strokeDasharray={kind === "data" ? "3 4" : undefined}
                   markerEnd={`url(#${arrow})`}
                 />
-                <text x={76} y={edgeY(i)} dominantBaseline="middle" className="fill-text-muted text-[11px]">
+                <text
+                  x={76}
+                  y={edgeY(i)}
+                  dominantBaseline="middle"
+                  className="fill-text-muted text-[11px]"
+                >
                   {text}
                 </text>
               </g>

@@ -1,3 +1,7 @@
+import { skillGroups } from "@/data/skills";
+import { capabilityProjects } from "@/data/capabilities";
+import { projectHref } from "@/data/projectHref";
+import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RevealText } from "@/components/effects/RevealText";
@@ -14,7 +18,8 @@ import { workflowsIntro } from "@/data/workflows";
 
 export const metadata: Metadata = {
   title: "Systems",
-  description: "Interactive diagrams of how I actually work — automation, strategy and capability, grounded in real projects.",
+  description:
+    "Interactive diagrams of how I actually work — automation, strategy and capability, grounded in real projects.",
   alternates: { canonical: "/systems" },
 };
 
@@ -23,14 +28,16 @@ export default function SystemsPage() {
     <>
       <section className="section">
         <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">01 — SYSTEMS</p>
-            <h1 className="text-[length:var(--text-3xl)]">How the work actually runs.</h1>
-            <p className="prose-lab mt-6 max-w-[68ch] text-[length:var(--text-lg)] text-text-muted">
-              Not a portfolio describing capability — a set of live diagrams demonstrating it, each one
-              grounded in a real project rather than a generic template.
-            </p>
-          </RevealText>
+          <SurveyHeader subject="automation-engine">
+            <RevealText>
+              <p className="label mb-4">01 — SYSTEMS</p>
+              <h1 className="text-[length:var(--text-3xl)]">How the work actually runs.</h1>
+              <p className="prose-lab mt-6 max-w-[68ch] text-[length:var(--text-lg)] text-text-muted">
+                Not a portfolio describing capability — a set of live diagrams demonstrating it,
+                each one grounded in a real project rather than a generic template.
+              </p>
+            </RevealText>
+          </SurveyHeader>
         </div>
       </section>
 
@@ -58,7 +65,10 @@ export default function SystemsPage() {
         <div className="container-lab">
           <RevealText>
             <p className="label mb-4">03 — WORKFLOWS</p>
-            <p id="workflows-heading" className="prose-lab text-[length:var(--text-lg)] text-text-muted">
+            <p
+              id="workflows-heading"
+              className="prose-lab text-[length:var(--text-lg)] text-text-muted"
+            >
               <Fill value={workflowsIntro} />
             </p>
           </RevealText>
@@ -120,7 +130,31 @@ export default function SystemsPage() {
             {/* NeuralCore reads `?capability=` via useSearchParams, which Next
                 requires to be wrapped in Suspense so the rest of the (static)
                 page isn't forced into fully dynamic rendering. */}
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <div className="divide-y divide-border">
+                  {skillGroups.map((group) => (
+                    <details key={group.id}>
+                      <summary className="flex min-h-11 cursor-pointer items-center font-mono text-sm text-accent">
+                        {group.id} +
+                      </summary>
+                      <p className="text-text-muted">{group.description}</p>
+                      <div className="flex flex-wrap gap-x-6">
+                        {capabilityProjects(group.id).map((p) => (
+                          <Link
+                            className="inline-flex min-h-11 items-center underline"
+                            key={p.slug}
+                            href={projectHref(p)}
+                          >
+                            {p.title}
+                          </Link>
+                        ))}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              }
+            >
               <NeuralCore />
             </Suspense>
           </RevealText>

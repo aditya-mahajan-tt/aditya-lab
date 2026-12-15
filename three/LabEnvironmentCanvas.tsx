@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { dprFor, type FallbackReason, type QualityTier } from "@/lib/quality";
-import type { StationId } from "@/data/stations";
+import type { Subject } from "@/components/cosmos/cloud";
 import { LabEnvironmentScene } from "./scene/LabEnvironmentScene";
 
 /**
@@ -15,11 +15,7 @@ import { LabEnvironmentScene } from "./scene/LabEnvironmentScene";
  */
 type Props = {
   tier: Exclude<QualityTier, "low">;
-  progressRef: RefObject<number>;
-  hoveredId: StationId | null;
-  focusedId: StationId | null;
-  onHoverChange: (id: StationId | null) => void;
-  onSelect: (id: StationId) => void;
+  subject: Subject;
   onReady: () => void;
   onFailure: (reason: FallbackReason) => void;
   onTierChange?: (tier: QualityTier) => void;
@@ -27,11 +23,7 @@ type Props = {
 
 export default function LabEnvironmentCanvas({
   tier: initialTier,
-  progressRef,
-  hoveredId,
-  focusedId,
-  onHoverChange,
-  onSelect,
+  subject,
   onReady,
   onFailure,
   onTierChange,
@@ -39,7 +31,6 @@ export default function LabEnvironmentCanvas({
   const [tier, setTier] = useState<Exclude<QualityTier, "low">>(initialTier);
   const [visible, setVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     setTier(initialTier);
@@ -60,19 +51,17 @@ export default function LabEnvironmentCanvas({
     return () => observer.disconnect();
   }, []);
 
-  const handleContextLost = useCallback(
-    (event: Event) => {
+  // Context loss does not bubble. Listen above the canvas in capture phase
+  // so the handler survives station changes and the first-frame handoff.
+  useEffect(() => {
+    const root = containerRef.current;
+    function lost(event: Event) {
       event.preventDefault();
       onFailure("context-lost");
-    },
-    [onFailure],
-  );
-
-  useEffect(() => {
-    return () => {
-      canvasRef.current?.removeEventListener("webglcontextlost", handleContextLost);
-    };
-  }, [handleContextLost]);
+    }
+    root?.addEventListener("webglcontextlost", lost, true);
+    return () => root?.removeEventListener("webglcontextlost", lost, true);
+  }, [onFailure]);
 
   const handleDowngrade = useCallback(
     (next: QualityTier) => {
@@ -84,29 +73,23 @@ export default function LabEnvironmentCanvas({
   );
 
   return (
-    <div ref={containerRef} className="h-full w-full" aria-hidden="true" data-cursor={hoveredId ? "interact" : undefined}>
+    <div ref={containerRef} className="h-full w-full" aria-hidden="true">
       <Canvas
         frameloop={visible ? "always" : "never"}
         dpr={dprFor(tier)}
-        camera={{ position: [0, 1.5, 5.4], fov: 45, near: 0.1, far: 30 }}
+        orthographic
+        camera={{ position: [0, 0, 1000], near: 0.1, far: 2000 }}
         gl={{
           alpha: true,
-          antialias: tier === "high",
+          antialias: false,
           powerPreference: "high-performance",
           failIfMajorPerformanceCaveat: false,
-        }}
-        onCreated={({ gl }) => {
-          canvasRef.current = gl.domElement;
-          gl.domElement.addEventListener("webglcontextlost", handleContextLost);
         }}
       >
         <LabEnvironmentScene
           tier={tier}
-          progressRef={progressRef}
-          hoveredId={hoveredId}
-          focusedId={focusedId}
-          onHoverChange={onHoverChange}
-          onSelect={onSelect}
+          key={subject}
+          subject={subject}
           onReady={onReady}
           onDowngrade={handleDowngrade}
           onGiveUp={onFailure}

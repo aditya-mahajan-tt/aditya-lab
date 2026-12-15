@@ -1,3 +1,4 @@
+import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProject, getWorkEntries, projectHref } from "@/data/queries";
@@ -16,16 +17,21 @@ export default function WorkPage() {
   return (
     <section className="section">
       <div className="container-lab">
-        <p className="label mb-4">EXPERIENCE</p>
-        <h1 className="text-[length:var(--text-3xl)]">Work</h1>
-        <p className="prose-lab mt-6 text-text-muted">
-          Where I have worked and what I owned there. Things I built on my own, and case studies from
-          competitions and coursework, are under{" "}
-          <Link href="/projects" className="text-text underline underline-offset-4 hover:text-accent">
-            Projects
-          </Link>
-          .
-        </p>
+        <SurveyHeader subject="work">
+          <p className="label mb-4">EXPERIENCE</p>
+          <h1 className="text-[length:var(--text-3xl)]">Work</h1>
+          <p className="prose-lab mt-6 text-text-muted">
+            Where I have worked and what I owned there. Things I built on my own, and case studies
+            from competitions and coursework, are under{" "}
+            <Link
+              href="/projects"
+              className="text-text underline underline-offset-4 hover:text-accent"
+            >
+              Projects
+            </Link>
+            .
+          </p>
+        </SurveyHeader>
 
         <ul className="mt-12 divide-y divide-border border-y border-border">
           {jobs.map((job) => {
@@ -46,7 +52,9 @@ export default function WorkPage() {
                     <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
                       {job.highlights.map((h) => (
                         <div key={h.label}>
-                          <dt className="font-mono text-[length:var(--text-lg)] text-accent">{h.value}</dt>
+                          <dt className="font-mono text-[length:var(--text-lg)] text-accent">
+                            {h.value}
+                          </dt>
                           <dd className="mt-1 max-w-[16rem] text-sm text-text-muted">{h.label}</dd>
                         </div>
                       ))}

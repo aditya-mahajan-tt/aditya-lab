@@ -17,10 +17,7 @@ const ALL = "ALL";
  * filter is a progressive enhancement on top.
  */
 export function StatusFilter({ experiments }: { experiments: Experiment[] }) {
-  const statuses = useMemo(
-    () => [...new Set(experiments.map((e) => e.status))],
-    [experiments],
-  );
+  const statuses = useMemo(() => [...new Set(experiments.map((e) => e.status))], [experiments]);
   const [active, setActive] = useState<string>(ALL);
   const gridRef = useScrollReveal<HTMLUListElement>();
 
@@ -64,7 +61,10 @@ export function StatusFilter({ experiments }: { experiments: Experiment[] }) {
         {filtered.length} {filtered.length === 1 ? "EXPERIMENT" : "EXPERIMENTS"}
       </p>
 
-      <ul ref={gridRef} className="mt-6 grid gap-px border border-border bg-border md:grid-cols-2">
+      <ul
+        ref={gridRef}
+        className="mt-6 grid gap-px border border-border bg-border md:[grid-template-columns:repeat(auto-fit,minmax(21rem,1fr))]"
+      >
         {filtered.map((experiment) => (
           <li key={experiment.slug} className="bg-surface">
             <TrackedLink

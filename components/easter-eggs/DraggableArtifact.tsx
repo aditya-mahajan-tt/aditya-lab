@@ -55,7 +55,7 @@ export function DraggableArtifact() {
   return (
     <div
       ref={boundsRef}
-      className="relative h-48 w-full rounded-sm border border-border bg-surface md:h-64"
+      className="workflow-field relative h-56 w-full rounded-sm border border-border md:h-72"
       aria-hidden={!ready}
     >
       <p className="pointer-events-none absolute inset-x-0 top-3 text-center font-mono text-[10px] uppercase tracking-widest text-text-faint">
@@ -66,9 +66,24 @@ export function DraggableArtifact() {
         role="img"
         aria-label="A draggable artifact. Drag it around this box."
         data-cursor="drag"
-        className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border border-accent bg-accent-glow font-mono text-[10px] uppercase tracking-widest text-accent active:cursor-grabbing"
+        className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full text-accent active:cursor-grabbing"
       >
-        BOLT
+        <svg viewBox="0 0 100 100" className="pointer-events-none w-full" aria-hidden="true">
+          <defs>
+            <radialGradient id="bolt" cx=".25" cy=".25" r=".72">
+              <stop stopColor="var(--color-text)" />
+              <stop offset=".26" stopColor="currentColor" />
+              <stop offset=".73" stopColor="var(--color-accent-dim)" />
+              <stop offset="1" stopColor="var(--color-bg)" />
+            </radialGradient>
+          </defs>
+          <g transform="rotate(-26 50 50)" stroke="currentColor" fill="none">
+            <ellipse cx="50" cy="50" rx="46" ry="15" strokeDasharray="1 3" />
+            <circle cx="50" cy="50" r="24" fill="url(#bolt)" className="signal-glow" />
+            <path d="M7 50 A43 12 0 0 0 93 50" stroke="var(--color-text)" strokeWidth="1.5" />
+            <circle cx="85" cy="40" r="4" fill="var(--color-text)" />
+          </g>
+        </svg>
       </div>
     </div>
   );

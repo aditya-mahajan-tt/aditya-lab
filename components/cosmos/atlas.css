@@ -1,0 +1,79 @@
+.instrument {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 600/440;
+  isolation: isolate;
+  mask-image: radial-gradient(ellipse closest-side, black 80%, transparent 126%);
+}
+.station-row {
+  color: var(--color-text-muted);
+  transition: color var(--duration-fast);
+}
+.station-row[data-active="true"],
+.station-row:hover {
+  color: var(--color-accent);
+}
+.station-row[data-active="true"] a > span:first-child {
+  text-shadow: 0 0 12px currentColor;
+}
+.station-step {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  font-size: var(--text-xl);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-accent);
+}
+.station-step:enabled:hover {
+  color: var(--color-bg);
+  background: var(--color-accent);
+}
+.station-step:disabled {
+  color: var(--color-border-strong);
+  border-color: var(--color-border);
+}
+.signal-glow,
+[data-lit="true"],
+[data-hub-ring][stroke="var(--color-accent)"] {
+  filter: drop-shadow(0 0 6px var(--color-accent));
+}
+.brain-dust {
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.milestone-rail [data-testid^="timeline-dot"] > span,
+.shutter .shutter-node {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px var(--color-bg),
+    0 0 0 6px var(--color-border-strong),
+    0 0 18px 1px var(--color-accent-glow);
+}
+.milestone-rail summary:hover [data-testid^="timeline-dot"] > span,
+.milestone-rail details[open] [data-testid^="timeline-dot"] > span {
+  background: var(--color-accent);
+  box-shadow:
+    0 0 6px var(--color-accent),
+    0 0 24px var(--color-accent);
+}
+.milestone-rail summary::after {
+  content: "+";
+  display: inline-block;
+  font: var(--text-sm) var(--font-mono);
+  margin-top: 0.25rem;
+  color: var(--color-accent);
+}
+.milestone-rail details[open] summary::after {
+  content: "−";
+}
+:is(#automation-heading, #neural-heading, #strategy-heading) {
+  scroll-margin-top: 7rem;
+}
+.workflow-field {
+  background-image: radial-gradient(circle, var(--color-surface-raised) 0.8px, transparent 1px);
+  background-size: 18px 18px;
+}
+.workflow-field [stroke="var(--color-accent)"] {
+  filter: drop-shadow(0 0 5px var(--color-accent-glow));
+}

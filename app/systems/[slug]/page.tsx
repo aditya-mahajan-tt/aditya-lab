@@ -1,3 +1,4 @@
+import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,34 +56,36 @@ export default async function WorkflowPage({ params }: Params) {
     <article>
       <header className="section">
         <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">
-              WORKFLOW_{w.id} · {w.year}
-            </p>
-            <h1 className="text-[length:var(--text-3xl)]">
-              <Fill value={w.title} />
-            </h1>
-            {w.subtitle && (
-              <p className="mt-2 text-[length:var(--text-lg)] text-text-muted">{w.subtitle}</p>
-            )}
-            <p className="prose-lab mt-8 text-[length:var(--text-lg)]">
-              <Fill value={w.summary} />
-            </p>
-            <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-4">
-              <div>
-                <dt className="label">Status</dt>
-                <dd className="mt-1">
-                  <StatusChip status={w.status} />
-                </dd>
-              </div>
-              {runsOn && (
-                <div>
-                  <dt className="label">Runs on</dt>
-                  <dd className="mt-1 font-mono text-sm">{runsOn.name}</dd>
-                </div>
+          <SurveyHeader subject="strategy-wall">
+            <RevealText>
+              <p className="label mb-4">
+                WORKFLOW_{w.id} · {w.year}
+              </p>
+              <h1 className="text-[length:var(--text-3xl)]">
+                <Fill value={w.title} />
+              </h1>
+              {w.subtitle && (
+                <p className="mt-2 text-[length:var(--text-lg)] text-text-muted">{w.subtitle}</p>
               )}
-            </dl>
-          </RevealText>
+              <p className="prose-lab mt-8 text-[length:var(--text-lg)]">
+                <Fill value={w.summary} />
+              </p>
+              <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-4">
+                <div>
+                  <dt className="label">Status</dt>
+                  <dd className="mt-1">
+                    <StatusChip status={w.status} />
+                  </dd>
+                </div>
+                {runsOn && (
+                  <div>
+                    <dt className="label">Runs on</dt>
+                    <dd className="mt-1 font-mono text-sm">{runsOn.name}</dd>
+                  </div>
+                )}
+              </dl>
+            </RevealText>
+          </SurveyHeader>
         </div>
       </header>
 
@@ -105,7 +108,9 @@ export default async function WorkflowPage({ params }: Params) {
           <dl className="divide-y divide-border">
             {w.checks.map((c) => (
               <div key={c.rule} className="grid gap-2 py-4 md:grid-cols-[16rem_1fr] md:gap-8">
-                <dt className="font-mono text-sm uppercase tracking-[0.08em] text-text">{c.rule}</dt>
+                <dt className="font-mono text-sm uppercase tracking-[0.08em] text-text">
+                  {c.rule}
+                </dt>
                 <dd className="prose-lab text-text-muted">
                   <Fill value={c.prevents} />
                 </dd>
@@ -138,7 +143,9 @@ export default async function WorkflowPage({ params }: Params) {
           <ul className="space-y-6">
             {w.principles.map((p) => (
               <li key={p.title}>
-                <h3 className="font-mono text-sm uppercase tracking-[0.08em] text-text">{p.title}</h3>
+                <h3 className="font-mono text-sm uppercase tracking-[0.08em] text-text">
+                  {p.title}
+                </h3>
                 <p className="prose-lab mt-2 text-text-muted">
                   <Fill value={p.body} />
                 </p>

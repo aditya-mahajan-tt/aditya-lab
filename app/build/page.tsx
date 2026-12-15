@@ -1,3 +1,4 @@
+import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
 import { buildMode } from "@/data/build";
 import { Fill } from "@/components/ui/Placeholder";
@@ -8,7 +9,8 @@ import { SystemDiagramCard } from "@/components/systems/SystemDiagramCard";
 
 export const metadata: Metadata = {
   title: "Build Mode",
-  description: "The stack, the architecture and the decisions behind ADITYA LAB — this website is also a project.",
+  description:
+    "The stack, the architecture and the decisions behind ADITYA LAB — this website is also a project.",
   alternates: { canonical: "/build" },
 };
 
@@ -17,16 +19,18 @@ export default function BuildPage() {
     <>
       <section className="section">
         <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">BUILD MODE</p>
-            <h1 className="text-[length:var(--text-3xl)]">This website is also a project.</h1>
-            <div className="prose-lab mt-6 max-w-[68ch] text-[length:var(--text-lg)] text-text-muted">
-              <Fill value={buildMode.why} as="p" />
-            </div>
-          </RevealText>
-          <RevealText className="mt-8">
-            <BuildModeIndicator />
-          </RevealText>
+          <SurveyHeader subject="workstation">
+            <RevealText>
+              <p className="label mb-4">BUILD MODE</p>
+              <h1 className="text-[length:var(--text-3xl)]">This website is also a project.</h1>
+              <div className="prose-lab mt-6 max-w-[68ch] text-[length:var(--text-lg)] text-text-muted">
+                <Fill value={buildMode.why} as="p" />
+              </div>
+            </RevealText>
+            <RevealText className="mt-8">
+              <BuildModeIndicator />
+            </RevealText>
+          </SurveyHeader>
         </div>
       </section>
 
@@ -73,7 +77,9 @@ export default function BuildPage() {
                 <RevealText className="flex flex-col gap-2 py-6 md:flex-row md:gap-10">
                   <div className="flex items-baseline gap-4 md:w-64 md:shrink-0">
                     <span className="label">{String(i + 1).padStart(2, "0")}</span>
-                    <h3 className="font-mono text-sm uppercase tracking-widest text-text">{decision.title}</h3>
+                    <h3 className="font-mono text-sm uppercase tracking-widest text-text">
+                      {decision.title}
+                    </h3>
                   </div>
                   <div className="prose-lab text-text-muted">
                     <Fill value={decision.body} as="p" />

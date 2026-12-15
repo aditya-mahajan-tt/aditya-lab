@@ -1,3 +1,4 @@
+import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
 import { site } from "@/data/site";
 import { Fill, filled } from "@/components/ui/Placeholder";
@@ -41,18 +42,20 @@ export default function ContactPage() {
   return (
     <section className="section">
       <div className="container-lab">
-        <RevealText>
-          <p className="label mb-6">COMMUNICATION TERMINAL</p>
-          <h1 className="text-[length:var(--text-4xl)] leading-[var(--leading-tight)]">
-            Let&rsquo;s build something.
-          </h1>
+        <SurveyHeader subject="communication-terminal">
+          <RevealText>
+            <p className="label mb-6">COMMUNICATION TERMINAL</p>
+            <h1 className="text-[length:var(--text-4xl)] leading-[var(--leading-tight)]">
+              Let&rsquo;s build something.
+            </h1>
 
-          {!filled(site.email) && (
-            <p className="mt-8">
-              <Fill value={site.email} />
-            </p>
-          )}
-        </RevealText>
+            {!filled(site.email) && (
+              <p className="mt-8">
+                <Fill value={site.email} />
+              </p>
+            )}
+          </RevealText>
+        </SurveyHeader>
 
         <ul className="mt-14 divide-y divide-border border-y border-border">
           {links.map((link) => (

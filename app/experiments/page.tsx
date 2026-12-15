@@ -1,3 +1,4 @@
+import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
 import { getAllExperiments } from "@/data/queries";
 import { RevealText } from "@/components/effects/RevealText";
@@ -15,14 +16,16 @@ export default function ExperimentsPage() {
   return (
     <section className="section">
       <div className="container-lab">
-        <RevealText>
-          <p className="label mb-4">EXPERIMENT LOG</p>
-          <h1 className="text-[length:var(--text-3xl)]">Experiments</h1>
-          <p className="prose-lab mt-6 text-text-muted">
-            Things I&rsquo;m building, testing, breaking and learning from. Some of these failed.
-            Those are the useful ones.
-          </p>
-        </RevealText>
+        <SurveyHeader subject="experiment-table">
+          <RevealText>
+            <p className="label mb-4">EXPERIMENT LOG</p>
+            <h1 className="text-[length:var(--text-3xl)]">Experiments</h1>
+            <p className="prose-lab mt-6 text-text-muted">
+              Things I&rsquo;m building, testing, breaking and learning from. Some of these failed.
+              Those are the useful ones.
+            </p>
+          </RevealText>
+        </SurveyHeader>
 
         <StatusFilter experiments={experiments} />
       </div>

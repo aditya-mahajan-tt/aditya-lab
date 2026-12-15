@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../components/hero/cosmos.css";
+@import "../components/cosmos/atlas.css";
 
 /* ============================================================================
    DESIGN TOKENS — the single source of truth.
@@ -182,34 +183,6 @@ p {
   padding-block: var(--space-24, 6rem);
 }
 
-/* Lab stage backdrop (components/lab/LabEnvironmentStage): sits behind the
-   transparent 3D canvas so the stage is never a flat grey box — a dot grid
-   fading out from the centre, plus a soft accent glow where the hub is. The
-   vignette sits above the canvas and darkens the edges into the page. */
-.lab-stage-backdrop {
-  background:
-    radial-gradient(ellipse 55% 50% at 50% 68%, var(--color-accent-glow), transparent 72%),
-    var(--color-bg);
-}
-
-.lab-stage-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, var(--color-border-strong) 1px, transparent 1.5px);
-  background-size: 20px 20px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000, transparent 75%);
-  mask-image: radial-gradient(ellipse at 50% 45%, #000, transparent 75%);
-}
-
-.lab-stage-vignette {
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    transparent 55%,
-    color-mix(in srgb, var(--color-bg) 90%, transparent) 100%
-  );
-}
-
 @media (min-width: 768px) {
   .section {
     padding-block: 8rem;
@@ -239,43 +212,9 @@ html.custom-cursor-active * {
   }
 }
 
-/* The /about identity map's ambient rings — a distinct object from the hero
-   core above, same idle-loop treatment. Frozen by the reduced-motion rule
-   below, same as everything else on the page. */
-@keyframes map-ring-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.map-ring-rotate {
-  animation: map-ring-rotate 140s linear infinite;
-  transform-origin: 300px 300px;
-}
-.map-ring-rotate-reverse {
-  animation: map-ring-rotate 100s linear infinite reverse;
-  transform-origin: 300px 300px;
-}
-@keyframes map-hub-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 1px rgba(182, 255, 74, 0.06),
-      0 0 40px -8px rgba(182, 255, 74, 0.4);
-  }
-  50% {
-    box-shadow:
-      0 0 0 1px rgba(182, 255, 74, 0.1),
-      0 0 56px -6px rgba(182, 255, 74, 0.55);
-  }
-}
-.map-hub-pulse {
-  animation: map-hub-pulse 4.5s ease-in-out infinite;
-}
-
 /* ============================================================================
    ASK THE LAB — console-readout redesign. Both loops are idle/ambient
-   (status indicator, "thinking" spinner), not state transitions, so like
-   map-hub-pulse above they intentionally sit outside the
+   (status indicator, "thinking" spinner), not state transitions, so they sit outside the
    duration/easing tokens in DESIGN_SYSTEM.md §5. Frozen by the
    reduced-motion rule below regardless.
    ========================================================================= */

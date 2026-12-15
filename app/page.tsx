@@ -4,6 +4,7 @@ import { thinking } from "@/data/thinking";
 import { getFeaturedProjects, getWorkEntries, workHref } from "@/data/queries";
 import { formatRange } from "@/lib/utils/formatDate";
 import { Fill } from "@/components/ui/Placeholder";
+import { Instrument } from "@/components/cosmos/Instrument";
 import { Hero } from "@/components/hero/Hero";
 import { LabEnvironmentStage } from "@/components/lab/LabEnvironmentStage";
 import { RevealText } from "@/components/effects/RevealText";
@@ -125,8 +126,8 @@ export default function HomePage() {
                 See the framework →
               </Link>
             </RevealText>
-            {/* Decorative thumbnail; desktop only, the full version lives on its page. */}
-            <RevealText className="hidden lg:block" delay={0.1}>
+            {/* Decorative thumbnail, the full version lives on its page. */}
+            <RevealText className="mx-auto mt-8 w-full max-w-[400px] lg:mt-0" delay={0.1}>
               <MiniBrain stepCount={thinking.steps.length} />
             </RevealText>
           </div>
@@ -149,9 +150,9 @@ export default function HomePage() {
                 Full background →
               </Link>
             </RevealText>
-            {/* Decorative thumbnail; desktop only, the full version lives on its page. */}
-            <RevealText className="hidden lg:block" delay={0.1}>
-              <MiniIdentityHub labels={about.progression.map((s) => s.label)} />
+            {/* Decorative thumbnail, the full version lives on its page. */}
+            <RevealText className="mx-auto mt-8 w-full max-w-[400px] lg:mt-0" delay={0.1}>
+              <MiniIdentityHub still />
             </RevealText>
           </div>
         </section>
@@ -161,7 +162,7 @@ export default function HomePage() {
           aria-labelledby="contact-heading"
           data-tour="contact"
         >
-          <div className="container-lab">
+          <div className="container-lab grid items-center md:grid-cols-[1fr_32%]">
             <RevealText>
               <h2 id="contact-heading" className="text-[length:var(--text-3xl)]">
                 Let&rsquo;s build something.
@@ -174,6 +175,9 @@ export default function HomePage() {
                 Start a conversation
               </MagneticLink>
             </RevealText>
+            <div className="hidden md:block">
+              <Instrument subject="communication-terminal" still />
+            </div>
           </div>
         </section>
       </div>

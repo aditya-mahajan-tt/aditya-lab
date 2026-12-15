@@ -123,7 +123,7 @@ function Panel({ entry }: { entry: Entry }) {
 export function MilestoneTimeline() {
   const entries = buildEntries();
   return (
-    <div className="relative mt-16">
+    <div className="milestone-rail relative mt-16">
       <div
         className="flex flex-col md:grid md:items-stretch"
         style={{
@@ -133,7 +133,7 @@ export function MilestoneTimeline() {
       >
         <div
           aria-hidden="true"
-          className="hidden h-0.5 md:block md:self-center md:bg-gradient-to-r md:from-border md:via-border-strong md:to-accent-dim"
+          className="hidden h-px md:block md:self-center md:bg-gradient-to-r md:from-border md:via-border-strong md:to-accent-dim"
           style={{ gridRow: 2, gridColumn: `1 / -1` }}
         />
 
@@ -182,7 +182,7 @@ export function MilestoneTimeline() {
                   >
                     {entry.title}
                   </span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-sm text-text-muted md:justify-center md:text-[11px]">
+                  <span className="mt-0.5 flex items-center gap-1.5 text-sm text-text-muted md:justify-center md:text-xs">
                     <Icon className="h-4 w-4 shrink-0 text-text-faint md:h-3.5 md:w-3.5" />
                     {entry.subtitle}
                   </span>

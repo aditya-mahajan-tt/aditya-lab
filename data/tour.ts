@@ -41,7 +41,7 @@ export const tourSteps: TourStep[] = [
   {
     target: "lab",
     title: "Walk through the lab",
-    body: "Six stations, each also its own page. Explore them here or open one directly.",
+    body: "Use the arrows to preview six stations. Select a station name to go there.",
   },
   {
     target: "work",
