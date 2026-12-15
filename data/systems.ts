@@ -38,11 +38,8 @@ const raw = [
     id: "agent-pipeline",
     title: "AGENT PIPELINE",
     description:
-      "How a two-person engineering team's work was split so the bottleneck stopped being coordination.",
-    nodes: [
-      ...turbotorkAgentStages,
-      { label: "RULES", detail: "A short list of architectural constraints every stage obeys — cheaper than reviewing every diff." },
-    ],
+      "Five agents split the work of a two-person engineering team. The same architectural rules apply at every stage.",
+    nodes: turbotorkAgentStages,
     relatedProjectSlug: "turbotork",
   },
   {
