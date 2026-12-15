@@ -144,6 +144,11 @@ test("Turbotork is a retrievable project section @retrieval", () => {
   expect(getKnowledgeSections().map((s) => s.id)).toContain("project-turbotork");
 });
 
+test("the chatbot retrieves the résumé's five-agent Turbotork workflow @retrieval", () => {
+  const { metricEvidence } = selectKnowledge("How many agents did Turbotork use?");
+  expect(metricEvidence).toContain("5-agent AI workflow covered plan, build, review, QA, deploy");
+});
+
 test("AI, leadership and founding questions retrieve Turbotork @retrieval", () => {
   for (const question of [
     "What AI work has he done?",

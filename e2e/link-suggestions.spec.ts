@@ -105,7 +105,9 @@ test("system diagrams point at the Turbotork case study @links", () => {
 
   const agents = systemDiagrams.find((d) => d.id === "agent-pipeline");
   expect(agents).toBeDefined();
-  expect(agents!.nodes.length).toBeGreaterThanOrEqual(4);
+  expect(agents!.nodes.map((node) => node.label)).toEqual([
+    "PLAN", "BUILD", "REVIEW", "QA", "DEPLOY", "RULES",
+  ]);
   expect(agents!.relatedProjectSlug).toBe("turbotork");
 });
 

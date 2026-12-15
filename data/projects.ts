@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ProjectSchema } from "./schema";
+import { turbotorkAgentStages } from "./systems";
 
 /**
  * CONTENT_INTAKE.md §C.
@@ -38,9 +39,8 @@ import { ProjectSchema } from "./schema";
  * title (Co-Founder | Head of Product, not founding AI PM / founder's
  * office), revenue framing (₹5–6L monthly five months after launch, not
  * ₹30L+ total), "sprint output ~70%", and the resume's extra results in
- * `outcome`. The four-agent workflow wording is untouched: the resume says
- * "5-agent (plan, build, review, QA, deploy)" and that conflict is with
- * Aditya.
+ * `outcome`. The case study and Systems diagram use the five agent
+ * stages in the Product résumé, as confirmed by Aditya.
  */
 const raw = [
   {
@@ -81,7 +81,7 @@ const raw = [
     thinking:
       "Two questions decided the sequence. First: what actually binds? Not demand — measurability, which meant the system of record had to exist before anything clever could run on it. Second, applied to the team itself: where does a two-person engineering team's time actually go? Not typing. Planning, rebuilding context, and review. That reframed engineering throughput as a product problem with its own users, and it is what produced the agent workflow — not an interest in agents for their own sake.",
     approach:
-      "Two systems, built together. The platform: a strict service layer over Firestore with every mutation routed through server actions, and five distinct roles from technician to fleet driver, so the data model enforced who could do what rather than the UI hiding it. And the workflow that built it: four agents — planner, implementer, reviewer, release — with declared tool postures and explicit handoffs, backed by fourteen domain skill definitions and a short list of architectural rules the agents had to obey. Encoding the rules beat reviewing the output, because review effort scales with volume and a constraint does not.",
+      `Two systems, built together. The platform used a strict service layer over Firestore, with every mutation routed through server actions. The data model enforced permissions for five distinct roles, from technician to fleet driver. The ${turbotorkAgentStages.length}-agent AI workflow covered ${turbotorkAgentStages.map(({ label }) => label === "QA" ? label : label.toLowerCase()).join(", ")}. Each agent had defined tool permissions and explicit handoffs, backed by fourteen domain skill definitions and a short list of architectural rules. Encoding the rules reduced the work of reviewing each change.`,
     execution:
       "The platform grew from one workflow to five. Digital job cards first, then TT Xpress — structured vehicle inspections driven by versioned templates holding their own thresholds, section weights and scoring rules, so the service standard could change without a deploy. Then OBD diagnostics with a fault-code library and health scoring, surfaced to fleet customers as a public, login-free report page. Then analytics over revenue, turnaround time and technician workload, and billing with GST-compliant invoicing and financial-year invoice counters. Payments, vehicle-registration lookup, WhatsApp and voice were integrated as the operation needed them.",
     outcome:
@@ -109,7 +109,7 @@ const raw = [
       { label: "INSPECTION", detail: "Versioned inspection templates carrying their own thresholds and scoring, so the standard changes without a deploy." },
       { label: "DIAGNOSTICS", detail: "Fault-code library and health scoring, surfaced to fleet customers as a login-free report." },
       { label: "INTELLIGENCE", detail: "Analytics and AI workflows layered onto data the earlier steps had already made clean." },
-      { label: "LEVERAGE", detail: "Four agent roles with explicit handoffs, so a two-person team's bottleneck was coordination, not keystrokes." },
+      { label: "LEVERAGE", detail: `A ${turbotorkAgentStages.length}-agent workflow with explicit handoffs reduced coordination overhead for the two-person team.` },
     ],
     metrics: [
       { label: "clients", value: "40+", note: "400+ vehicles under service" },

@@ -9,6 +9,16 @@ import { SystemDiagramSchema } from "./schema";
  * data/projects.ts. Each diagram links to the real project it's grounded
  * in via `relatedProjectSlug`.
  */
+// Stages confirmed against the Product résumé. The case study uses the
+// same list for both the count and the names.
+export const turbotorkAgentStages = [
+  { label: "PLAN", detail: "Turn a request into an implementation-ready plan." },
+  { label: "BUILD", detail: "Implement the approved plan." },
+  { label: "REVIEW", detail: "Check correctness, regression risk and compliance with architectural rules." },
+  { label: "QA", detail: "Verify the change and check for regressions before deployment." },
+  { label: "DEPLOY", detail: "Check release readiness and deploy the change." },
+];
+
 const raw = [
   {
     id: "automation-engine",
@@ -30,10 +40,7 @@ const raw = [
     description:
       "How a two-person engineering team's work was split so the bottleneck stopped being coordination.",
     nodes: [
-      { label: "PLAN", detail: "Turn a request into an implementation-ready plan. Reads the codebase; writes nothing." },
-      { label: "IMPLEMENT", detail: "Make the smallest safe change against the approved plan." },
-      { label: "REVIEW", detail: "Findings first, summary second — correctness, regression risk, architecture compliance, test gaps." },
-      { label: "RELEASE", detail: "Deployment readiness and the regression coverage that has to pass before it ships." },
+      ...turbotorkAgentStages,
       { label: "RULES", detail: "A short list of architectural constraints every stage obeys — cheaper than reviewing every diff." },
     ],
     relatedProjectSlug: "turbotork",
