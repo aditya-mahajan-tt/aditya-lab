@@ -71,6 +71,8 @@ READ PLAN.md phase  →  BUILD smallest slice  →  npm run verify  →  READ sc
 
 - One feature branch per change (`feat/…`, `fix/…`), merged into `main` via a pull request. Never commit straight to `main`.
 - Commit at every green slice. Small commits, imperative messages (`feat(scope): …`, `fix: …`, `content: …`).
+- Before changing code, run `npm run verify` so you know what was already failing. Before changing unfamiliar code, read it end to end and give a short walkthrough of how it works.
+- Before opening a PR, run `/code-review` on the diff (in Codex, `/review` against main).
 - **Stop at every checkpoint listed in `PLAN.md` and report.** Do not roll into the next phase unprompted.
 
 Checkpoint report: use the **`checkpoint-report` skill** (`.agents/skills/checkpoint-report/SKILL.md`) — it holds the exact template.
