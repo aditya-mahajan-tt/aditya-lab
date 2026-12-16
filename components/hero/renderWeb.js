@@ -251,6 +251,7 @@ export function mountWeb(field, space, edges, fail) {
       const node = nodes[i],
         sx = x * scale + W / 2,
         sy = y * scale + H / 2;
+      stops[i] = [sx, sy];
 
       node.style.transform =
         "translate3d(" + (sx - 23).toFixed(1) + "px," + (sy - 23).toFixed(1) + "px,0)";
@@ -275,7 +276,24 @@ export function mountWeb(field, space, edges, fail) {
     speed: 0,
     trail: [],
   };
+  // Idle tour: fly to the nearest node not yet visited this lap, so every node gets a pass.
+  const stops = [];
+  let leg = -1,
+    seen = new Set();
+  function nextStop() {
+    if (leg >= 0) seen.add(leg);
+    if (seen.size >= stops.length) seen = new Set([leg]);
+    let best = -1,
+      far = Infinity;
+    stops.forEach(([x, y], i) => {
+      const d = hypot(x - pilot.x, y - pilot.y);
+      if (!seen.has(i) && d < far) [best, far] = [i, d];
+    });
+    return best;
+  }
   function resetPilot() {
+    leg = -1;
+    seen = new Set();
     Object.assign(pilot, {
       active: false,
       x: W * 0.62,
@@ -548,12 +566,10 @@ export function mountWeb(field, space, edges, fail) {
     c.scale(dpr, dpr);
     if (paused) return;
     const z = clamp(W / 860, 0.54, 1.11);
-    const a = 0.31 * time + 1.22;
-    const autoX = W / 2 + scale * (150 * cos(a) + 5),
-      autoY =
-        H / 2 + scale * (298 + 22 * sin(a * 2)) * (expanded ? clamp((H / W) * 1.15, 1, 1.84) : 1);
-    const x = p.active ? p.aimX : autoX,
-      y = p.active ? p.aimY : autoY;
+    if (!p.active && (leg < 0 || hypot(stops[leg][0] - p.x, stops[leg][1] - p.y) < 36 * z))
+      leg = nextStop();
+    const x = p.active ? p.aimX : stops[leg][0],
+      y = p.active ? p.aimY : stops[leg][1];
     const dx = x - p.x,
       dy = y - p.y,
       d = hypot(dx, dy),
@@ -565,7 +581,8 @@ export function mountWeb(field, space, edges, fail) {
     p.bank += (clamp(turn * 1.5, -1, 1) - p.bank) * step;
     const speed = clamp((d - follow) / 125, 0.04, 1);
     p.speed += (speed - p.speed) * step;
-    const distance = (d - follow) * step;
+    // Cap cruise speed on the tour, or the exponential chase jumps node to node in a few frames.
+    const distance = min((d - follow) * step, p.active ? Infinity : 170 * z * dt);
     p.x += distance * cos(p.heading);
     p.y += distance * sin(p.heading);
     const tilt = sin(p.heading),
