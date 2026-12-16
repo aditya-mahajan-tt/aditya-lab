@@ -31,7 +31,9 @@ next-env.d.ts
 # Local working material — not site code (the public resume lives in public/)
 /Aditya_Mahajan_OnePager.pdf
 /Aditya_Mahajan_Product_Resume.pdf
-/AGENTS.md
 /design-update-referene.md
 /skills-lock.json
-/.claude/skills/
+# Local third-party skills stay ignored; the repo's own skills (symlinks into .agents/skills/) are tracked.
+/.claude/skills/*
+!/.claude/skills/checkpoint-report
+!/.claude/skills/verify-ui
