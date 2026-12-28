@@ -19,7 +19,7 @@ async function forceQuality(page: Page, quality: string) {
 }
 
 test("every station is a real link to a working route", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/lab");
   const section = page.locator('section[aria-labelledby="lab-env-heading"]');
 
   for (const station of stations) {
@@ -31,7 +31,7 @@ test("every station is a real link to a working route", async ({ page }) => {
 test("the fallback list works with JavaScript disabled", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/lab");
 
   for (const station of stations) {
     await expect(page.getByRole("link", { name: new RegExp(station.label, "i") })).toHaveAttribute(
@@ -50,7 +50,7 @@ test("an explicit HIGH mounts a second canvas for the Lab environment", async ({
   page.on("pageerror", (err) => problems.push(`pageerror: ${err.message}`));
 
   await forceQuality(page, "high");
-  await page.goto("/");
+  await page.goto("/lab");
 
   const heading = page.locator("#lab-env-heading");
   await heading.scrollIntoViewIfNeeded();
@@ -61,7 +61,7 @@ test("an explicit HIGH mounts a second canvas for the Lab environment", async ({
 
 test("next steps to the following station and spotlights its fallback card", async ({ page }) => {
   await forceQuality(page, "high");
-  await page.goto("/");
+  await page.goto("/lab");
   await page.locator("#lab-env-heading").scrollIntoViewIfNeeded();
 
   const next = page.getByRole("button", { name: "Next station" });
@@ -80,7 +80,7 @@ test("next steps to the following station and spotlights its fallback card", asy
 
 test("prev is disabled at the first station and re-enables after next", async ({ page }) => {
   await forceQuality(page, "high");
-  await page.goto("/");
+  await page.goto("/lab");
   await page.locator("#lab-env-heading").scrollIntoViewIfNeeded();
 
   const prev = page.getByRole("button", { name: "Previous station" });

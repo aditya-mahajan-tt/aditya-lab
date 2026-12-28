@@ -33,6 +33,8 @@ const BASE = process.env.SHOT_BASE_URL ?? `http://localhost:${PORT}`;
 
 const ROUTES = [
   ["home", "/"],
+  ["lab", "/lab"],
+  ["mezzala", "/projects/mezzala"],
   ["work", "/work"],
   ["projects", "/projects"],
   ["projects-touchd", "/projects/touchd-gtm"],

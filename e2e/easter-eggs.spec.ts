@@ -67,7 +67,7 @@ test("the konami code reveals a toast linking to the hidden route", async ({ pag
 });
 
 test("sound is off by default and the footer control toggles it, persisting across reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/lab");
   const soundToggle = page.locator('input[type="checkbox"]').last();
   await expect(soundToggle).not.toBeChecked();
 

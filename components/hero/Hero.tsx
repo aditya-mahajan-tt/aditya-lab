@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { about } from "@/data/about";
+import { journey } from "@/data/journey";
+import { Earth } from "./Earth";
 import { site } from "@/data/site";
-import { getWebGraph } from "@/data/webGraph";
+import { getStoryGraph } from "@/data/webGraph";
 import { hero } from "@/data/hero";
 import { CoreStage } from "./CoreStage";
-import { TourTrigger } from "@/components/tour/TourTrigger";
 
 export function Hero() {
-  const graph = getWebGraph();
+  const graph = getStoryGraph();
   return (
-    <section aria-labelledby="hero-heading">
+    <section className="journey" aria-labelledby="hero-heading">
       <CoreStage graph={graph}>
         <h1 id="hero-heading">
           {site.author.split(" ").map((part, i) => (
@@ -20,9 +20,13 @@ export function Hero() {
           ))}
         </h1>
         <p className="web-scope">{hero.disciplines}</p>
-        <p className="web-lead">
-          I {about.heroHeadline.charAt(0).toLowerCase() + about.heroHeadline.slice(1)}
-        </p>
+        <p className="web-lead">{journey.lead}</p>
+        <div className="web-background">
+          <Link className="earth" href="/about" data-tour="earth">
+            <Earth /> {journey.personal}
+          </Link>
+          <Link href="/about#education">{journey.education}</Link>
+        </div>
         <div className="web-actions">
           {graph.points[0] && (
             <Link className="web-feature" href={graph.points[0].href}>
@@ -45,16 +49,6 @@ export function Hero() {
           </Link>
         </div>
       </CoreStage>
-      <div className="container-lab flex min-h-14 items-center justify-between">
-        <Link
-          href="#lab"
-          data-enter
-          className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-text-muted hover:text-accent"
-        >
-          {hero.enter} ↓
-        </Link>
-        <TourTrigger />
-      </div>
     </section>
   );
 }

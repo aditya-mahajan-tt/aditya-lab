@@ -62,7 +62,7 @@ export const buildMode = BuildModeSchema.parse({
     },
     {
       title: "Native <dialog> over a command-palette library",
-      body: "The command palette (⌘K) is built on <dialog>/showModal() rather than a library like cmdk. A modal dialog renders in the browser's top layer, closes on Escape and constrains Tab focus for free.",
+      body: "The command palette is built on <dialog>/showModal() rather than a library like cmdk. A modal dialog renders in the browser's top layer, closes on Escape and constrains Tab focus for free.",
     },
     {
       title: "Content lives in /data, not in components",

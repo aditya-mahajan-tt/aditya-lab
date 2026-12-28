@@ -53,7 +53,7 @@ export default function SystemsPage() {
             <AutomationEngine />
           </RevealText>
           <RevealText className="mt-16">
-            <h3 className="text-[length:var(--text-xl)]">Agent Pipeline</h3>
+            <h3 id="agent-pipeline" className="scroll-mt-24 text-[length:var(--text-xl)]">Agent Pipeline</h3>
           </RevealText>
           <RevealText className="mt-8">
             <AgentPipeline />

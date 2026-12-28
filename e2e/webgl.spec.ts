@@ -44,7 +44,7 @@ async function disableWebGL(page: Page) {
 test("the web is navigable without WebGL", async ({ page }) => {
   const problems = captureProblems(page);
   await disableWebGL(page);
-  await page.goto("/");
+  await page.goto("/lab");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Explore Projects" })).toBeVisible();
   await expect(heroCanvas(page)).toBeVisible();
@@ -55,7 +55,7 @@ test("the web is navigable without WebGL", async ({ page }) => {
 test("reduced motion draws a still map with no transit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await forceQuality(page, "high");
-  await page.goto("/");
+  await page.goto("/lab");
   const canvas = heroCanvas(page);
   await expect(canvas).toBeVisible();
   const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
@@ -74,7 +74,7 @@ test("LOW is a real user choice: no canvas, no 3D chunk", async ({ page }) => {
   });
 
   await forceQuality(page, "low");
-  await page.goto("/");
+  await page.goto("/lab");
   await expect(page.locator(CORE)).toBeVisible();
   await page.locator(CORE).scrollIntoViewIfNeeded();
   await page.waitForTimeout(1000);
@@ -85,7 +85,7 @@ test("LOW is a real user choice: no canvas, no 3D chunk", async ({ page }) => {
 
 test("a lost rendering context restores the static diagram and links", async ({ page }) => {
   const problems = captureProblems(page);
-  await page.goto("/");
+  await page.goto("/lab");
   await heroCanvas(page).evaluate((canvas) => canvas.dispatchEvent(new Event("contextlost")));
   await expect(heroCanvas(page)).toHaveCount(0);
   await expect(page.locator(".web-fallback")).toBeVisible();
@@ -99,7 +99,7 @@ test("HIGH renders a live map and allows expansion, pausing and native scrolling
 }) => {
   const problems = captureProblems(page);
   await forceQuality(page, "high");
-  await page.goto("/");
+  await page.goto("/lab");
   await expect(heroCanvas(page)).toHaveAttribute("aria-hidden", "true");
   await page.getByRole("button", { name: "Expand map" }).click();
   await expect(page.locator(".cosmos")).toHaveAttribute("data-expanded", "true");
@@ -137,14 +137,15 @@ test("the quality control is keyboard-operable and persists", async ({ page }) =
 
 test("both travel effects reveal the next route and leave no overlay", async ({ page }) => {
   const problems = captureProblems(page);
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/lab", { waitUntil: "networkidle" });
   await expect(page.locator(".web-field canvas")).toBeVisible();
   await page.locator(".web-feature").click();
   await expect(page.locator(".web-transit")).toHaveCount(0, { timeout: 6000 });
   await expect(page.getByRole("heading", { name: "Turbotork", level: 1 })).toBeVisible();
+  await page.getByText("Explore related work on the map").click();
   await page.getByRole("button", { name: "Quantum jump" }).click();
   await page.locator(".web-intro > a").first().click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/lab$/);
   await expect(page.locator(".web-transit")).toHaveCount(0, { timeout: 6000 });
   await expect(page.getByRole("button", { name: "Quantum jump" })).toHaveAttribute(
     "aria-pressed",

@@ -10,7 +10,7 @@ test("the workstation can visit every instrument and survive a context loss", as
       JSON.stringify({ state: { quality: "high", soundEnabled: false }, version: 0 }),
     ),
   );
-  await page.goto("/");
+  await page.goto("/lab");
   const lab = page.locator('section[aria-labelledby="lab-env-heading"]');
   const stage = lab.locator(".instrument");
   await stage.scrollIntoViewIfNeeded();
@@ -35,7 +35,7 @@ test("the workstation can visit every instrument and survive a context loss", as
 
 test("reduced motion keeps station previews usable without a 3D context", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/lab");
   const lab = page.locator('section[aria-labelledby="lab-env-heading"]');
   await lab.getByRole("button", { name: "Next station" }).click();
   await expect(lab.locator("canvas")).toHaveCount(0);

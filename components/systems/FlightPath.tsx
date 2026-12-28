@@ -109,9 +109,9 @@ export function FlightPath({
                 onPointerEnter={(e) => {
                   if (e.pointerType === "mouse") show(i);
                 }}
-                onPointerLeave={() => show(null)}
+                onPointerLeave={() => show((active) => (active === i ? null : active))}
                 onFocus={() => show(i)}
-                onBlur={() => show(null)}
+                onBlur={() => show((active) => (active === i ? null : active))}
                 onClick={select}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {

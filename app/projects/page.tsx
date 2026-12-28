@@ -1,4 +1,6 @@
-import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
+import Link from "next/link";
+import { briefs } from "@/data/journey";
+import { journey } from "@/data/journey";
 import type { Metadata } from "next";
 import { getAllProjects } from "@/data/queries";
 import { getAllWorkflows } from "@/data/workflowQueries";
@@ -29,7 +31,7 @@ export default function ProjectsPage() {
   // client bundle. Sorted just after Mezzala.
   const workflowItems: ArchiveItem[] = getAllWorkflows().map((w) => ({
     slug: w.slug,
-    label: `WORKFLOW_${w.id}`,
+    label: w.year,
     href: `/systems/${w.slug}`,
     title: w.title,
     subtitle: w.subtitle,
@@ -40,19 +42,30 @@ export default function ProjectsPage() {
     order: (mezzala?.order ?? 0) + 0.5,
   }));
 
-  const items = [...projects.map(projectToArchiveItem), ...workflowItems];
+  const items = [
+    ...projects.map((p) => ({
+      ...projectToArchiveItem(p),
+      label: p.year,
+      subtitle: briefs[p.slug]?.role ?? p.subtitle,
+      summary: briefs[p.slug]?.why ?? p.summary,
+    })),
+    ...workflowItems,
+  ];
 
   return (
     <section className="section">
       <div className="container-lab">
-        <SurveyHeader subject="archive">
-          <p className="label mb-4">PROJECT ARCHIVE</p>
-          <h1 className="text-[length:var(--text-3xl)]">Projects</h1>
-          <p className="prose-lab mt-6 text-text-muted">
-            Things I built and shipped, and case studies from competitions, coursework and live
-            challenges: what happened, why it mattered, and what came of it.
-          </p>
-        </SurveyHeader>
+        <h1 className="text-[length:var(--text-3xl)]">Projects</h1>
+        <p className="prose-lab mt-4 text-text-muted">
+          {journey.projects}{" "}
+          <Link
+            className="inline-flex items-center min-h-11 text-accent hover:underline"
+            href="/work"
+          >
+            Work
+          </Link>
+          .
+        </p>
 
         <ProjectArchive items={items} />
       </div>

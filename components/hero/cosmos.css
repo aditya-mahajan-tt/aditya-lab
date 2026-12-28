@@ -100,9 +100,6 @@ html:has(.web-field.flying) [data-lab-pointer] {
   left: 0 !important;
   top: 0 !important;
 }
-.core-dom {
-  --web-unit: min(0.106383cqw, 0.138889cqh);
-}
 .web-node {
   position: absolute;
   display: flex;
@@ -533,7 +530,7 @@ nav[aria-label="Primary"] {
   container-type: inline-size;
 }
 @container (max-width: 720px) {
-  .web-nav-links > a:is([href="/projects"], [href="/about"]) {
+  .web-nav-links > a:is([href="/projects"], [href="/about"], [href="/work"]) {
     display: none;
   }
   .web-nav-links [data-tour="ask"] span {

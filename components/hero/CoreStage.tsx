@@ -5,6 +5,7 @@ import { hero, type Filter, type WebGraph } from "@/data/hero";
 import type { Renderer } from "./renderWeb";
 import { useLabStore } from "@/lib/store";
 import { analytics } from "@/lib/analytics/events";
+import { TourTrigger } from "@/components/tour/TourTrigger";
 import { OrbitalBodyList } from "./OrbitalBodyList";
 
 export function CoreStage({
@@ -27,12 +28,17 @@ export function CoreStage({
   const render = useRef<Renderer | null>(null);
   const quality = useLabStore((s) => s.quality);
   const paused = useLabStore((s) => s.paused);
+  const touring = useLabStore((s) => s.tourOpen);
   const reduced = useLabStore((s) => s.reducedMotion);
   const mode = useLabStore((s) => s.transit);
   const setPaused = useLabStore((s) => s.setPaused);
   const setMode = useLabStore((s) => s.setTransit);
-  const match = points.map((p) => filter === "all" || p.planes.includes(filter));
-  const state = { hover, expanded, paused: paused || reduced, filter, match };
+  const highlights = graph.highlights;
+  const guided = !!highlights && !expanded;
+  const match = points.map((p) =>
+    guided ? !!highlights[p.id] : filter === "all" || p.planes.includes(filter),
+  );
+  const state = { guided, hover, expanded, paused: paused || reduced || touring, filter, match };
   const latest = useRef(state);
   useEffect(() => {
     latest.current = state;
@@ -50,14 +56,26 @@ export function CoreStage({
       setFailed(true);
     }
     setFailed(false);
-    import("./renderWeb")
-      .then(({ mountWeb }) => {
-        if (cancelled) return;
-        render.current = mountWeb(el, space, edges, fail);
-        render.current.update(latest.current);
-      })
-      .catch(fail);
+    function load(element: HTMLDivElement) {
+      import("./renderWeb")
+        .then(({ mountWeb }) => {
+          if (cancelled) return;
+          render.current = mountWeb(element, space, edges, fail);
+          render.current.update(latest.current);
+        })
+        .catch(fail);
+    }
+    // Defer the optional renderer until a collapsed project map is opened.
+    const disclosure = el.closest("details");
+    function onToggle() {
+      if (!disclosure?.open) return;
+      disclosure.removeEventListener("toggle", onToggle);
+      if (el) load(el);
+    }
+    if (!disclosure || disclosure.open) load(el);
+    else disclosure.addEventListener("toggle", onToggle);
     return () => {
+      disclosure?.removeEventListener("toggle", onToggle);
       cancelled = true;
       render.current?.destroy();
       render.current = null;
@@ -79,24 +97,27 @@ export function CoreStage({
       )
         return;
       const rect = stage.current?.getBoundingClientRect();
-      if (!rect || rect.bottom < 0 || rect.top > innerHeight) return;
+      if (!rect || !rect.height || rect.bottom < 0 || rect.top > innerHeight) return;
       if (e.key === "Escape") {
+        setHover(-1);
+        choose("all");
         if (expanded) expand(false);
-        else choose("all");
       }
       const k = Object.keys(hero.filterLabels)[Number(e.key) - 1] as Filter | undefined;
-      if (k) choose(k);
+      if (k && !guided) choose(k);
     }
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [expanded]);
+  }, [expanded, guided]);
   const current = points[hover];
+  const hint = current && guided ? highlights?.[current.id] : undefined;
   const visible = points.filter((_, i) => match[i]);
   const linkRows = edges.filter(([a, b]) => a === 0 && match[b]).map(([, i]) => points[i]!);
   return (
     <div
       ref={stage}
       className="cosmos"
+      data-guided={guided}
       data-expanded={expanded}
       data-detail={detail}
       data-mounted={ready}
@@ -119,7 +140,9 @@ export function CoreStage({
               {linkRows.map((p) => (
                 <Link href={p.href} key={p.id}>
                   {p.label}
-                  <small>{p.planes.filter((k) => points[0]?.planes.includes(k)).join(" · ")}</small>
+                  <small key="planes">
+                    {p.planes.filter((k) => points[0]?.planes.includes(k)).join(" · ")}
+                  </small>
                 </Link>
               ))}
             </details>
@@ -127,21 +150,29 @@ export function CoreStage({
         </div>
         <div className="web-field" ref={field} data-tour="core">
           <div className="core-dom" role="group" aria-label={hero.title}>
-            <svg className="web-fallback" aria-hidden="true" viewBox="-470 -360 940 720">
-              {edges.map(([a, b]) => (
-                <line
-                  key={a + "-" + b}
-                  x1={space[a]![0]}
-                  y1={space[a]![1]}
-                  x2={space[b]![0]}
-                  y2={space[b]![1]}
-                  stroke={a === 0 ? "var(--color-accent)" : "currentColor"}
-                  opacity={match[a] && match[b] ? 0.62 : 0.12}
-                />
-              ))}
+            <svg
+              className="web-fallback"
+              aria-hidden="true"
+              viewBox="-470 -360 940 720"
+              preserveAspectRatio="none"
+            >
+              {edges
+                .filter(([a, b]) => !guided || (match[a] && match[b]))
+                .map(([a, b]) => (
+                  <line
+                    key={a + "-" + b}
+                    x1={space[a]![0]}
+                    y1={space[a]![1]}
+                    x2={space[b]![0]}
+                    y2={space[b]![1]}
+                    stroke={a === 0 ? "var(--color-accent)" : "currentColor"}
+                    opacity={match[a] && match[b] ? 0.62 : 0.12}
+                  />
+                ))}
             </svg>
             {points.map((p, i) => {
               const [x, y] = space[i]!;
+              const stop = guided ? highlights?.[p.id] : undefined;
               const events = {
                 onPointerEnter: () => setHover(i),
                 onPointerLeave: () => setHover(-1),
@@ -155,24 +186,35 @@ export function CoreStage({
                   className="web-node"
                   href={p.href}
                   key={p.id}
-                  aria-label={p.label + ", " + p.planes.join(", ")}
+                  data-tour={stop?.target}
+                  data-up={stop && y < -94 ? "" : undefined}
+                  aria-label={
+                    stop
+                      ? [...new Set([stop.kind, stop.title, stop.detail])].join(", ")
+                      : p.label + ", " + p.planes.join(", ")
+                  }
                   aria-current={detail && i === 0 ? "page" : undefined}
                   hidden={!match[i]}
                   data-skill={p.ring === "inner"}
-                  data-labeled={filter !== "all" || i < 3}
+                  data-labeled={!!stop || filter !== "all" || i < 3}
                   style={{
-                    left: "calc(50% + " + x + " * var(--web-unit))",
-                    top: "calc(50% + " + y + " * var(--web-unit))",
+                    // Match the SVG viewBox even when the renderer never loads.
+                    left: 50 + (100 * x) / 940 + "%",
+                    top: 50 + (100 * y) / 720 + "%",
                   }}
                   onClick={(e) => {
+                    if (stop) analytics.storyOpen(stop.target);
                     if (detail && i === 0 && expanded) {
                       e.preventDefault();
                       expand(false);
                     }
                   }}
                 >
-                  <i aria-hidden="true" />
-                  <span>{hero.shortNames[p.id] ?? p.label}</span>
+                  <i key="marker" aria-hidden="true" />
+                  <span key="label">
+                    {stop?.title ?? hero.shortNames[p.id] ?? p.label}
+                    {stop && <small>{stop.detail}</small>}
+                  </span>
                 </Link>
               );
             })}
@@ -185,8 +227,12 @@ export function CoreStage({
           {failed ? (
             hero.error
           ) : current ? (
-            current.label + " — " + current.detail
-          ) : paused || reduced || quality === "low" ? (
+            hint ? (
+              hint.kind + " · " + hint.title + " — " + hint.detail
+            ) : (
+              current.label + " — " + current.detail
+            )
+          ) : !ready || paused || reduced || quality === "low" ? (
             hero.tap
           ) : (
             <>
@@ -200,6 +246,8 @@ export function CoreStage({
             className="web-expand"
             aria-expanded={expanded}
             onClick={() => {
+              if (highlights) choose("all");
+              setHover(-1);
               expand(!expanded);
               stage.current?.scrollIntoView({ block: "start", behavior: "instant" });
             }}
@@ -220,23 +268,42 @@ export function CoreStage({
           </button>
         )}
       </div>
+      {!ready && guided && (
+        <div className="web-tools">
+          <Link href="/lab" className="web-return">
+            Full map and lab stations ↗
+          </Link>
+        </div>
+      )}
       {ready && (
         <div className="web-tools">
-          <div role="group" aria-label="Filter destinations">
-            {(Object.keys(hero.filterLabels) as Filter[]).map((k) => (
-              <button
-                key={k}
-                aria-pressed={k === filter}
-                onClick={() => {
-                  choose(k);
-                  setHover(-1);
-                }}
+          {guided ? (
+            <div className="story-tools">
+              <TourTrigger />
+              <Link
+                href="/lab#stations"
+                className="inline-flex min-h-11 items-center font-mono text-xs uppercase hover:text-accent"
               >
-                {hero.filterLabels[k]}{" "}
-                <small>{points.filter((p) => k === "all" || p.planes.includes(k)).length}</small>
-              </button>
-            ))}
-          </div>
+                Lab stations ↗
+              </Link>
+            </div>
+          ) : (
+            <div role="group" aria-label="Filter destinations">
+              {(Object.keys(hero.filterLabels) as Filter[]).map((k) => (
+                <button
+                  key={k}
+                  aria-pressed={k === filter}
+                  onClick={() => {
+                    choose(k);
+                    setHover(-1);
+                  }}
+                >
+                  {hero.filterLabels[k]}{" "}
+                  <small>{points.filter((p) => k === "all" || p.planes.includes(k)).length}</small>
+                </button>
+              ))}
+            </div>
+          )}
           {!reduced && (
             <div role="group" aria-label="Travel effect">
               {(Object.keys(hero.modes) as Array<keyof typeof hero.modes>).map((m) => (

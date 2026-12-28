@@ -28,9 +28,13 @@ export function CommandPalette({ items }: { items: CommandItem[] }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const [shortcut, setShortcut] = useState("Search");
+  useEffect(() => {
+    setShortcut(/Mac|iPhone|iPad|iPod/i.test(navigator.platform) ? "⌘K" : "Ctrl+K");
+  }, []);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const results = matchCommands(items,query,8);
+  const results = matchCommands(items, query, 8);
   const activeItem = results[activeIndex];
   const soundEnabled = useLabStore((s) => s.soundEnabled);
 
@@ -146,7 +150,7 @@ export function CommandPalette({ items }: { items: CommandItem[] }) {
         data-cursor="interact"
         className="hidden h-11 items-center gap-1.5 rounded-sm border border-border px-3 font-mono text-xs uppercase tracking-widest text-text-muted transition-colors duration-[var(--duration-fast)] hover:border-border-strong hover:text-text md:flex"
       >
-        <span aria-hidden="true">⌘</span>K
+        {shortcut}
       </button>
 
       <dialog
@@ -160,34 +164,44 @@ export function CommandPalette({ items }: { items: CommandItem[] }) {
         <div className="mx-auto w-full max-w-xl rounded-md border border-border-strong bg-surface-raised">
           <div className="flex items-center gap-3 border-b border-border px-4 py-3">
             <span aria-hidden="true" className="font-mono text-xs text-text-faint">
-              ⌘K
+              {shortcut}
             </span>
-            <input
-              ref={inputRef}
-              role="combobox"
-              aria-expanded="true"
-              aria-autocomplete="list"
-              aria-controls={listboxId}
-              aria-activedescendant={activeItem ? optionId(activeItem) : undefined}
-              autoComplete="off"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActiveIndex(0);
-              }}
-              onKeyDown={handleInputKeyDown}
-              placeholder="Search routes, work, experiments…"
-              className="w-full bg-transparent text-[length:var(--text-base)] text-text placeholder:text-text-faint focus:outline-none"
-            />
+            {open && (
+              <input
+                ref={inputRef}
+                role="combobox"
+                aria-expanded="true"
+                aria-autocomplete="list"
+                aria-controls={listboxId}
+                aria-activedescendant={activeItem ? optionId(activeItem) : undefined}
+                autoComplete="off"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
+                onKeyDown={handleInputKeyDown}
+                placeholder="Search routes, work, experiments…"
+                className="w-full bg-transparent text-[length:var(--text-base)] text-text placeholder:text-text-faint focus:outline-none"
+              />
+            )}
           </div>
 
           {isSudo && (
-            <p className="px-4 pt-3 font-mono text-xs uppercase tracking-widest text-failed" role="status">
+            <p
+              className="px-4 pt-3 font-mono text-xs uppercase tracking-widest text-failed"
+              role="status"
+            >
               Permission denied: you already have root. It&rsquo;s my portfolio.
             </p>
           )}
 
-          <ul id={listboxId} role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-2">
+          <ul
+            id={listboxId}
+            role="listbox"
+            aria-label="Results"
+            className="max-h-80 overflow-y-auto p-2"
+          >
             {results.length === 0 && (
               <li className="px-3 py-6 text-center text-sm text-text-faint">No matches.</li>
             )}

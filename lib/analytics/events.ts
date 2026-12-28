@@ -9,11 +9,12 @@ import { track } from "@vercel/analytics";
  */
 export const analytics = {
   heroCtaClick: (cta: "enter_lab" | "explore_work") => track("hero_cta_click", { cta }),
+  storyOpen: (destination:string) => track("story_open", { destination }),
   projectOpen: (slug: string) => track("project_open", { slug }),
   experimentOpen: (slug: string) => track("experiment_open", { slug }),
   commandPaletteOpen: (source: "keyboard" | "click") => track("command_palette_open", { source }),
   commandPaletteSelect: (target: string) => track("command_palette_select", { target }),
-  askLabOpen: (source: "header" | "palette" | "contact") => track("ask_lab_open", { source }),
+  askLabOpen: (source: "widget" | "palette" | "contact") => track("ask_lab_open", { source }),
   askLabQuestion: (refused: boolean) => track("ask_lab_question", { refused }),
   resumeClick: () => track("resume_click"),
   contactClick: (channel: "email" | "linkedin" | "github") => track("contact_click", { channel }),

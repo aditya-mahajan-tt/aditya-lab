@@ -1,4 +1,4 @@
-import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
+import { journey } from "@/data/journey";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProject, getWorkEntries, projectHref } from "@/data/queries";
@@ -17,21 +17,17 @@ export default function WorkPage() {
   return (
     <section className="section">
       <div className="container-lab">
-        <SurveyHeader subject="work">
-          <p className="label mb-4">EXPERIENCE</p>
-          <h1 className="text-[length:var(--text-3xl)]">Work</h1>
-          <p className="prose-lab mt-6 text-text-muted">
-            Where I have worked and what I owned there. Things I built on my own, and case studies
-            from competitions and coursework, are under{" "}
-            <Link
-              href="/projects"
-              className="text-text underline underline-offset-4 hover:text-accent"
-            >
-              Projects
-            </Link>
-            .
-          </p>
-        </SurveyHeader>
+        <h1 className="text-[length:var(--text-3xl)]">Work</h1>
+        <p className="prose-lab mt-4 text-text-muted">
+          {journey.work}{" "}
+          <Link
+            className="inline-flex items-center min-h-11 text-accent hover:underline"
+            href="/projects"
+          >
+            Projects
+          </Link>
+          .
+        </p>
 
         <ul className="mt-12 divide-y divide-border border-y border-border">
           {jobs.map((job) => {
@@ -40,7 +36,10 @@ export default function WorkPage() {
               <li key={job.id} className="py-10">
                 <article aria-labelledby={`job-${job.id}`}>
                   <p className="label">{formatRange(job.start, job.end)}</p>
-                  <h2 id={`job-${job.id}`} className="mt-3 text-[length:var(--text-xl)]">
+                  <h2
+                    id={`job-${job.id}`}
+                    className="scroll-mt-28 mt-3 text-[length:var(--text-xl)]"
+                  >
                     {job.company}
                   </h2>
                   <p className="mt-1 text-text-muted">
@@ -48,6 +47,7 @@ export default function WorkPage() {
                     {job.location && ` · ${job.location}`}
                   </p>
 
+                  <p className="prose-lab mt-5">{journey.jobs[job.id]}</p>
                   {job.highlights.length > 0 && (
                     <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
                       {job.highlights.map((h) => (
@@ -61,21 +61,33 @@ export default function WorkPage() {
                     </dl>
                   )}
 
-                  <ul className="prose-lab mt-6 space-y-3 text-text-muted">
-                    {job.bullets.map((bullet) => (
-                      <li key={bullet} className="flex gap-4">
-                        <span className="text-accent" aria-hidden="true">
-                          —
-                        </span>
-                        {bullet}
-                      </li>
-                    ))}
-                  </ul>
+                  <details suppressHydrationWarning className="job-more mt-4">
+                    <summary className="inline-flex cursor-pointer min-h-11 items-center text-sm text-accent hover:underline">
+                      Responsibilities and tools
+                    </summary>
+                    <ul className="prose-lab mt-6 space-y-3 text-text-muted">
+                      {job.bullets.map((bullet) => (
+                        <li key={bullet} className="flex gap-4">
+                          <span className="text-accent" aria-hidden="true">
+                            —
+                          </span>
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
 
-                  {job.tools.length > 0 && (
-                    <p className="label mt-6">Tools: {job.tools.join(" · ")}</p>
+                    {job.tools.length > 0 && (
+                      <p className="label mt-6">Tools: {job.tools.join(" · ")}</p>
+                    )}
+                  </details>
+                  {job.id === "accordion" && (
+                    <Link
+                      className="inline-flex min-h-11 items-center text-accent hover:underline"
+                      href="/work/turbotork"
+                    >
+                      Next, why I co-founded Turbotork →
+                    </Link>
                   )}
-
                   {caseStudy && caseStudy.kind === "work" && (
                     <Link
                       href={projectHref(caseStudy)}

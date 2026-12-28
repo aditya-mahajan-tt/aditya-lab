@@ -20,7 +20,7 @@ export default function HiddenExperimentPage() {
     <section className="section">
       <div className="container-lab max-w-[var(--container-prose)]">
         <RevealText>
-          <p className="label mb-4">UNLISTED — NOT IN THE MENU, NOT IN ⌘K</p>
+          <p className="label mb-4">UNLISTED — NOT IN THE MENU, NOT IN SEARCH</p>
           <h1 className="text-[length:var(--text-3xl)]">You found the hidden room.</h1>
           <p className="prose-lab mt-6 text-text-muted">
             Nobody points here. No link on the site leads to this page — you either typed the

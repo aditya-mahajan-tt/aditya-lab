@@ -1,0 +1,263 @@
+body:has(.journey) > footer {
+  display: none;
+}
+.chat-launcher {
+  position: fixed;
+  z-index: var(--z-sticky);
+  right: 20px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 32px;
+  height: 48px;
+  padding-inline: 16px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.chat-launcher:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+@media (max-width: 767px) {
+  .chat-launcher {
+    width: 48px;
+    padding: 0;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}
+html {
+  scroll-padding-bottom: 76px;
+}
+@media (scripting: none) {
+  [data-tour="palette"] {
+    display: none;
+  }
+}
+.tactics {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  column-gap: 8px;
+}
+.tactics p,
+.tactics figure {
+  grid-column: 1/-1;
+}
+.tactic {
+  display: contents;
+}
+.tactic label {
+  grid-row: 2;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 22px;
+  border: 1px solid var(--color-border-strong);
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+.tactic input:checked + label {
+  color: var(--color-accent);
+  border-color: currentColor;
+}
+.tactic input:focus-visible + label {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.tactic figure {
+  grid-row: 3;
+  margin-top: 12px;
+}
+.tactic input:not(:checked) ~ figure {
+  display: none;
+}
+.tactic img {
+  width: 100%;
+  height: auto;
+}
+.case-more > summary,
+.job-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.case-more > summary:after,
+.job-more > summary:after {
+  content: "＋";
+  margin-left: 12px;
+}
+.case-more[open] > summary:after,
+.job-more[open] > summary:after {
+  content: "−";
+}
+.cosmos .web-tools {
+  padding-bottom: 76px;
+}
+
+body:not(:has(.journey)) .chat-launcher {
+  width: 48px;
+  padding: 0;
+}
+body:not(:has(.journey)) .chat-launcher span {
+  display: none;
+}
+.case-more > summary {
+  justify-content: flex-start;
+  padding-right: 76px;
+}
+.case-more > summary:after {
+  color: var(--color-accent);
+}
+
+/* The landing page uses the same renderer and projection as the full lab. */
+.web-background {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  gap: 0 20px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.web-background a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+}
+.earth svg {
+  width: 36px;
+  height: 36px;
+}
+.journey .web-actions {
+  margin-top: 12px;
+}
+.journey .web-tools {
+  padding: 0 max(170px, 10vw) 0 var(--pad);
+}
+.journey .web-tools .story-tools {
+  justify-content: flex-start;
+  gap: 24px;
+}
+.journey .web-tools .story-tools button {
+  min-height: 44px;
+}
+.journey .web-rail {
+  padding-bottom: 8px;
+}
+.cosmos[data-guided="true"] .web-node span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  opacity: 1;
+  pointer-events: auto;
+  padding: 5px 8px;
+  font-size: clamp(12px, 1vw, 16px);
+}
+.cosmos[data-guided="true"] .web-node small {
+  font: 400 var(--text-sm)/1.3 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text);
+}
+@media (max-width: 1023px) {
+  .journey .web-tools > div + div {
+    gap: 12px;
+  }
+  .journey .web-tools .story-tools {
+    gap: 12px;
+  }
+  .journey .web-tools .story-tools :is(a, button) {
+    letter-spacing: 0.02em;
+  }
+}
+@media (max-width: 900px) {
+  .journey .web-tools {
+    padding-inline: var(--pad) 78px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .journey .web-tools .story-tools {
+    width: auto;
+    gap: 16px;
+  }
+  .journey .web-tools [aria-label="Travel effect"] button:not(.web-pause) {
+    display: none;
+  }
+  body:has(.journey) .chat-launcher {
+    width: 48px;
+    padding: 0;
+  }
+  body:has(.journey) .chat-launcher span {
+    display: none;
+  }
+  .journey .web-tools > div:first-child button {
+    min-height: 44px;
+  }
+  .journey .web-tools {
+    min-height: 68px;
+  }
+}
+@media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
+  .journey .web-background {
+    margin-top: 6px;
+    gap: 0 16px;
+  }
+  .journey .web-actions {
+    margin-top: 2px;
+  }
+  .journey .web-main {
+    padding-top: 18px;
+  }
+  .journey .web-scope {
+    margin: 8px 0;
+  }
+  .journey .web-lead {
+    font-size: var(--text-base);
+    max-width: 48ch;
+  }
+  .journey .web-field {
+    min-height: clamp(296px, 84vw, 450px);
+  }
+  .cosmos[data-guided="true"] .web-node span {
+    font-size: 11px;
+    padding: 4px 5px;
+  }
+  .cosmos[data-guided="true"] .web-node small {
+    font-size: var(--text-xs);
+  }
+  .cosmos[data-guided="true"] .web-node[data-tour="education"] small {
+    white-space: normal;
+    width: 14ch;
+    text-align: center;
+  }
+  .cosmos[data-guided="true"] .web-node:first-of-type span {
+    top: 42px;
+  }
+}
+@media (max-width: 460px) {
+  .journey .web-tools {
+    padding-inline: 14px 70px;
+  }
+  .journey .web-tools .story-tools {
+    gap: 10px;
+  }
+  .journey .web-tools .story-tools :is(a, button) {
+    font-size: var(--text-xs);
+    letter-spacing: 0;
+  }
+  .journey .web-background {
+    font-size: var(--text-xs);
+  }
+  .journey .web-tools [aria-label="Filter destinations"] {
+    font-size: var(--text-xs);
+  }
+  .journey .web-tools [aria-label="Filter destinations"] small {
+    display: none;
+  }
+}

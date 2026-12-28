@@ -6,7 +6,6 @@ import { useLabStore } from "@/lib/store";
 import { useHideOnScroll } from "@/lib/utils/useHideOnScroll";
 import { NavOverlay } from "@/components/navigation/NavOverlay";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
-import { AskTheLab } from "@/components/ai/AskTheLab";
 import type { CommandItem } from "@/lib/search";
 import { hero } from "@/data/hero";
 import { site } from "@/data/site";
@@ -86,6 +85,7 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
         </Link>
 
         <div className="web-nav-links flex items-center gap-2">
+          <Link href="/work" className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent lg:flex">Work</Link>
           <Link
             href="/projects"
             className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent lg:flex"
@@ -115,7 +115,6 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
               ↗
             </span>
           </a>
-          <AskTheLab />
           <NavOverlay />
           <CommandPalette items={commandItems} />
         </div>

@@ -16,7 +16,7 @@ export const hero = {
   tap: "Tap a star to explore",
   pause: "Pause motion",
   play: "Play motion",
-  back: "Back to universe",
+  back: "Back to full map",
   related: "Connected work",
   read: "Read full case study",
   shortNames: { "experiment-001": "AI Lead Gen" } as Record<string, string>,
@@ -28,4 +28,9 @@ export type Transit = keyof typeof hero.modes;
 export type Position = [number, number, number];
 export type Edge = [number, number];
 
-export type WebGraph = { points: HeroBody[]; space: Position[]; edges: Edge[] };
+export type WebGraph = {
+  points: HeroBody[];
+  space: Position[];
+  edges: Edge[];
+  highlights?: Record<string, { target: string; title: string; detail: string; kind: string }>;
+};

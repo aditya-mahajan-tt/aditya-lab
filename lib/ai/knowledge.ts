@@ -1,4 +1,4 @@
-import { about, headlineProjectSlug } from "@/data/about";
+import { about, interests, headlineProjectSlug } from "@/data/about";
 import { site } from "@/data/site";
 import { skillGroups } from "@/data/skills";
 import { thinking } from "@/data/thinking";
@@ -65,6 +65,7 @@ function buildAboutSection(): string | null {
     field(about.heroHeadline),
     field(about.heroSubline),
     field(about.shortBio),
+    interests,
     field(about.longBio),
     field(about.problemsIEnjoy) && `Problems I enjoy: ${field(about.problemsIEnjoy)}`,
     ...about.progression

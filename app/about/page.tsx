@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { about } from "@/data/about";
+import Link from "next/link";
+import { journey } from "@/data/journey";
+import { education } from "@/data/education";
+import { formatRange } from "@/lib/utils/formatDate";
+import { about, interests } from "@/data/about";
 import { skillGroups } from "@/data/skills";
 import type { SkillGroup } from "@/data/schema";
 import { Fill } from "@/components/ui/Placeholder";
@@ -31,13 +35,67 @@ export default function AboutPage() {
     <>
       <section className="section">
         <div className="container-lab">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div>
+              <p className="label mb-4">About me</p>
+              <h1 className="text-[length:var(--text-3xl)]">Hi, I&rsquo;m Aditya.</h1>
+              <p className="prose-lab mt-5 text-[length:var(--text-lg)]">{journey.bio}</p>
+              <p className="prose-lab mt-5 text-text-muted">{interests}</p>
+            </div>
+            <div className="border-l border-accent-dim pl-6 self-center">
+              <h2 className="text-[length:var(--text-xl)]">{journey.personalTitle}</h2>
+              <p className="prose-lab mt-4 text-text-muted">{journey.personalStory}</p>
+              <Link
+                href="/projects/mezzala"
+                className="mt-3 inline-flex min-h-11 items-center text-accent hover:underline"
+              >
+                See Mezzala ↗
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="education" className="container-lab scroll-mt-20 border-t border-border py-12">
+        <p className="label mb-3">Education</p>
+        <h2 className="text-[length:var(--text-2xl)]">{journey.educationTitle}</h2>
+        <p className="prose-lab mt-4 text-text-muted">{journey.educationBridge}</p>
+        <ol className="mt-8 grid gap-6 md:grid-cols-2">
+          {[...education].reverse().map((school) => (
+            <li key={school.id} className="relative border-t border-border-strong pt-6">
+              <span className="absolute -top-1 left-0 size-2 rounded-full bg-accent" />
+              <p className="label">
+                {formatRange(school.start, school.end)} · {school.location}
+              </p>
+              <h3 className="mt-3 text-[length:var(--text-lg)]">{school.institution}</h3>
+              <p className="mt-2 text-sm text-text-muted">{school.program}</p>
+              {school.highlights.slice(0, 1).map((h) => (
+                <p key={h.label} className="mt-4 text-sm">
+                  <strong className="text-accent">{h.value}</strong> {h.label}
+                </p>
+              ))}
+            </li>
+          ))}
+        </ol>
+        <Link
+          href="/projects"
+          className="mt-6 inline-flex min-h-11 items-center text-accent hover:underline"
+        >
+          Explore my projects →
+        </Link>
+      </section>
+      <section className="section border-t border-border">
+        <div className="container-lab">
           <IdentityMap>
             <RevealText>
-              <p className="label mb-4">IDENTITY</p>
-              <h1 className="text-[length:var(--text-3xl)]">Hi, I&rsquo;m Aditya.</h1>
-              <p className="prose-lab mt-4 max-w-[62ch] text-[length:var(--text-lg)] text-text-muted">
-                <Fill value={about.shortBio} />
-              </p>
+              <h2 id="about-heading" className="text-[length:var(--text-2xl)]">
+                How I got here
+              </h2>
+              <Link
+                className="mt-4 inline-flex min-h-11 items-center text-accent hover:underline"
+                href="/thinking"
+              >
+                How I approach problems →
+              </Link>
             </RevealText>
           </IdentityMap>
           <RevealText className="mt-10">

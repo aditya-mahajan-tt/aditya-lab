@@ -65,3 +65,5 @@ export const about = AboutSchema.parse({
   problemsIEnjoy:
     "Problems where the data doesn't exist yet — where the real work is building the system that produces it, not analyzing what's already there. I'm drawn to the gap between a founder's intuition and the operational proof it needs: turning a rough workflow into something a small team can actually ship, then finding where AI genuinely removes friction instead of just performing it.",
 });
+
+export const interests = "I love reading, music and travelling. Two subjects I’m always curious about are philosophy and quantum physics.";

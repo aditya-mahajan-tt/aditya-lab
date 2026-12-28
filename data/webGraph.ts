@@ -1,3 +1,4 @@
+import { journey } from "./journey";
 import { getHeroBodies, HERO_PLANES } from "./queries";
 import type { Position, Edge, WebGraph } from "./hero";
 // The composition is keyed to stable content IDs, independent of archive sorting.
@@ -47,4 +48,33 @@ export function getWebGraph(current?: string): WebGraph {
     }
   }
   return { points, space, edges };
+}
+
+// Keep the full constellation mounted. Only the first layer of links changes
+// when the visitor opens the map, so the ship, rotation and camera persist.
+export function getStoryGraph(): WebGraph {
+  const graph = getWebGraph();
+  const school = journey.nodes.find((node) => node.target === "education")!;
+  graph.points.push({
+    id: "education",
+    label: school.title,
+    detail: school.detail,
+    href: school.href,
+    planes: ["business", "product"],
+    ring: "outer",
+  });
+  graph.space.push([230, -112, 35]);
+  // Bring Accordion onto the original upper-left galaxy, clear of the top edge.
+  const analyst = graph.points.findIndex((p) => p.id === "work-accordion");
+  if (analyst > 0)
+    [graph.space[analyst], graph.space[1]] = [graph.space[1]!, graph.space[analyst]!];
+  graph.highlights = {};
+  graph.points.forEach((point, index) => {
+    const stop = journey.nodes.find((node) => node.href === point.href);
+    if (!stop) return;
+    graph.highlights![point.id] = stop;
+    if (index && !graph.edges.some(([a, b]) => a === 0 && b === index))
+      graph.edges.push([0, index]);
+  });
+  return graph;
 }

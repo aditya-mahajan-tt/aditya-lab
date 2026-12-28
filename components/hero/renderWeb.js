@@ -117,6 +117,7 @@ export function mountWeb(field, space, edges, fail) {
     px = 0,
     py = 0,
     spin = 0,
+    guided = false,
     hover = -1,
     paused = false,
     expanded = false,
@@ -130,7 +131,7 @@ export function mountWeb(field, space, edges, fail) {
     ctx.save();
     ctx.translate(a[0], a[1]);
     ctx.rotate(atan2(dy, dx));
-    ctx.globalAlpha = dim ? 0.14 : lit ? 1 : 0.95;
+    ctx.globalAlpha = dim ? (guided && hover < 0 ? 0.68 : 0.14) : lit ? 1 : 0.95;
     ctx.drawImage(filament(k % 12), 0, -88, len, 176);
     ctx.globalAlpha = 1;
     if (!dim) {
@@ -231,16 +232,16 @@ export function mountWeb(field, space, edges, fail) {
       const hub = i === center,
         hit = i === hover,
         dim = !match[i] && !hit;
-      const s = (hub ? 1.17 : i < 3 ? 0.57 : i < 9 ? 0.43 : 0.34) * p;
+      const s = (hub ? 1.17 : guided && !dim ? 0.66 : i < 3 ? 0.57 : i < 9 ? 0.43 : 0.34) * p;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(hub ? -0.46 : 1.9 * i);
       ctx.scale(s, s * (hub ? 0.59 : 0.58 + 0.28 * sin(i * 8)));
       ctx.rotate(time * 0.065 + i);
-      ctx.globalAlpha = dim ? 0.19 : 1;
+      ctx.globalAlpha = dim ? (guided && hover < 0 ? 0.52 : 0.19) : 1;
       ctx.drawImage(galaxy(hub ? 0 : 1 + (i % 4)), -198, -198, 396, 396);
       ctx.restore();
-      const r = hub ? 125 : hit ? 85 : i < 3 ? 64 : 44,
+      const r = hub ? 125 : hit ? 85 : guided || i < 3 ? 64 : 44,
         color = hub || hit ? lime : white;
       if (!dim) {
         glow(x, y, r * 1.08, color, 0.77);
@@ -282,14 +283,14 @@ export function mountWeb(field, space, edges, fail) {
     seen = new Set();
   function nextStop() {
     if (leg >= 0) seen.add(leg);
-    if (seen.size >= stops.length) seen = new Set([leg]);
+    if (match.every((active, i) => !active || seen.has(i))) seen = new Set([leg]);
     let best = -1,
       far = Infinity;
     stops.forEach(([x, y], i) => {
       const d = hypot(x - pilot.x, y - pilot.y);
-      if (!seen.has(i) && d < far) [best, far] = [i, d];
+      if (match[i] && !seen.has(i) && d < far) [best, far] = [i, d];
     });
-    return best;
+    return best < 0 ? center : best;
   }
   function resetPilot() {
     leg = -1;
@@ -731,7 +732,11 @@ export function mountWeb(field, space, edges, fail) {
   sky.addEventListener("contextlost", fail, options);
   return {
     update(state) {
-      ({ hover, paused, expanded, filter, match } = state);
+      if (guided !== state.guided || filter !== state.filter) {
+        leg = -1;
+        seen.clear();
+      }
+      ({ guided, hover, paused, expanded, filter, match } = state);
       if (paused) leave();
       request();
     },

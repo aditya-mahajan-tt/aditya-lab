@@ -102,7 +102,7 @@ test("the command palette trigger is hidden at 375px but Ctrl+K still opens it",
   await expect(page.locator('dialog[aria-label="Command palette"]')).toBeVisible();
 });
 
-test("MENU carries the same border as its header siblings at 375px", async ({ page }) => {
+test("MENU and the floating chat have visible borders at 375px", async ({ page }) => {
   await page.goto("/");
   // borderStyle is "solid" on every element in this Tailwind v4 build
   // (preflight sets border: 0 solid globally) regardless of whether the
@@ -179,6 +179,7 @@ test("the goSTOPS process diagram renders on the project detail page at 375px", 
 }) => {
   await page.goto("/projects/gostops-gtm", { waitUntil: "networkidle" });
 
+  await page.getByText("Read the full case study").click();
   const figures = page.locator("figure");
   const mobileFigure = figures.last();
   await expect(mobileFigure.locator("svg")).toBeVisible();
@@ -195,7 +196,7 @@ test("every orbital hero body is a real, working link even with JavaScript disab
     viewport: { width: 375, height: 812 },
   });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/lab");
 
   // 5 skill groups + 8 projects (Turbotork included) + 1 work entry (Accordion) + 1 experiment = 15.
   // This asserted 11 while main already had 6 projects (real count 12), so it was stale before the projects restructure.
@@ -234,7 +235,7 @@ test("every orbital hero body is a real, working link even with JavaScript disab
 
 test("the web has 15 distinct keyboard and pointer destinations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/lab", { waitUntil: "networkidle" });
   const nodes = page.locator(".core-dom a");
   await expect(nodes).toHaveCount(15);
   const targets = await nodes.evaluateAll((links) =>
@@ -258,7 +259,7 @@ test("the web has 15 distinct keyboard and pointer destinations", async ({ page 
 test("the web stays in place when inspecting each star", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/lab", { waitUntil: "networkidle" });
   const field = page.locator(".web-field");
   const before = await field.boundingBox();
   for (const a of await field.getByRole("link").all()) {
@@ -269,7 +270,7 @@ test("the web stays in place when inspecting each star", async ({ page }) => {
 });
 
 test("discipline filters expose only matching stars and index entries", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/lab");
   const group = page.getByRole("group", { name: "Filter destinations" });
   for (const [name, count] of [
     ["AI", 3],
@@ -292,11 +293,12 @@ test("discipline filters expose only matching stars and index entries", async ({
 });
 
 test("keyboard navigation re-centres the web on the selected project", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/lab", { waitUntil: "networkidle" });
   const selector = '.web-node[href="/projects/kensara-ai-gtm"]';
   await page.locator(selector).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/projects\/kensara-ai-gtm/);
+  await page.getByText("Explore related work on the map").click();
   await expect(page.locator(selector)).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".web-connected a").first()).toBeAttached();
 });

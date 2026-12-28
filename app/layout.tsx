@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { AskTheLab } from "@/components/ai/AskTheLab";
 import { Header } from "@/components/layout/Header";
 import { commandIndex } from "@/lib/search";
 import { workflowCommandItems } from "@/lib/workflowCommands";
@@ -67,7 +68,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${jetbrains.variable}`}>
       <body>
         <PersonJsonLd />
         <SkipLink />
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer />
+        <AskTheLab />
         <SiteTour />
         <KonamiListener />
         {/* The tracking script only actually exists once deployed on Vercel — anywhere

@@ -9,8 +9,7 @@ import { ChatWindow } from "./ChatWindow";
 import type { AskStatus } from "./types";
 
 /**
- * "Ask the Lab" (PLAN.md Phase 10, AI_SPEC.md §6). Mounted once (in the
- * Header, alongside CommandPalette) and controlled entirely through
+ * "Ask the Lab" (PLAN.md Phase 10, AI_SPEC.md §6). Mounted once (in the root layout) and controlled entirely through
  * `useLabStore`'s `aiOpen` flag, so the command palette and the
  * contact-adjacent entry point can both open it without mounting their own
  * copy — same reasoning as CommandPalette's global ⌘K listener.
@@ -19,6 +18,8 @@ import type { AskStatus } from "./types";
  * a real focus trap, Escape-to-close and top-layer stacking for free.
  */
 export function AskTheLab() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const open = useLabStore((s) => s.aiOpen);
   const setOpen = useLabStore((s) => s.setAiOpen);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -59,19 +60,34 @@ export function AskTheLab() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setOpen(true);
-          analytics.askLabOpen("header");
-        }}
-        aria-label="Open Ask the Lab"
-        data-tour="ask"
-        data-cursor="interact"
-        className="flex h-11 items-center gap-1.5 rounded-sm border border-border px-3 font-mono text-xs uppercase tracking-widest text-text-muted transition-colors duration-[var(--duration-fast)] hover:border-border-strong hover:text-text"
-      >
-        Ask<span className="hidden sm:inline">&nbsp;the Lab</span>
-      </button>
+      {ready && (
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true);
+            analytics.askLabOpen("widget");
+          }}
+          aria-label="Open Ask the Lab"
+          data-tour="ask"
+          data-cursor="interact"
+          className="chat-launcher"
+          aria-haspopup="dialog"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            aria-hidden="true"
+          >
+            <path d="M5 17a9 9 0 1 1 4 3l-6 1z" />
+            <path d="M8 10h8M8 14h5" />
+          </svg>
+          <span className="hidden md:inline">Ask the Lab</span>
+        </button>
+      )}
 
       <dialog
         ref={dialogRef}
@@ -79,9 +95,9 @@ export function AskTheLab() {
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current.close();
         }}
-        className="m-0 h-full max-h-full w-full max-w-full border-none bg-transparent p-0 open:flex backdrop:bg-bg/80 backdrop:backdrop-blur-sm md:h-auto md:max-h-[80vh] md:open:mt-[8vh]"
+        className="m-0 h-full max-h-full w-full max-w-full border-none bg-transparent p-0 open:flex backdrop:bg-bg/80 backdrop:backdrop-blur-sm md:items-end md:justify-end md:p-5"
       >
-        <div className="mx-auto flex h-full w-full max-w-xl flex-col border border-border-strong bg-surface-raised md:h-[70vh] md:rounded-md">
+        <div className="flex h-full w-full max-w-xl flex-col border border-border-strong bg-surface-raised md:h-[min(740px,90dvh)] md:rounded-md">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="label">ASK THE LAB</p>
             <div className="flex items-center gap-4">
@@ -98,7 +114,11 @@ export function AskTheLab() {
                   />
                 </span>
                 <span className={cn("label", degraded ? "text-building" : "text-accent-dim")}>
-                  {status === "offline" ? "Offline" : status === "rate_limited" ? "Limited" : "Online"}
+                  {status === "offline"
+                    ? "Offline"
+                    : status === "rate_limited"
+                      ? "Limited"
+                      : "Online"}
                 </span>
               </span>
               <button
@@ -113,7 +133,9 @@ export function AskTheLab() {
             </div>
           </div>
 
-          <ChatWindow open={open} inputRef={inputRef} status={status} setStatus={setStatus} />
+          {ready && (
+            <ChatWindow open={open} inputRef={inputRef} status={status} setStatus={setStatus} />
+          )}
         </div>
       </dialog>
     </>

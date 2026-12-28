@@ -16,7 +16,7 @@ export function ConnectedWeb({
   const graph = getWebGraph(id);
   return (
     <CoreStage graph={graph} detail>
-      <Link href="/" className="web-return">
+      <Link href="/lab" className="web-return">
         ← {hero.back}
       </Link>
       {children}

@@ -19,7 +19,7 @@ import { instantAnswers } from "@/data/ask";
  * test's /api/ask calls for the rest of the run.
  */
 
-test("Ask the Lab opens from the header, is keyboard operable, and closes back to its trigger", async ({
+test("Ask the Lab opens from the floating widget, is keyboard operable, and closes back to its trigger", async ({
   page,
 }) => {
   await page.goto("/");

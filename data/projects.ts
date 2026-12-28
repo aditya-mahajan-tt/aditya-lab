@@ -325,7 +325,7 @@ const raw = [
       { label: "SIMULATE", detail: "Test it against AI managers or another player, live or instantly." },
       { label: "ANALYSE", detail: "Read the match output, replay it, and compare tactics over many runs." },
     ],
-    links: [{ label: "Live App", url: "https://mezella.vercel.app" }],
+    links: [{ label: "Play Mezzala", url: "https://mezzala.dev" }],
   },
   {
     id: "008",

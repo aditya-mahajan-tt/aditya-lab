@@ -19,7 +19,7 @@ const raw = [
     id: "001",
     slug: "orbit",
     title: "ORBIT",
-    subtitle: "A control layer for finishing things",
+    subtitle: "A daily planner and AI tool shortlist",
     year: "2026",
     status: "WORKING", // Aditya to confirm: see spec section 11
     planes: ["ai", "product"], // Aditya to confirm: see spec section 11
@@ -34,7 +34,7 @@ const raw = [
     ],
 
     summary:
-      "A personal operating system built on scheduled agent runs. It proposes one commitment a day, caps active projects at three, and turns saved Reels about AI tools into a verified, security-scanned shortlist, with a human approval gate before anything is installed.",
+      "I built ORBIT to help me finish projects and sort through AI tools I save from Reels. It suggests one priority each day, limits me to three active projects and checks tools before I decide what to install.",
 
     why: "Two problems had the same shape. Too many projects were open at once, and every new tracker became one more thing to maintain. Separately, a growing list of saved Reels recommended AI tools with no way of telling which claims were real. ORBIT treats both as an operations problem: one state file, a small set of rules, and agents that do the reading and checking so that the only thing left for a person is the decision.",
 

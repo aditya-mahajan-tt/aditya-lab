@@ -1,56 +1,40 @@
-/**
- * The homepage tour (components/tour/SiteTour). Copy lives here, not in the
- * component (CLAUDE.md §9). `target` is a `data-tour` attribute value; a step
- * whose target is missing or hidden at start (the ⌘K button below `md`) is
- * dropped for that visitor rather than shown pointing at nothing.
- */
-export type TourStep = {
-  target: string;
-  title: string;
-  body: string;
-};
-
-export const tourPrompt = {
-  chip: "New here? Take a short tour to see what this lab can do.",
-  start: "Start tour",
-  dismiss: "Not now",
-  trigger: "Take a short tour",
-};
-
+export type TourStep = { target: string; title: string; body: string; action: string };
+export const tourPrompt = { trigger: "Take a short tour" };
 export const tourSteps: TourStep[] = [
   {
-    target: "core",
-    title: "The lab at a glance",
-    body: "Each galaxy links to a project, a skill or an experiment. Choose AI, Product or Business to trace the connections, or browse the index by name.",
+    target: "accordion",
+    action: "See my work at Accordion",
+    title: "It started with a question",
+    body: "Why do subscribers leave? At Accordion, I ran tests that helped a US media company cut cancellations by 8%.",
+  },
+  {
+    target: "turbotork",
+    action: "Read the Turbotork case study",
+    title: "I wanted to build the product",
+    body: "I co-founded Turbotork and turned paper repair records into software serving 40+ businesses.",
+  },
+  {
+    target: "education",
+    action: "Explore my education",
+    title: "Back to school",
+    body: "I went from chemical engineering at BITS Pilani to studying technology and business at Masters’ Union.",
+  },
+  {
+    target: "mezzala",
+    action: "Compare two formations",
+    title: "What if I tried another formation?",
+    body: "That question became Mezzala. I built a football simulator so I could test tactics without playing through a whole season.",
+  },
+  {
+    target: "earth",
+    action: "More about me",
+    title: "A little more about me",
+    body: "Away from football, I love reading, music and travelling. Two subjects I keep coming back to are philosophy and quantum physics.",
   },
   {
     target: "ask",
+    action: "Ask a question",
     title: "Ask the Lab",
-    body: "Ask a question about Aditya's work. Answers come from this site's own content.",
-  },
-  {
-    target: "palette",
-    title: "Jump anywhere",
-    body: "Press ⌘K (Ctrl+K on Windows) to search every page and project.",
-  },
-  {
-    target: "menu",
-    title: "Every section",
-    body: "Work, projects, systems, experiments, thinking, about, contact and the resume are all in the menu.",
-  },
-  {
-    target: "lab",
-    title: "Walk through the lab",
-    body: "Use the arrows to preview six stations. Select a station name to go there.",
-  },
-  {
-    target: "work",
-    title: "Where I've worked",
-    body: "My roles and what I owned in each. Open one for the details or its case study.",
-  },
-  {
-    target: "contact",
-    title: "Say hello",
-    body: "Start a conversation whenever you are ready.",
+    body: "Ask about a role, project or decision from any page. The answers draw on my portfolio.",
   },
 ];

@@ -8,6 +8,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 const ROUTES = [
   "/",
+  "/lab",
   "/work",
   "/work/turbotork",
   "/projects",
@@ -164,8 +165,14 @@ test("no focus escapes the open menu overlay", async ({ page }) => {
   expect(focusStayedInside).toBe(true);
 });
 
-test("command palette opens with the keyboard shortcut, searches, and navigates", async ({ page, isMobile }) => {
-  test.skip(isMobile, "the ⌘K trigger is hidden below md — no keyboard shortcut to discover on touch");
+test("command palette opens with the keyboard shortcut, searches, and navigates", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    "the ⌘K trigger is hidden below md — no keyboard shortcut to discover on touch",
+  );
   await page.goto("/");
   // Wait for hydration — the global ⌘K listener only exists after React
   // attaches, same as it would for a real visitor.
@@ -186,8 +193,14 @@ test("command palette opens with the keyboard shortcut, searches, and navigates"
   await expect(page).toHaveURL(/\/work$/);
 });
 
-test("command palette closes on Escape and returns focus to its trigger", async ({ page, isMobile }) => {
-  test.skip(isMobile, "the ⌘K trigger is hidden below md — no keyboard shortcut to discover on touch");
+test("command palette closes on Escape and returns focus to its trigger", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    "the ⌘K trigger is hidden below md — no keyboard shortcut to discover on touch",
+  );
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Open command palette" });
   await trigger.focus();
@@ -221,22 +234,36 @@ test("/work lists Turbotork and Accordion but not UltraTech", async ({ page }) =
   await expect(page.getByRole("heading", { level: 2, name: /Turbotork/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /Accordion/ })).toBeVisible();
   await expect(page.getByText("UltraTech")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Read the case study/ })).toHaveAttribute("href", "/work/turbotork");
-  await expect(page.getByRole("main").getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/projects");
+  await expect(page.getByRole("link", { name: /Read the case study/ })).toHaveAttribute(
+    "href",
+    "/work/turbotork",
+  );
+  await expect(page.getByRole("main").getByRole("link", { name: "Projects" })).toHaveAttribute(
+    "href",
+    "/projects",
+  );
 });
 
-test("/projects has both section headings, ORBIT links to /systems/orbit and sorts after Mezzala", async ({ page }) => {
+test("/projects has both section headings, ORBIT links to /systems/orbit and sorts after Mezzala", async ({
+  page,
+}) => {
   await page.goto("/projects");
   await expect(page.getByRole("heading", { level: 2, name: "BUILT & SHIPPED" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "CASE STUDIES" })).toBeVisible();
 
-  const hrefs = await page.locator("ul li a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+  const hrefs = await page
+    .locator("ul li a")
+    .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
   const built = hrefs.filter((h) => h === "/projects/mezzala" || h === "/systems/orbit");
   expect(built).toEqual(["/projects/mezzala", "/systems/orbit"]);
-  await expect(page.locator('a[href="/systems/orbit"]')).toContainText("WORKFLOW_001");
+  await expect(page.locator('a[href="/systems/orbit"]')).toContainText(
+    "A daily planner and AI tool shortlist",
+  );
 });
 
-test("old /work/<slug> project URLs permanently redirect to /projects/<slug>", async ({ request }) => {
+test("old /work/<slug> project URLs permanently redirect to /projects/<slug>", async ({
+  request,
+}) => {
   const res = await request.get("/work/kensara-ai-gtm", { maxRedirects: 0 });
   expect(res.status()).toBe(308);
   expect(res.headers()["location"]).toBe("/projects/kensara-ai-gtm");
@@ -257,7 +284,7 @@ test("content and navigation still render with JavaScript disabled", async ({ br
   // The menu overlay is a native <details>/<summary> disclosure: it opens,
   // and every route it reveals is a real, working link, with zero JS.
   await page.locator("header summary").click();
-  const workLink = page.locator('header nav a[href="/work"]');
+  const workLink = page.locator('nav[aria-label="Full site"] a[href="/work"]');
   await expect(workLink).toBeVisible();
   await workLink.click();
   await expect(page).toHaveURL(/\/work$/);
@@ -274,7 +301,7 @@ test("under prefers-reduced-motion, scroll-revealed content is immediately visib
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/about");
 
   // A RevealText-wrapped heading well below the fold — under normal motion
   // this starts at opacity:0 until scrolled into view. Under reduced
@@ -291,7 +318,7 @@ test("under prefers-reduced-motion, scroll-revealed content is immediately visib
 });
 
 test("scroll-revealed content becomes visible once scrolled into view", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/about");
   const heading = page.locator("#about-heading");
   const revealParent = heading.locator("xpath=ancestor::div[1]");
 
@@ -309,11 +336,11 @@ test("scroll-revealed content becomes visible once scrolled into view", async ({
 // now has an assistant to fail too — see e2e/ask-the-lab.spec.ts's offline-state
 // test, which mocks a failed /api/ask response rather than depending on
 // whether AI_PROVIDER_API_KEY happens to be configured in this environment.
-// "Images 404" has nothing to test against either:
-// every media array in /data is still empty (no photo or project media has
-// been supplied), so the site currently renders zero <img> elements.
 
-test("content still loads and is usable on a throttled slow connection", async ({ page, context }) => {
+test("content still loads and is usable on a throttled slow connection", async ({
+  page,
+  context,
+}) => {
   const client = await context.newCDPSession(page);
   await client.send("Network.enable");
   await client.send("Network.emulateNetworkConditions", {
@@ -341,17 +368,83 @@ test("page remains usable at 200% browser zoom", async ({ page }) => {
   expect(overflow, "200% zoom overflows horizontally").toBe(false);
 });
 
-test("homepage lists work separately from projects", async ({ page }) => {
+test("homepage gives four clear destinations and the recruiter path without JavaScript", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 375, height: 812 },
+  });
   await page.goto("/");
-  const work = page.getByRole("region", { name: "Where I’ve worked" });
-  await expect(work.locator('a[href="/work/turbotork"]')).toHaveCount(1);
-  await expect(work.locator('a[href="/work#job-accordion"]')).toHaveCount(1);
-  const projects = page.getByRole("region", { name: "Selected projects" });
-  await expect(projects.locator('a[href="/work/turbotork"]')).toHaveCount(0);
+  await expect(page.locator(".web-node:visible")).toHaveCount(4);
+  await expect(page.locator('header a[href$=".pdf"]')).toBeInViewport();
+  await expect(page.locator('header .web-nav-links > a[href="/contact"]')).toBeInViewport();
+  for (const path of [
+    "/work/turbotork",
+    "/work#job-accordion",
+    "/about#education",
+    "/about",
+    "/projects/mezzala",
+  ]) {
+    const destination = page.locator(`.journey a[data-tour][href="${path}"]`);
+    await expect(destination).toBeInViewport();
+    await destination.click();
+    await expect(page).toHaveURL(path);
+    if (path !== "/projects/mezzala") await page.goBack();
+  }
+  await expect(page.locator("figure:visible img")).toHaveAttribute("src", /433/);
+  await page.locator('label[for="3-5-2"]').click();
+  await expect(page.locator("figure:visible img")).toHaveAttribute("src", /352/);
+  await expect(page.getByRole("link", { name: /Play Mezzala/ })).toHaveAttribute(
+    "href",
+    "https://mezzala.dev",
+  );
+  await page.getByText("Read the full case study").click();
+  await expect(page.locator("#s-05")).toBeAttached();
+  await page.close();
 });
 
-test("homepage project strips: keyboard focus opens a strip, Enter then follows it", async ({ page }) => {
+test("the home ship and the four highlighted links share the original expandable web", async ({
+  page,
+}) => {
   await page.goto("/");
+  const canvas = page.locator(".web-field canvas");
+  await expect(canvas).toBeVisible();
+  const original = await canvas.elementHandle();
+  await expect(page.locator(".web-node:visible")).toHaveCount(4);
+  const education = page.locator('[data-tour="education"]');
+  await expect(education).toContainText("BITS Pilani");
+  await expect(education).toContainText("Masters’ Union");
+  await page.getByRole("button", { name: "Expand map" }).click();
+  await expect(page.locator(".web-node:visible")).toHaveCount(16);
+  await expect(page.getByRole("group", { name: "Filter destinations" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".web-node:visible")).toHaveCount(4);
+  expect(await original?.evaluate((node) => node.isConnected)).toBe(true);
+});
+
+test("the floating assistant stays in place across navigation and Windows shows Ctrl+K", async ({
+  page,
+  isMobile,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "platform", { get: () => "Win32" }),
+  );
+  await page.goto("/");
+  if (!isMobile) await expect(page.locator('[data-tour="palette"]')).toHaveText("Ctrl+K");
+  await page.locator('[data-tour="education"]').click();
+  await expect(page.locator("#education")).toBeInViewport();
+  await expect(page.locator("#education")).toContainText("Pilani");
+  await expect(page.locator("#education")).toContainText("Masters' Union");
+  await expect(page.locator(".chat-launcher")).toBeInViewport();
+  await page.keyboard.press("Control+k");
+  await expect(page.locator('dialog[aria-label="Command palette"]')).toContainText("Ctrl+K");
+});
+
+test("lab project strips: keyboard focus opens a strip, Enter then follows it", async ({
+  page,
+}) => {
+  await page.goto("/lab");
   const strips = page.getByRole("region", { name: "Selected projects" }).locator(".shutter-item");
   await expect(strips).toHaveCount(4);
   await expect(strips.nth(0)).toHaveAttribute("data-active", "true");
