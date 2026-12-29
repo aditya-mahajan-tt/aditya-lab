@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ThinkingStep } from "@/data/schema";
+import { stationForStep } from "@/data/stations";
 import { Fill } from "@/components/ui/Placeholder";
 import { buildBrainMesh } from "./brainMesh";
 
@@ -67,10 +68,19 @@ export function ThinkingFramework({ steps }: { steps: ThinkingStep[] }) {
     };
   }, []);
 
+  // Lab stations link here with the step they show, e.g. /thinking#frame.
+  useEffect(() => {
+    const linked = steps.findIndex((s) => `#${s.label.toLowerCase()}` === window.location.hash);
+    if (linked === -1) return;
+    setActive(linked);
+    setInteracted(true);
+  }, [steps]);
+
   if (steps.length < 2 || !mesh) return null;
 
   const lit = hovered ?? focused ?? (coarse && interacted ? active : null);
   const activeStep = steps[active];
+  const activeStation = activeStep && stationForStep(activeStep.label);
 
   const select = (i: number, focus = false) => {
     setActive(i);
@@ -431,6 +441,14 @@ export function ThinkingFramework({ steps }: { steps: ThinkingStep[] }) {
                   </Link>
                 )}
               </div>
+            )}
+            {activeStation && (
+              <Link
+                href={activeStation.route}
+                className="label mt-2 inline-flex min-h-11 items-center text-accent hover:underline"
+              >
+                Lab station: {activeStation.label} →
+              </Link>
             )}
           </figcaption>
         )}

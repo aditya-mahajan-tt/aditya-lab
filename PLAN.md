@@ -277,6 +277,8 @@ Every diagram has a static SVG fallback and a text equivalent.
 ## Phase 13 — Lab environment & stations
 Six stations (Workstation · Neural Core · Automation Engine · Strategy Wall · Experiment Table · Communication Terminal) in a dark, minimal, industrial-editorial space. Scroll- and click-driven camera transitions with hard bounds. Every station also reachable as a normal route. Instancing, frustum culling, lazy station loading.
 
+**Update 2026-12-29:** the stations now follow the eight `/thinking` steps, in the order Automation Engine · Neural Core · Strategy Wall · Workstation · Experiment Table · Communication Terminal. Mapping and reasons are in `docs/recruiter-journey.md`.
+
 > **CHECKPOINT 8 — Lab complete.**
 
 ## Phase 14 — Experiments playground

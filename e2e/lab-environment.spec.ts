@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
-import { stations } from "../data/stations";
+import { loopSteps, stations } from "../data/stations";
+import { thinking } from "../data/thinking";
 
 /**
  * PLAN.md Phase 13, first slice: the six-station Lab environment. Only
@@ -107,4 +108,29 @@ test("station destinations are directly available in the main menu with scripts 
     await expect(page.locator(`nav[aria-label="Full site"] a[href="${route}"]`)).toBeVisible();
   }
   await page.close();
+});
+
+test("the stations walk the How I Think loop once, in order", () => {
+  expect(loopSteps).toEqual(thinking.steps.map((step) => step.label));
+});
+
+test("a station lights its steps, opens the matching one and links back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/lab");
+  const next = page.getByRole("button", { name: "Next station" });
+  await expect(page.locator('[data-mini-hub="lit"]')).toHaveCount(1);
+  await next.click();
+  await next.click();
+  await expect(page.locator('[data-mini-hub="lit"]')).toHaveCount(2);
+
+  await page.getByRole("link", { name: /How I think/ }).click();
+  await expect(page).toHaveURL(/\/thinking#understand$/);
+  const caption = page.locator("figcaption");
+  await expect(caption).toContainText(thinking.steps[2]!.body);
+  await expect(caption.getByRole("link", { name: /Strategy Wall/ })).toHaveAttribute(
+    "href",
+    "/systems#strategy-heading",
+  );
+  await page.locator("main").getByRole("link", { name: /Lab stations/i }).click();
+  await expect(page).toHaveURL("/lab");
 });

@@ -67,7 +67,7 @@ aditya-lab/
 │   ├── hero/                   # Hero, HeroText, BootSequence, CoreFallback
 │   ├── projects/               # ProjectArchive, ProjectArtifact, ProjectDetail, ProjectNav
 │   ├── experiments/            # ExperimentArchive, ExperimentCard, StatusChip
-│   ├── thinking/               # ThinkingFramework, FrameworkStep
+│   ├── thinking/               # ThinkingFramework, MiniBrain (Lab stations link to /thinking)
 │   ├── about/                  # AboutSection, SkillSystem, Progression
 │   ├── contact/                # ContactSection, ContactForm
 │   ├── systems/                # AutomationEngine, AgentPipeline, NeuralCore, ProcessDiagram, StrategyWall, WorkflowDiagram, WorkflowStepList

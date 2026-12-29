@@ -18,12 +18,16 @@ export function StationsFallback({
           <Link
             href={station.route}
             data-cursor="interact"
-            aria-label={`Open ${station.label}`}
+            aria-label={`Open ${station.label} (${station.steps.join(" and ").toLowerCase()})`}
             onFocus={() => onPreview(index)}
             onMouseEnter={() => onPreview(index)}
             className="station-link"
           >
-            <span className="font-mono text-xs">0{index + 1}</span>
+            <span className="station-steps">
+              {station.steps.map((step) => (
+                <span key={step}>{step}</span>
+              ))}
+            </span>
             <span className="font-medium">{station.label}</span>
             <span aria-hidden="true">↗</span>
             <span className="station-description text-sm text-text-muted">

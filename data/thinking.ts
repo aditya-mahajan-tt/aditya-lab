@@ -72,7 +72,7 @@ export const thinking = ThinkingSchema.parse({
     },
   ],
   workedExample:
-    "At Turbotork the product developed hand-in-hand with operations, slightly ahead of them, as the fleet-service business scaled to 40+ clients and 400+ vehicles. The part I'd point at isn't the platform — it's what I did after noticing where a two-person engineering team's time actually went. Not typing: planning, rebuilding context, and review. So I split the work into four explicit roles with handoffs between them — plan, implement, review, release — and encoded the architectural rules they had to obey rather than reviewing every change against them. The leverage came from attacking coordination cost, not keystroke cost.",
+    "At Turbotork the product developed hand-in-hand with operations, slightly ahead of them, as the fleet-service business scaled to 40+ clients and 400+ vehicles. The part I'd point at isn't the platform — it's what I did after noticing where a two-person engineering team's time actually went. Not typing: planning, rebuilding context, and review. So I split the work into five explicit roles with handoffs between them — plan, build, review, QA, deploy — and encoded the architectural rules they had to obey rather than reviewing every change against them. The leverage came from attacking coordination cost, not keystroke cost.",
   principles: [
     {
       title: "Measure the thing that decides, not the thing that's easy to measure",

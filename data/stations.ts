@@ -8,9 +8,11 @@ export type StationId =
 
 export type Station = {
   id: StationId;
-  /** Position around the ring, 0-5, in visit order (PLAN.md Phase 13). */
+  /** Position in the list, 0-5. Follows the How I Think loop. */
   order: number;
   label: string;
+  /** The How I Think steps (data/thinking.ts) this station shows in use. */
+  steps: string[];
   route: string;
   description: string;
   example: string;
@@ -22,42 +24,38 @@ export type Station = {
  * The six Lab stations (PLAN.md Phase 13), each already reachable as a
  * normal route (CLAUDE.md §3.5) — this data only adds the 3D layer's spatial
  * arrangement and copy on top of pages that work without it.
+ *
+ * Read in order, the stations walk the eight-step loop once: every step has
+ * exactly one station (checked in e2e/lab-environment.spec.ts).
  */
 export const stations: Station[] = [
   {
-    id: "workstation",
+    id: "automation-engine",
     order: 0,
-    label: "Workstation",
-    route: "/build",
-    description: "How does this portfolio still work if the 3D scene fails?",
+    label: "Automation Engine",
+    steps: ["OBSERVE"],
+    route: "/systems#automation-heading",
+    description: "What can AI handle, and where does a person review the result?",
     example:
-      "I kept the résumé, project links and contact details usable even when the browser can’t load the interactive map.",
+      "At Turbotork I watched where two engineers’ time went. It was planning and review, so I split the work into five steps the team can check before anything goes live.",
     built: true,
   },
   {
     id: "neural-core",
     order: 1,
     label: "Neural Core",
+    steps: ["QUESTION"],
     route: "/systems#neural-heading",
     description: "Which projects show how I work? Follow each skill to a concrete example.",
     example:
-      "At Accordion I ran tests to understand why subscribers left. At Turbotork I built the first version of the product and hired the engineers who helped expand it.",
-    built: true,
-  },
-  {
-    id: "automation-engine",
-    order: 2,
-    label: "Automation Engine",
-    route: "/systems#automation-heading",
-    description: "What can AI handle, and where does a person review the result?",
-    example:
-      "At Turbotork I split engineering tasks into five steps. An approved plan guides the build, and the team can review the change before it goes live.",
+      "At Accordion I asked why subscribers were leaving, then tested what would bring them back. Each skill here links to a project where I used it.",
     built: true,
   },
   {
     id: "strategy-wall",
-    order: 3,
+    order: 2,
     label: "Strategy Wall",
+    steps: ["UNDERSTAND", "FRAME"],
     route: "/systems#strategy-heading",
     description: "Who would I sell to first, and how would I reach them?",
     example:
@@ -65,9 +63,21 @@ export const stations: Station[] = [
     built: true,
   },
   {
+    id: "workstation",
+    order: 3,
+    label: "Workstation",
+    steps: ["BUILD"],
+    route: "/build",
+    description: "How does this portfolio still work if the 3D scene fails?",
+    example:
+      "I kept the résumé, project links and contact details usable even when the browser can’t load the interactive map.",
+    built: true,
+  },
+  {
     id: "experiment-table",
     order: 4,
     label: "Experiment Table",
+    steps: ["TEST", "LEARN"],
     route: "/experiments",
     description: "What happened when I tried automating the search for customers?",
     example:
@@ -78,10 +88,17 @@ export const stations: Station[] = [
     id: "communication-terminal",
     order: 5,
     label: "Communication Terminal",
+    steps: ["ITERATE"],
     route: "/contact",
-    description: "Working on a similar problem? Tell me about it.",
+    description: "What should I look at next? Tell me about your problem.",
     example:
-      "I’m interested in product, AI and entrepreneurship. You can reach me by email or LinkedIn, or ask the lab about a specific project.",
+      "A new problem starts the loop again. You can reach me by email or LinkedIn, or ask the lab about a specific project.",
     built: true,
   },
 ];
+
+/** The loop's step labels in order, without pulling data/thinking.ts and zod into the client. */
+export const loopSteps = stations.flatMap((station) => station.steps);
+
+export const stationForStep = (step: string) =>
+  stations.find((station) => station.steps.includes(step));

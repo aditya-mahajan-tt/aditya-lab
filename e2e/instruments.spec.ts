@@ -30,7 +30,7 @@ test("the workstation can visit every instrument and survive a context loss", as
   const canvas = stage.locator("canvas");
   if (await canvas.count()) await canvas.dispatchEvent("webglcontextlost");
   await expect(stage.locator("img")).toHaveAttribute("src", "/atlas/communication-terminal.webp");
-  await expect(lab.getByRole("link")).toHaveCount(stations.length);
+  await expect(lab.locator("ol").getByRole("link")).toHaveCount(stations.length);
 });
 
 test("reduced motion keeps station previews usable without a 3D context", async ({ page }) => {

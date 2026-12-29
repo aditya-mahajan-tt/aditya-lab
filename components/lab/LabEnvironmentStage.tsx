@@ -1,10 +1,12 @@
 "use client";
 
 import { ChapterHeading } from "@/components/navigation/ChapterHeading";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { journey } from "@/data/journey";
-import { stations } from "@/data/stations";
+import { loopSteps, stations } from "@/data/stations";
 import { Instrument } from "@/components/cosmos/Instrument";
+import { MiniBrain } from "@/components/thinking/MiniBrain";
 import { StationsFallback } from "./StationsFallback";
 
 export function LabEnvironmentStage() {
@@ -23,7 +25,20 @@ export function LabEnvironmentStage() {
             {journey.labTitle}
           </h1>
         </div>
-        <p className="lab-instruction text-text-muted">{journey.labIntro}</p>
+        <div className="lab-intro">
+          <p className="lab-instruction text-text-muted">{journey.labIntro}</p>
+          <Link
+            href={`/thinking#${current.steps[0]?.toLowerCase()}`}
+            data-cursor="interact"
+            className="lab-brain"
+          >
+            <MiniBrain
+              stepCount={loopSteps.length}
+              active={current.steps.map((step) => loopSteps.indexOf(step))}
+            />
+            <span>{journey.thinkingLink} →</span>
+          </Link>
+        </div>
       </div>
       <div className="lab-layout">
         <div className="lab-preview">
@@ -41,7 +56,7 @@ export function LabEnvironmentStage() {
               </button>
             )}
             <p className="text-center font-mono text-xs uppercase tracking-widest">
-              <span className="mr-2 text-accent">0{index + 1}</span>
+              <span className="mr-2 text-accent">{current.steps.join(" + ")}</span>
               {current.label}
             </p>
             {interactive && (
@@ -58,7 +73,7 @@ export function LabEnvironmentStage() {
           </div>
           {interactive && (
             <p className="station-example text-text-muted" aria-live="polite" aria-atomic="true">
-              <span className="sr-only">{current.label}. </span>
+              <span className="sr-only">{current.label}, {current.steps.join(" and ").toLowerCase()}. </span>
               {current.example}
             </p>
           )}

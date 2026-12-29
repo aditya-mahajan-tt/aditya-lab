@@ -16,7 +16,12 @@ export default function ThinkingPage() {
     <section className="section">
       <div className="container-lab">
         <RevealText>
-          <p className="label mb-4">STRATEGY WALL</p>
+          <Link
+            href="/lab"
+            className="label mb-2 inline-flex min-h-11 items-center text-accent hover:underline"
+          >
+            ← LAB STATIONS
+          </Link>
           <h1 className="text-[length:var(--text-3xl)]">{thinking.heading}</h1>
           <div className="prose-lab mt-6 text-[length:var(--text-lg)] text-text-muted">
             <Fill value={thinking.intro} as="p" />

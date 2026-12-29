@@ -12,7 +12,8 @@ export const journey = {
     "Screenshots from Mezzala’s tactics board. Green is your team and orange is the opponent.",
   labTitle: "Lab stations",
   labIntro:
-    "Preview a decision with the arrows or open a station for the full story.",
+    "I work through most problems in the same eight steps. Pick a station to see them in use.",
+  thinkingLink: "How I think",
   nodes: [
     {
       title: "About me",

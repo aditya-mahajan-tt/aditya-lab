@@ -76,7 +76,7 @@ test("the framework diagram is reachable on mobile @thinking", async ({ page }) 
     "/projects/kensara-ai-gtm",
   );
   // The caption link is a 44px tap target too.
-  const linkBox = await caption.getByRole("link").boundingBox();
+  const linkBox = await caption.getByRole("link", { name: /Kensara AI/ }).boundingBox();
   expect(linkBox?.height, "caption link height").toBeGreaterThanOrEqual(44);
 });
 
