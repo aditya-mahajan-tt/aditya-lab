@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navigation } from "@/data/navigation";
+import { menuGroups } from "@/data/navigation";
+import { returnHome } from "@/components/navigation/returnHome";
 import { useLabStore } from "@/lib/store";
 import { useFocusTrap } from "@/lib/utils/useFocusTrap";
 import { useBodyScrollLock } from "@/lib/utils/useBodyScrollLock";
@@ -72,33 +73,39 @@ export function NavOverlay() {
         id={panelId}
         ref={panelRef}
         onClick={(e) => {
-          if (e.target === e.currentTarget && detailsRef.current) detailsRef.current.open = false;
+          if (e.target === e.currentTarget || (e.target as Element).closest("a")) {
+            if (detailsRef.current) detailsRef.current.open = false;
+          }
         }}
         className="fixed inset-0 z-[var(--z-overlay)] overflow-y-auto bg-bg/97 backdrop-blur-md"
       >
-        <div className="container-lab flex min-h-full flex-col justify-start py-8 md:justify-center md:py-32">
-          <p className="label mb-6 md:mb-10">SYSTEM · NAVIGATE</p>
-
-          <nav aria-label="Full site">
-            <ul className="flex flex-col">
-              {navigation.map((item) => (
-                <li key={item.href} className="border-b border-border first:border-t">
-                  <Link
-                    href={item.href}
-                    className="flex min-h-11 flex-col justify-center gap-1 py-3 transition-colors duration-[var(--duration-fast)] hover:text-accent md:flex-row md:items-baseline md:justify-between md:gap-10 md:py-5"
-                  >
-                    <span className="font-mono text-[length:var(--text-2xl)] uppercase leading-none tracking-[var(--tracking-mono)] md:text-[length:var(--text-3xl)] md:leading-snug">
-                      {item.label}
-                    </span>
-                    <span className="line-clamp-1 text-sm leading-snug text-text-faint md:line-clamp-none">
-                      {item.description}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+        <nav
+          aria-label="Full site"
+          className="container-lab grid gap-5 pt-16 pb-10 md:grid-cols-3 md:gap-10 md:pt-[15vh]"
+        >
+          {menuGroups.map((group) => (
+            <div key={group.title}>
+              <p className="label mb-3 text-accent">{group.title}</p>
+              <ul className="grid grid-cols-2 gap-x-3 md:block">
+                {group.items.map((item) => (
+                  <li key={item.href} className="border-t border-border">
+                    <Link
+                      href={item.href}
+                      onNavigate={item.href === "/" ? returnHome : undefined}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                      className="flex min-h-11 flex-col justify-center gap-1 font-mono text-sm tracking-wide hover:text-accent aria-[current=page]:text-accent md:py-4 md:text-base"
+                    >
+                      <span>{item.label}</span>
+                      <span className="hidden font-sans text-sm tracking-normal text-text-muted md:inline">
+                        {item.description}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
     </details>
   );

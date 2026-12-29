@@ -1,3 +1,4 @@
+import { getAllWorkflows } from "./workflowQueries";
 import { journey } from "./journey";
 import { getHeroBodies, HERO_PLANES } from "./queries";
 import type { Position, Edge, WebGraph } from "./hero";
@@ -50,31 +51,50 @@ export function getWebGraph(current?: string): WebGraph {
   return { points, space, edges };
 }
 
-// Keep the full constellation mounted. Only the first layer of links changes
-// when the visitor opens the map, so the ship, rotation and camera persist.
+// The cover and expanded map use the same canvas, ship and camera. Stationary
+// slots let the four paths share a hub without assigning it to one employer.
 export function getStoryGraph(): WebGraph {
   const graph = getWebGraph();
-  const school = journey.nodes.find((node) => node.target === "education")!;
-  graph.points.push({
-    id: "education",
-    label: school.title,
-    detail: school.detail,
-    href: school.href,
-    planes: ["business", "product"],
-    ring: "outer",
-  });
-  graph.space.push([230, -112, 35]);
-  // Bring Accordion onto the original upper-left galaxy, clear of the top edge.
-  const analyst = graph.points.findIndex((p) => p.id === "work-accordion");
-  if (analyst > 0)
-    [graph.space[analyst], graph.space[1]] = [graph.space[1]!, graph.space[analyst]!];
-  graph.highlights = {};
-  graph.points.forEach((point, index) => {
-    const stop = journey.nodes.find((node) => node.href === point.href);
-    if (!stop) return;
-    graph.highlights![point.id] = stop;
-    if (index && !graph.edges.some(([a, b]) => a === 0 && b === index))
-      graph.edges.push([0, index]);
-  });
+  // Include the personal workflow alongside the other independent projects.
+  for (const w of getAllWorkflows()) {
+    const index = graph.points.length;
+    graph.points.push({
+      id: "workflow-" + w.id,
+      label: w.title,
+      href: "/systems/" + w.slug,
+      detail: w.summary,
+      planes: w.planes,
+      ring: "outer",
+    });
+    graph.space.push([-160, 43, 40]);
+    graph.edges.push([0, index], [1, index], [2, index]);
+  }
+  const stops = journey.nodes;
+  const space: Position[] = [
+    [0, 0, 0],
+    [-218, -142, 0],
+    [218, -142, 0],
+    [218, 142, 0],
+    [-218, 142, 0],
+  ];
+  const edges: Edge[] = [
+    [0, 1],
+    [0, 2],
+    [0, 3],
+    [0, 4],
+  ];
+  graph.story = {
+    stops,
+    space,
+    edges,
+    points: stops.map((stop) => ({
+      id: stop.target,
+      href: stop.href,
+      label: stop.title,
+      detail: stop.detail,
+      planes: [],
+      ring: "outer",
+    })),
+  };
   return graph;
 }

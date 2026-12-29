@@ -46,7 +46,7 @@ export function SiteTour() {
   const measure = useCallback(() => {
     setViewport({ w: window.innerWidth, h: window.innerHeight });
     const el = step ? find(step) : null;
-    const marker = el?.getBoundingClientRect();
+    const marker = (el?.querySelector(".earth") ?? el)?.getBoundingClientRect();
     // The web labels extend beyond the 46px interactive stars.
     const label = el?.querySelector(".web-node > span")?.getBoundingClientRect();
     if (!marker || !label) {

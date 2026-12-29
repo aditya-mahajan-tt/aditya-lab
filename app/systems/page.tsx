@@ -1,3 +1,4 @@
+import { menuGroups } from "@/data/navigation";
 import { skillGroups } from "@/data/skills";
 import { capabilityProjects } from "@/data/capabilities";
 import { projectHref } from "@/data/projectHref";
@@ -33,9 +34,22 @@ export default function SystemsPage() {
               <p className="label mb-4">01 — SYSTEMS</p>
               <h1 className="text-[length:var(--text-3xl)]">How the work actually runs.</h1>
               <p className="prose-lab mt-6 max-w-[68ch] text-[length:var(--text-lg)] text-text-muted">
-                Not a portfolio describing capability — a set of live diagrams demonstrating it,
-                each one grounded in a real project rather than a generic template.
+                See how I review AI output, plan a launch and choose the tools for a project.
               </p>
+              <nav aria-label="Systems sections" className="mt-6 flex flex-wrap gap-x-6">
+                {menuGroups
+                  .flatMap((g) => g.items)
+                  .filter((i) => i.href.startsWith("/systems#"))
+                  .map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href.slice(8)}
+                      className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+                    >
+                      {item.label} ↓
+                    </a>
+                  ))}
+              </nav>
             </RevealText>
           </SurveyHeader>
         </div>
@@ -53,7 +67,9 @@ export default function SystemsPage() {
             <AutomationEngine />
           </RevealText>
           <RevealText className="mt-16">
-            <h3 id="agent-pipeline" className="scroll-mt-24 text-[length:var(--text-xl)]">Agent Pipeline</h3>
+            <h3 id="agent-pipeline" className="scroll-mt-24 text-[length:var(--text-xl)]">
+              Agent Pipeline
+            </h3>
           </RevealText>
           <RevealText className="mt-8">
             <AgentPipeline />

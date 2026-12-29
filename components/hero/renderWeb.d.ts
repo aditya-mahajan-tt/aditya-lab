@@ -1,4 +1,4 @@
-import type { Edge, Position, Filter } from "@/data/hero";
+import type { Edge, Position, Filter, WebGraph } from "@/data/hero";
 
 export type WebState = {
   guided: boolean;
@@ -14,4 +14,5 @@ export function mountWeb(
   space: Position[],
   edges: Edge[],
   fail: () => void,
+  story?: WebGraph["story"],
 ): Renderer;

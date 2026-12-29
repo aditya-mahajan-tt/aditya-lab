@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { returnHome } from "@/components/navigation/returnHome";
 import { useLabStore } from "@/lib/store";
 import { useBodyScrollLock } from "@/lib/utils/useBodyScrollLock";
 import { matchCommands, ASK_THE_LAB_COMMAND_HREF, type CommandItem } from "@/lib/commandMatch";
@@ -118,6 +119,7 @@ export function CommandPalette({ items }: { items: CommandItem[] }) {
       analytics.askLabOpen("palette");
       return;
     }
+    if (item.href === "/" && returnHome()) return;
     router.push(item.href);
   }
 

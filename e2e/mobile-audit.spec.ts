@@ -196,9 +196,9 @@ test("every orbital hero body is a real, working link even with JavaScript disab
     viewport: { width: 375, height: 812 },
   });
   const page = await context.newPage();
-  await page.goto("/lab");
+  await page.goto("/#map");
 
-  // 5 skill groups + 8 projects (Turbotork included) + 1 work entry (Accordion) + 1 experiment = 15.
+  // Two work entries, eight independent projects, five skills and one experiment.
   // This asserted 11 while main already had 6 projects (real count 12), so it was stale before the projects restructure.
   const links = page.locator(
     "h2:has-text('What I work on, by discipline') ~ * a, h2:has-text('What I work on, by discipline') + * a",
@@ -211,7 +211,8 @@ test("every orbital hero body is a real, working link even with JavaScript disab
     return container ? [...container.querySelectorAll("a")].map((a) => a.getAttribute("href")) : [];
   });
 
-  expect(hrefs.length).toBe(15);
+  expect(hrefs.length).toBe(16);
+  expect(hrefs).toContain("/systems/orbit");
   // Each of the 5 capability nodes routes to its own pre-selected group
   // (data/queries.ts's getHeroBodies) rather than all 5 sharing one anchor.
   expect(hrefs).toContain("/systems?capability=THINK#neural-heading");
@@ -233,11 +234,11 @@ test("every orbital hero body is a real, working link even with JavaScript disab
   await context.close();
 });
 
-test("the web has 15 distinct keyboard and pointer destinations", async ({ page }) => {
+test("the web has 16 distinct keyboard and pointer destinations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/lab", { waitUntil: "networkidle" });
+  await page.goto("/#map", { waitUntil: "networkidle" });
   const nodes = page.locator(".core-dom a");
-  await expect(nodes).toHaveCount(15);
+  await expect(nodes).toHaveCount(16);
   const targets = await nodes.evaluateAll((links) =>
     links.map((link) => {
       const rect = link.getBoundingClientRect();
@@ -259,7 +260,7 @@ test("the web has 15 distinct keyboard and pointer destinations", async ({ page 
 test("the web stays in place when inspecting each star", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/lab", { waitUntil: "networkidle" });
+  await page.goto("/#map", { waitUntil: "networkidle" });
   const field = page.locator(".web-field");
   const before = await field.boundingBox();
   for (const a of await field.getByRole("link").all()) {
@@ -269,14 +270,15 @@ test("the web stays in place when inspecting each star", async ({ page }) => {
   }
 });
 
-test("discipline filters expose only matching stars and index entries", async ({ page }) => {
-  await page.goto("/lab");
+test("section filters expose only matching stars and index entries", async ({ page }) => {
+  await page.goto("/#map");
   const group = page.getByRole("group", { name: "Filter destinations" });
   for (const [name, count] of [
-    ["AI", 3],
-    ["Product", 8],
-    ["Business", 9],
-    ["All", 15],
+    ["Work", 2],
+    ["Projects", 8],
+    ["Skills", 5],
+    ["Experiments", 1],
+    ["All", 16],
   ] as const) {
     const button = group.getByRole("button", { name: new RegExp("^" + name) });
     await button.click();
@@ -284,16 +286,21 @@ test("discipline filters expose only matching stars and index entries", async ({
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".web-node:visible")).toHaveCount(count);
     await expect(page.locator(".node-index a")).toHaveCount(count);
-    await expect(page.locator('.web-node[href="/work/turbotork"]')).toBeVisible();
-    if (name === "Product") {
-      await expect(page.locator('.web-node[href*="AUTOMATE"]')).toBeVisible();
-      await expect(page.locator('.web-node[href*="INTELLIGENCE"]')).toBeHidden();
+    const targets = await page
+      .locator(".web-node:visible")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    if (name === "Work") expect(targets.sort()).toEqual(["/work#job-accordion", "/work/turbotork"]);
+    if (name === "Projects") {
+      expect(targets).toContain("/systems/orbit");
+      expect(targets).not.toContain("/work/turbotork");
     }
+    if (name === "Skills")
+      expect(targets.every((href) => href?.startsWith("/systems?capability="))).toBe(true);
   }
 });
 
 test("keyboard navigation re-centres the web on the selected project", async ({ page }) => {
-  await page.goto("/lab", { waitUntil: "networkidle" });
+  await page.goto("/#map", { waitUntil: "networkidle" });
   const selector = '.web-node[href="/projects/kensara-ai-gtm"]';
   await page.locator(selector).focus();
   await page.keyboard.press("Enter");

@@ -1,3 +1,4 @@
+import { ProjectNavigation } from "@/components/projects/ProjectNavigation";
 import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -56,6 +57,12 @@ export default async function WorkflowPage({ params }: Params) {
     <article>
       <header className="section">
         <div className="container-lab">
+          <Link
+            className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+            href="/projects"
+          >
+            ← Projects
+          </Link>
           <SurveyHeader subject="strategy-wall">
             <RevealText>
               <p className="label mb-4">
@@ -176,13 +183,7 @@ export default async function WorkflowPage({ params }: Params) {
         </Section>
       )}
 
-      <nav aria-label="Workflow navigation" className="border-t border-border py-10">
-        <div className="container-lab">
-          <Link href="/systems" className="label flex min-h-11 items-center hover:text-accent">
-            ← All systems
-          </Link>
-        </div>
-      </nav>
+      <ProjectNavigation slug={w.slug} />
     </article>
   );
 }

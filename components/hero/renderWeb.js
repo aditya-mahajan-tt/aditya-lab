@@ -1,3 +1,4 @@
+import { drawPortrait } from "./portrait";
 import {
   TAU,
   lime,
@@ -98,7 +99,7 @@ const specks = Array.from({ length: 2230 }, () => [
   rand() ** 6,
 ]);
 
-export function mountWeb(field, space, edges, fail) {
+export function mountWeb(field, space, edges, fail, story) {
   const sky = document.createElement("canvas"),
     ctx = sky.getContext("2d");
   if (!ctx) throw new Error("2D rendering unavailable");
@@ -169,7 +170,7 @@ export function mountWeb(field, space, edges, fail) {
       ];
     };
     const focus = hover < 0 ? center : hover;
-    const projected = space.map(project);
+    const projected = space.map((point, i) => project(guided ? (story.space[i] ?? point) : point));
 
     ctx.globalCompositeOperation = "lighter";
 
@@ -211,7 +212,10 @@ export function mountWeb(field, space, edges, fail) {
       ctx.fillRect(u, v, r, r);
     }
     ctx.globalAlpha = 1;
-    edges.forEach(([i, j], k) => {
+    if (guided) {
+      edges.forEach(([i, j], k) => drawBridge(projected[i], projected[j], k, false, true));
+    }
+    (guided ? story.edges : edges).forEach(([i, j], k) => {
       const lit =
         match[i] &&
         match[j] &&
@@ -257,11 +261,15 @@ export function mountWeb(field, space, edges, fail) {
       node.style.transform =
         "translate3d(" + (sx - 23).toFixed(1) + "px," + (sy - 23).toFixed(1) + "px,0)";
       const slot = i;
-      node.toggleAttribute("data-up", ((slot !== 12 || W >= 575) && y < -94) || sy > H - 46);
+      node.toggleAttribute(
+        "data-up",
+        guided ? y < -75 : ((slot !== 12 || W >= 575) && y < -94) || sy > H - 46,
+      );
       node.toggleAttribute("data-left", sx < 57);
       node.toggleAttribute("data-right", sx > W - 57);
     });
     ctx.globalCompositeOperation = "source-over";
+    if (guided) drawPortrait(ctx, a, time, Math.max(1, 0.55 / scale));
   }
   // A ship follows a small aiming reticle, so the click point is never
   // hidden by the fuselage. Heading, banking and the wake follow velocity.
@@ -283,14 +291,15 @@ export function mountWeb(field, space, edges, fail) {
     seen = new Set();
   function nextStop() {
     if (leg >= 0) seen.add(leg);
-    if (match.every((active, i) => !active || seen.has(i))) seen = new Set([leg]);
+    if (match.every((active, i) => !active || (guided && i === center) || seen.has(i)))
+      seen = new Set([leg]);
     let best = -1,
       far = Infinity;
     stops.forEach(([x, y], i) => {
       const d = hypot(x - pilot.x, y - pilot.y);
-      if (match[i] && !seen.has(i) && d < far) [best, far] = [i, d];
+      if (match[i] && !(guided && i === center) && !seen.has(i) && d < far) [best, far] = [i, d];
     });
-    return best < 0 ? center : best;
+    return best < 0 ? Math.max(0, match.indexOf(true)) : best;
   }
   function resetPilot() {
     leg = -1;

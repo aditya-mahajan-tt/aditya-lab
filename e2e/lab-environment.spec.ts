@@ -42,7 +42,7 @@ test("the fallback list works with JavaScript disabled", async ({ browser }) => 
   await context.close();
 });
 
-test("an explicit HIGH mounts a second canvas for the Lab environment", async ({ page }) => {
+test("an explicit HIGH mounts a single canvas for the Lab environment", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (msg) => {
     if (msg.type() === "error") problems.push(`console.error: ${msg.text()}`);
@@ -54,7 +54,7 @@ test("an explicit HIGH mounts a second canvas for the Lab environment", async ({
 
   const heading = page.locator("#lab-env-heading");
   await heading.scrollIntoViewIfNeeded();
-  await expect(page.locator("canvas")).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.locator("canvas")).toHaveCount(1, { timeout: 15_000 });
 
   expect(problems, "the Lab environment produced console errors").toEqual([]);
 });
@@ -70,7 +70,9 @@ test("next steps to the following station and spotlights its fallback card", asy
   const second = stations.find((s) => s.order === 1)!;
   await next.click();
 
-  await expect(page.getByRole("link", { name: new RegExp(`Open ${second.label}`, "i") })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(`Open ${second.label}`, "i") }),
+  ).toBeVisible();
 
   const card = page
     .locator('section[aria-labelledby="lab-env-heading"] li')
@@ -90,4 +92,19 @@ test("prev is disabled at the first station and re-enables after next", async ({
 
   await next.click();
   await expect(prev).toBeEnabled();
+});
+
+test("station destinations are directly available in the main menu with scripts off", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 375, height: 812 },
+  });
+  await page.goto("/");
+  await page.locator("header summary").click();
+  for (const { route } of stations) {
+    await expect(page.locator(`nav[aria-label="Full site"] a[href="${route}"]`)).toBeVisible();
+  }
+  await page.close();
 });

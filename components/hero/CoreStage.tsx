@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { hero, type Filter, type WebGraph } from "@/data/hero";
+import { hero, belongsTo, type Filter, type WebGraph } from "@/data/hero";
 import type { Renderer } from "./renderWeb";
 import { useLabStore } from "@/lib/store";
 import { analytics } from "@/lib/analytics/events";
+import { Earth } from "./Earth";
 import { TourTrigger } from "@/components/tour/TourTrigger";
 import { OrbitalBodyList } from "./OrbitalBodyList";
 
@@ -17,7 +18,7 @@ export function CoreStage({
   children: ReactNode;
   detail?: boolean;
 }) {
-  const { points, space, edges } = graph;
+  const { story, space, edges } = graph;
   const [filter, choose] = useState<Filter>("all");
   const [expanded, expand] = useState(false);
   const [hover, setHover] = useState(-1);
@@ -33,10 +34,38 @@ export function CoreStage({
   const mode = useLabStore((s) => s.transit);
   const setPaused = useLabStore((s) => s.setPaused);
   const setMode = useLabStore((s) => s.setTransit);
-  const highlights = graph.highlights;
-  const guided = !!highlights && !expanded;
-  const match = points.map((p) =>
-    guided ? !!highlights[p.id] : filter === "all" || p.planes.includes(filter),
+  const guided = !!story && !expanded;
+  const points = guided ? story.points : graph.points;
+  const filters = story ? hero.sections : hero.filterLabels;
+  const match = graph.points.map((p, i) =>
+    guided ? i < story.points.length : belongsTo(p, filter),
+  );
+  // A shared link can open the full map. The native index remains available
+  // to readers with scripts disabled.
+  useEffect(() => {
+    if (!story) return;
+    const sync = () => {
+      expand(location.hash === "#map");
+      setHover(-1);
+      choose("all");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [story]);
+
+  const toggleMap = useCallback(
+    (open: boolean) => {
+      if (story) {
+        const url = new URL(location.href);
+        url.hash = open ? "map" : "";
+        history.replaceState(history.state, "", url);
+      }
+      setHover(-1);
+      choose("all");
+      expand(open);
+    },
+    [story],
   );
   const state = { guided, hover, expanded, paused: paused || reduced || touring, filter, match };
   const latest = useRef(state);
@@ -47,7 +76,7 @@ export function CoreStage({
   useEffect(() => {
     setReady(true);
     const el = field.current;
-    if (!el || quality === "low" || !points.length) return;
+    if (!el || quality === "low" || !graph.points.length) return;
     let cancelled = false;
     function fail() {
       if (cancelled) return;
@@ -60,7 +89,7 @@ export function CoreStage({
       import("./renderWeb")
         .then(({ mountWeb }) => {
           if (cancelled) return;
-          render.current = mountWeb(element, space, edges, fail);
+          render.current = mountWeb(element, space, edges, fail, story);
           render.current.update(latest.current);
         })
         .catch(fail);
@@ -80,7 +109,7 @@ export function CoreStage({
       render.current?.destroy();
       render.current = null;
     };
-  }, [quality, space, edges, points.length]);
+  }, [quality, space, edges, graph.points.length, story]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       const store = useLabStore.getState();
@@ -101,21 +130,23 @@ export function CoreStage({
       if (e.key === "Escape") {
         setHover(-1);
         choose("all");
-        if (expanded) expand(false);
+        if (expanded) toggleMap(false);
       }
-      const k = Object.keys(hero.filterLabels)[Number(e.key) - 1] as Filter | undefined;
+      const k = Object.keys(filters)[Number(e.key) - 1] as Filter | undefined;
       if (k && !guided) choose(k);
     }
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [expanded, guided]);
+  }, [expanded, guided, filters, toggleMap]);
   const current = points[hover];
-  const hint = current && guided ? highlights?.[current.id] : undefined;
+  const hint = guided ? story.stops[hover] : undefined;
+  const drawing = guided ? story : graph;
   const visible = points.filter((_, i) => match[i]);
   const linkRows = edges.filter(([a, b]) => a === 0 && match[b]).map(([, i]) => points[i]!);
   return (
     <div
       ref={stage}
+      id={story ? "map" : undefined}
       className="cosmos"
       data-guided={guided}
       data-expanded={expanded}
@@ -156,23 +187,24 @@ export function CoreStage({
               viewBox="-470 -360 940 720"
               preserveAspectRatio="none"
             >
-              {edges
+              {drawing.edges
                 .filter(([a, b]) => !guided || (match[a] && match[b]))
                 .map(([a, b]) => (
                   <line
                     key={a + "-" + b}
-                    x1={space[a]![0]}
-                    y1={space[a]![1]}
-                    x2={space[b]![0]}
-                    y2={space[b]![1]}
+                    x1={drawing.space[a]![0]}
+                    y1={drawing.space[a]![1]}
+                    x2={drawing.space[b]![0]}
+                    y2={drawing.space[b]![1]}
                     stroke={a === 0 ? "var(--color-accent)" : "currentColor"}
                     opacity={match[a] && match[b] ? 0.62 : 0.12}
                   />
                 ))}
             </svg>
-            {points.map((p, i) => {
-              const [x, y] = space[i]!;
-              const stop = guided ? highlights?.[p.id] : undefined;
+            {graph.points.map((original, i) => {
+              const p = points[i] ?? original;
+              const [x, y] = drawing.space[i] ?? space[i]!;
+              const stop = guided ? story.stops[i] : undefined;
               const events = {
                 onPointerEnter: () => setHover(i),
                 onPointerLeave: () => setHover(-1),
@@ -185,12 +217,14 @@ export function CoreStage({
                   prefetch={false}
                   className="web-node"
                   href={p.href}
-                  key={p.id}
+                  key={original.id}
                   data-tour={stop?.target}
                   data-up={stop && y < -94 ? "" : undefined}
                   aria-label={
                     stop
-                      ? [...new Set([stop.kind, stop.title, stop.detail])].join(", ")
+                      ? [stop.kind, stop.title, stop.detail, stop.secondTitle, stop.secondDetail]
+                          .filter(Boolean)
+                          .join(", ")
                       : p.label + ", " + p.planes.join(", ")
                   }
                   aria-current={detail && i === 0 ? "page" : undefined}
@@ -210,10 +244,22 @@ export function CoreStage({
                     }
                   }}
                 >
-                  <i key="marker" aria-hidden="true" />
+                  {stop?.target === "earth" ? (
+                    <i key="earth" className="earth" aria-hidden="true">
+                      <Earth />
+                    </i>
+                  ) : (
+                    <i key="marker" aria-hidden="true" />
+                  )}
                   <span key="label">
                     {stop?.title ?? hero.shortNames[p.id] ?? p.label}
-                    {stop && <small>{stop.detail}</small>}
+                    {stop && stop.target !== "earth" && <small>{stop.detail}</small>}
+                    {stop?.secondTitle && (
+                      <>
+                        <b>{stop.secondTitle}</b>
+                        <small>{stop.secondDetail}</small>
+                      </>
+                    )}
                   </span>
                 </Link>
               );
@@ -222,7 +268,11 @@ export function CoreStage({
         </div>
       </div>
       <div className="web-rail">
-        <OrbitalBodyList bodies={visible} />
+        {guided && ready ? (
+          <TourTrigger />
+        ) : (
+          <OrbitalBodyList bodies={guided ? graph.points : visible} />
+        )}
         <div className="web-hint">
           {failed ? (
             hero.error
@@ -246,9 +296,7 @@ export function CoreStage({
             className="web-expand"
             aria-expanded={expanded}
             onClick={() => {
-              if (highlights) choose("all");
-              setHover(-1);
-              expand(!expanded);
+              toggleMap(!expanded);
               stage.current?.scrollIntoView({ block: "start", behavior: "instant" });
             }}
           >
@@ -268,28 +316,30 @@ export function CoreStage({
           </button>
         )}
       </div>
-      {!ready && guided && (
-        <div className="web-tools">
-          <Link href="/lab" className="web-return">
-            Full map and lab stations ↗
-          </Link>
-        </div>
-      )}
       {ready && (
         <div className="web-tools">
           {guided ? (
             <div className="story-tools">
-              <TourTrigger />
               <Link
-                href="/lab#stations"
-                className="inline-flex min-h-11 items-center font-mono text-xs uppercase hover:text-accent"
+                href="/lab"
+                className="inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase hover:text-accent"
               >
-                Lab stations ↗
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  stroke="currentColor"
+                  fill="none"
+                >
+                  <path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z" />
+                </svg>
+                Lab stations
               </Link>
             </div>
           ) : (
             <div role="group" aria-label="Filter destinations">
-              {(Object.keys(hero.filterLabels) as Filter[]).map((k) => (
+              {(Object.entries(filters) as [Filter, string][]).map(([k, label]) => (
                 <button
                   key={k}
                   aria-pressed={k === filter}
@@ -298,8 +348,7 @@ export function CoreStage({
                     setHover(-1);
                   }}
                 >
-                  {hero.filterLabels[k]}{" "}
-                  <small>{points.filter((p) => k === "all" || p.planes.includes(k)).length}</small>
+                  {label} <small>{points.filter((p) => belongsTo(p, k)).length}</small>
                 </button>
               ))}
             </div>

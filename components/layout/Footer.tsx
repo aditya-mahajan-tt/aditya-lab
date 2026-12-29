@@ -43,7 +43,7 @@ export function Footer() {
 
       <p className="container-lab pb-6 font-mono text-[10px] uppercase tracking-[var(--tracking-mono)] text-text-muted">
         <Link className="inline-flex min-h-11 items-center hover:text-accent" href="/lab">
-          Explore the full lab ↗
+          Lab stations ↗
         </Link>
       </p>
     </footer>

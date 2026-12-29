@@ -1,7 +1,7 @@
 // Condensed from about, education, experience and the approved project narratives.
 // Keep user-facing outcomes separate from prototypes and recommendations.
 export const journey = {
-  lead: "I’m a product manager and former co-founder. At Turbotork, I built software to track repairs for 40+ businesses and 400+ vehicles.",
+  lead: "I co-founded Turbotork and led product from our first digital repair record to 40+ business customers. I also build AI tools and simulate football matches.",
   education: "BITS Pilani → Masters’ Union",
   personal: "About me",
   chartTitle: "How service times changed",
@@ -9,49 +9,64 @@ export const journey = {
   formationTitle: "Compare two formations",
   formationNote:
     "Screenshots from Mezzala’s tactics board. Green is your team and orange is the opponent.",
-  labTitle: "The Lab",
+  labTitle: "Lab stations",
   labIntro:
-    "Choose a star to see a project, skill or experiment. Filter by topic or open the index to browse by name.",
+    "Explore the tools, decisions and experiments behind my work. Choose an exhibit to open the full story.",
   nodes: [
+    {
+      title: "About me",
+      kind: "Profile",
+      detail: "Aditya Mahajan",
+      href: "/about",
+      target: "earth",
+    },
     {
       title: "Accordion",
       kind: "Work",
-      detail: "Keeping subscribers",
+      detail: "2022–24 · Mumbai",
       href: "/work#job-accordion",
       target: "accordion",
     },
     {
       title: "Turbotork",
       kind: "Work",
-      detail: "Managing fleet repairs",
+      detail: "2025–26 · Gurugram",
       href: "/work/turbotork",
       target: "turbotork",
     },
     {
       title: "Mezzala",
       kind: "Project",
-      detail: "Testing football tactics",
+      detail: "Football tactics simulator",
       href: "/projects/mezzala",
       target: "mezzala",
     },
     {
-      title: "Education",
+      title: "BITS Pilani",
       kind: "Education",
-      detail: "BITS Pilani → Masters’ Union",
+      detail: "2018–22 · Goa",
+      secondTitle: "Masters’ Union",
+      secondDetail: "2026 · Gurugram",
       href: "/about#education",
       target: "education",
     },
   ],
-  bio: "At BITS Pilani, I studied chemical engineering. I found I was more curious about the questions than the reactions. After two years advising teams at Accordion, I wanted to build a product myself. That’s how I ended up co-founding Turbotork.",
+  bio: "I’m a product manager and co-founder of Turbotork. I built our first product, hired two engineers and led the team as we grew to serve more than 40 businesses.",
+  turningPoint:
+    "At Accordion, I could show a client why people were leaving and test what brought them back. I wanted to own the next decision too. What should we build, and would anyone pay for it?",
+  answer:
+    "At Turbotork, the first question was much simpler. Is my vehicle ready? We gave garages and fleet managers a shared record of every repair. More than 1,000 jobs went through it.",
+  principle:
+    "When I see a team repeating a task, I want to know which parts need a person’s judgment. That question shaped how our engineers used AI at Turbotork. It also led me to build ORBIT for myself.",
   personalTitle: "A question I couldn’t leave alone",
   personalStory:
     "Would a 3-2-5 actually work on a football pitch? I wanted to try a formation without playing through two seasons to find out. So I built Mezzala, where you can replay a match and change the tactics.",
   educationTitle: "From engineering to business",
   educationBridge:
-    "After BITS Pilani, I analysed subscriber behaviour at Accordion and co-founded Turbotork. Now at Masters’ Union, I’m studying how product, AI and business fit together.",
-  work: "My roles as a founder and an analyst. For independent builds, competitions and coursework, see",
+    "At BITS Pilani, I studied chemical engineering and led a 100-person outreach team. After working in analytics and running product at Turbotork, I returned to the classroom at Masters’ Union to study technology and business management.",
+  work: "I moved from advising a US media company on subscriber retention to leading product at a fleet services startup. My independent builds and research are in",
   projects:
-    "Things I’ve built independently, plus team competitions and coursework. For my roles at Turbotork and Accordion, see",
+    "A football simulator, a tool for choosing what to work on next, and the research behind four business recommendations.",
   jobs: {
     turbotork:
       "Fleet managers had to phone the garage for updates. I built the first version of a service platform, then hired and led two engineers to expand it from job cards to inspections, reports and billing.",
@@ -143,3 +158,24 @@ export const tactics = [
       "With three defenders and two forwards, the green team can put five players in midfield.",
   },
 ];
+
+// Each strip describes what the visitor can do, in order.
+export const projectPaths: Record<string, string[]> = {
+  mezzala: ["Squad", "Tactics", "Match", "Replay"],
+  orbit: ["Save a tool", "Check", "Review", "Approve"],
+  leadiq: ["Find leads", "Audit", "Rank", "Contact"],
+  "adda-d2c": ["Research", "Source", "List", "Sell"],
+};
+export const projectGroups = [
+  {
+    kind: "built",
+    title: "Products & ventures",
+    intro: "Software and a store I built and put into use.",
+  },
+  {
+    kind: "case-study",
+    title: "Strategy studies",
+    intro:
+      "Research and recommendations for real business problems, through coursework and competitions.",
+  },
+] as const;

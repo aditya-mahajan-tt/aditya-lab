@@ -42,7 +42,7 @@ function buildEntries(): Entry[] {
   const school: Entry[] = education.map((entry) => ({
     kind: "education",
     id: entry.id,
-    title: entry.institution,
+    title: entry.id === "bits-pilani" ? "BITS Pilani" : entry.institution,
     subtitle: entry.program,
     location: entry.location,
     start: entry.start,
@@ -123,7 +123,7 @@ function Panel({ entry }: { entry: Entry }) {
 export function MilestoneTimeline() {
   const entries = buildEntries();
   return (
-    <div className="milestone-rail relative mt-16">
+    <div className="milestone-rail relative mt-8">
       <div
         className="flex flex-col md:grid md:items-stretch"
         style={{
@@ -186,6 +186,7 @@ export function MilestoneTimeline() {
                     <Icon className="h-4 w-4 shrink-0 text-text-faint md:h-3.5 md:w-3.5" />
                     {entry.subtitle}
                   </span>
+                  <span className="mt-2 block text-xs text-accent">{entry.location}</span>
                 </summary>
                 <Panel entry={entry} />
               </details>

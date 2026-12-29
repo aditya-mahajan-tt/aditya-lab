@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { journey } from "@/data/journey";
 import { stations } from "@/data/stations";
 import { Instrument } from "@/components/cosmos/Instrument";
 import { StationsFallback } from "./StationsFallback";
@@ -14,10 +15,10 @@ export function LabEnvironmentStage() {
 
   return (
     <div className="container-lab">
-      <p className="label mb-4">00 — THE LAB</p>
-      <h2 id="lab-env-heading" className="text-[length:var(--text-2xl)]">
-        Walk through the lab
-      </h2>
+      <h1 id="lab-env-heading" className="text-[length:var(--text-3xl)]">
+        {journey.labTitle}
+      </h1>
+      <p className="prose-lab mt-4 text-text-muted">{journey.labIntro}</p>
       <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1.18fr_1fr] lg:gap-16">
         <div className="relative">
           <Instrument subject={current.id} />

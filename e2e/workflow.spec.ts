@@ -304,9 +304,9 @@ test.describe("workflow wiring @workflow-wiring", () => {
     expect(entry?.priority).toBe(0.6);
   });
 
-  test("the command palette finds ORBIT under a Systems group", () => {
+  test("the command palette finds ORBIT under the Projects group", () => {
     const hit = searchCommands("orbit", 8, workflowCommandItems()).find((i) => i.href === "/systems/orbit");
-    expect(hit?.group).toBe("Systems");
+    expect(hit?.group).toBe("Projects");
     expect(hit?.label).toBe("ORBIT");
   });
 });

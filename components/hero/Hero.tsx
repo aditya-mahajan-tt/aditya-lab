@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { journey } from "@/data/journey";
-import { Earth } from "./Earth";
+
 import { site } from "@/data/site";
 import { getStoryGraph } from "@/data/webGraph";
 import { hero } from "@/data/hero";
@@ -21,12 +21,6 @@ export function Hero() {
         </h1>
         <p className="web-scope">{hero.disciplines}</p>
         <p className="web-lead">{journey.lead}</p>
-        <div className="web-background">
-          <Link className="earth" href="/about" data-tour="earth">
-            <Earth /> {journey.personal}
-          </Link>
-          <Link href="/about#education">{journey.education}</Link>
-        </div>
         <div className="web-actions">
           {graph.points[0] && (
             <Link className="web-feature" href={graph.points[0].href}>

@@ -113,22 +113,6 @@ body:not(:has(.journey)) .chat-launcher span {
   color: var(--color-accent);
 }
 
-/* The landing page uses the same renderer and projection as the full lab. */
-.web-background {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 16px;
-  gap: 0 20px;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-.web-background a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 8px;
-}
 .earth svg {
   width: 36px;
   height: 36px;
@@ -204,10 +188,6 @@ body:not(:has(.journey)) .chat-launcher span {
   }
 }
 @media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
-  .journey .web-background {
-    margin-top: 6px;
-    gap: 0 16px;
-  }
   .journey .web-actions {
     margin-top: 2px;
   }
@@ -231,14 +211,6 @@ body:not(:has(.journey)) .chat-launcher span {
   .cosmos[data-guided="true"] .web-node small {
     font-size: var(--text-xs);
   }
-  .cosmos[data-guided="true"] .web-node[data-tour="education"] small {
-    white-space: normal;
-    width: 14ch;
-    text-align: center;
-  }
-  .cosmos[data-guided="true"] .web-node:first-of-type span {
-    top: 42px;
-  }
 }
 @media (max-width: 460px) {
   .journey .web-tools {
@@ -251,13 +223,190 @@ body:not(:has(.journey)) .chat-launcher span {
     font-size: var(--text-xs);
     letter-spacing: 0;
   }
-  .journey .web-background {
-    font-size: var(--text-xs);
-  }
+
   .journey .web-tools [aria-label="Filter destinations"] {
     font-size: var(--text-xs);
   }
   .journey .web-tools [aria-label="Filter destinations"] small {
     display: none;
+  }
+}
+
+/* Keep the entry actions separate from the map's flight controls. */
+.journey .web-rail > button:not(.web-expand) {
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent-dim);
+  padding-inline: 16px;
+}
+.journey .web-rail {
+  padding-bottom: 14px;
+}
+.journey .web-tools .story-tools a {
+  letter-spacing: 0.07em;
+}
+.journey .web-node[data-tour="earth"]::before,
+.journey .web-node[data-tour="earth"] i::after {
+  display: none;
+}
+.journey .web-node[data-tour="earth"] i {
+  border: none;
+  box-shadow: none;
+  background: none;
+  width: clamp(64px, 14cqw, 150px);
+  height: clamp(64px, 14cqw, 150px);
+  flex-shrink: 0;
+}
+.journey .earth svg {
+  width: 100%;
+  height: 100%;
+}
+.journey .web-field:has(canvas) .earth svg {
+  visibility: hidden;
+}
+.journey .cosmos[data-guided="true"] .web-node[data-tour="earth"] span {
+  top: calc(24px + clamp(45px, min(9cqw, 12cqh), 148px));
+  font-size: var(--text-xs);
+}
+.journey .web-node[data-tour="education"] b {
+  margin-top: 4px;
+  font-weight: inherit;
+}
+.journey .web-node[data-tour="education"] small {
+  white-space: nowrap;
+  width: auto;
+}
+.journey .web-field {
+  container-type: size;
+}
+.journey .web-actions {
+  margin-top: 24px;
+}
+@media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
+  .journey .web-actions {
+    margin-top: 8px;
+  }
+  .journey .web-field {
+    min-height: clamp(345px, 97vw, 520px);
+  }
+  .journey .web-rail {
+    padding-bottom: 10px;
+  }
+  .journey .web-rail > button:not(.web-expand) {
+    padding-inline: 8px;
+    letter-spacing: 0;
+  }
+  .journey .cosmos[data-guided="true"] .web-node[data-tour="earth"] span {
+    top: calc(24px + max(45px, 9cqw));
+  }
+  .journey .web-node[data-tour="mezzala"] small {
+    text-align: center;
+    white-space: normal;
+    width: 19ch;
+  }
+}
+@media (max-width: 365px) {
+  .journey .web-node[data-tour="education"] small {
+    font-size: 10px;
+  }
+}
+#automation-heading,
+#strategy-heading,
+#neural-heading {
+  scroll-margin-top: 6rem;
+}
+
+@media (max-width: 610px) {
+  .journey .cosmos[data-expanded="true"] .web-tools {
+    flex-wrap: wrap;
+    padding: 0 var(--pad) 4px;
+  }
+  .journey .cosmos[data-expanded="true"] .web-tools [aria-label="Filter destinations"] {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 48px;
+  }
+  .journey .cosmos[data-expanded="true"] .web-tools [aria-label="Travel effect"] {
+    margin-right: 58px;
+    padding-block: 6px;
+  }
+  .journey
+    .cosmos[data-expanded="true"]
+    .web-tools
+    [aria-label="Travel effect"]
+    button:not(.web-pause) {
+    display: flex;
+  }
+  .journey .cosmos[data-expanded="true"] .web-tools button {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .journey .cosmos[data-expanded="true"] .web-tools [aria-label="Filter destinations"] small {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .journey
+    .cosmos[data-expanded="true"]
+    .web-tools
+    [aria-label="Travel effect"]
+    button:not(.web-pause) {
+    display: none;
+  }
+  .journey .web-tools [aria-label="Filter destinations"] {
+    gap: 0;
+  }
+}
+.journey .web-node[data-tour="earth"] i {
+  width: clamp(88px, min(19cqw, 25cqh), 260px);
+  height: clamp(90px, min(19cqw, 25cqh), 260px);
+}
+.journey .web-node[data-tour="earth"]:focus-visible {
+  outline-offset: 12px;
+}
+.journey .web-tools:has([aria-label="Filter destinations"]) {
+  gap: 12px;
+}
+.journey .web-tools [aria-label="Filter destinations"] {
+  gap: clamp(9px, 1.5vw, 28px);
+}
+.journey .web-tools [aria-label="Filter destinations"] button {
+  font-size: var(--text-sm);
+}
+@media (min-width: 611px) and (max-width: 1090px) {
+  .journey
+    .web-tools:has([aria-label="Filter destinations"])
+    [aria-label="Travel effect"]
+    button:not(.web-pause) {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .journey .web-tools [aria-label="Filter destinations"] {
+    gap: 0;
+  }
+  .journey .web-node[data-tour="earth"] i {
+    width: 90px;
+    height: 94px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .shutter-spine-foot .shutter-ghost {
+    display: none;
+  }
+  .shutter-spine-foot::after {
+    content: "↗";
+    color: var(--color-accent);
+  }
+  .shutter-spine {
+    gap: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .shutter-spine-foot .label {
+    display: none;
+  }
+  .shutter-stage {
+    letter-spacing: 0;
   }
 }

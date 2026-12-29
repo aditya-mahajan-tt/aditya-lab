@@ -10,7 +10,7 @@ import type { CommandItem } from "@/lib/search";
 export function workflowCommandItems(): CommandItem[] {
   return getAllWorkflows().map((w) => ({
     id: `workflow-${w.slug}`,
-    group: "Systems",
+    group: "Projects",
     label: isPlaceholder(w.title) ? `WORKFLOW_${w.id}` : w.title,
     detail: w.subtitle,
     href: `/systems/${w.slug}`,

@@ -30,36 +30,12 @@ export const about = AboutSchema.parse({
     "I trained as a chemical engineer at BITS Pilani, then spent three years finding out that the parts of engineering I liked most weren't really about chemistry — they were about turning ambiguous, messy problems into systems that work. That instinct took me to Accordion, where as part of the Private Equity practice I gathered requirements from ten workstreams for a US media major and ran the analytics — A/B tests on retention journeys that cut subscriber churn 8%, dashboards tracking 200 initiatives worth $6B+, financial outlook models, workflow automation — that AVP and SVP/CXO-1 reviews used to make real decisions; initiative value grew from $5.6B to $6.9B in year one. Two years in, I wanted to be closer to the building itself, not just the analysis of it. That led me to Turbotork, an early-stage fleet-service SaaS, which I co-founded and ran product for as Head of Product: I ideated and solely built the fleet-ops MVP, owned product end to end, hired and led a two-person engineering team, secured a $250K pre-seed round via Antler Residency, and scaled the platform to 40+ clients and ₹5–6L monthly revenue five months after launch, while designing an AI agent workflow that lifted sprint output by roughly 70% — the full case study is at /work/turbotork. I'm now at Masters' Union, in the Post Graduate Programme in Technology & Business Management, sharpening the product and AI instincts that engineering, analytics and founding work each gave me a different piece of — alongside leading GTM strategy for an AI startup through the Kensara AI case competition, and building a D2C Shopify venture, Adda, end to end. What I'm chasing now is the same thing that pulled me out of a lab coat in the first place: problems messy enough that nobody's built the system for them yet.",
 
   progression: [
-    {
-      label: "CURIOUS",
-      body:
-        "Trained as a chemical engineer at BITS Pilani — then spent three years discovering the questions interested me more than the reactions.",
-    },
-    {
-      label: "BUILDER",
-      body:
-        "Solely built a fleet-service SaaS MVP at Turbotork, and a Shopify D2C store end-to-end as founder of Adda.",
-    },
-    {
-      label: "MARKETER",
-      body:
-        "Ran a 100-member outreach team at BITS Pilani generating ₹40L+ in sponsorship revenue across 20,000+ attendees.",
-    },
-    {
-      label: "PRODUCT THINKER",
-      body:
-        "Turned analytics into decisions for senior leaders at a US media major at Accordion, then owned product end-to-end as Head of Product at Turbotork.",
-    },
-    {
-      label: "AI EXPLORER",
-      body:
-        "Designed an AI agent workflow at Turbotork that lifted sprint output by roughly 70% — and haven't stopped since.",
-    },
-    {
-      label: "STILL EXPERIMENTING",
-      body:
-        "Now at Masters' Union, betting the next problem worth solving hasn't found me yet.",
-    },
+    { label: "Finding the signal", body: "At Accordion, I ran tests across millions of subscribers to learn what made them stay. Cancellations fell by 8%." },
+    { label: "Choosing what to build", body: "At Turbotork, I started with a job card. Before we could automate anything, a garage needed one place to record the work on a vehicle." },
+    { label: "Leading a team", body: "After building the first version myself, I hired two engineers. We expanded from job cards to inspections, reports and billing." },
+    { label: "Using AI at work", body: "I designed a workflow that helped our engineers increase output per sprint by about 70%. I set rules for the agents to follow as they wrote code." },
+    { label: "Testing demand", body: "For Adda, I read complaints about massage guns and sourced a product to test during the gifting season. We sold over ₹1 lakh in two months." },
+    { label: "Taking a product to market", body: "For Kensara AI, I led a team of five through a question every founder faces. Who would take our first call? We tested outreach and partnerships, and won the competition at IIT Guwahati." },
   ],
 
   problemsIEnjoy:
@@ -67,3 +43,13 @@ export const about = AboutSchema.parse({
 });
 
 export const interests = "I love reading, music and travelling. Two subjects I’m always curious about are philosophy and quantum physics.";
+
+
+export const storyLinks = [
+  {href:"/work#job-accordion",label:"Accordion"},
+  {href:"/work/turbotork",label:"The product"},
+  {href:"/work",label:"My role"},
+  {href:"/systems#agent-pipeline",label:"The AI workflow"},
+  {href:"/projects/adda-d2c",label:"Adda"},
+  {href:"/projects/kensara-ai-gtm",label:"Kensara AI"},
+];

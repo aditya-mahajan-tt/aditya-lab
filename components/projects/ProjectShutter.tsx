@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { Project } from "@/data/schema";
-import { projectHref } from "@/data/projectHref";
-import { isPlaceholder } from "@/data/schema";
+import type { ArchiveItem as Project } from "./archiveItem";
+
 import { Fill } from "@/components/ui/Placeholder";
 import { useMagnetic } from "@/lib/utils/useMagnetic";
 import { analytics } from "@/lib/analytics/events";
@@ -16,7 +15,7 @@ const stagePoints = (n: number) =>
   Array.from({ length: n }, (_, k) => ({ x: (k * 100) / n, y: 44 }));
 
 /**
- * Homepage "Selected projects": four strips share one row. One is open; the
+ * Products and ventures: four strips share one row. One is open; the
  * rest fold to a spine (ID, name, a ghost of the process trace). Opening a
  * strip draws its process as a trace whose stage nodes light as the
  * line reaches them. All motion is CSS keyed off data-active (globals.css,
@@ -27,11 +26,11 @@ const stagePoints = (n: number) =>
  */
 export function ProjectShutter({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState(0);
-  const [fromId, setFromId] = useState(projects[0]?.id ?? "");
+  const [fromId, setFromId] = useState(projects[0]?.number ?? "");
 
   const open = (i: number) => {
     if (i === active) return;
-    setFromId(projects[active]?.id ?? "");
+    setFromId(projects[active]?.number ?? "");
     setActive(i);
   };
 
@@ -58,19 +57,19 @@ function Strip({
   onOpen: () => void;
 }) {
   const { triggerRef, targetRef } = useMagnetic<HTMLAnchorElement, HTMLSpanElement>();
-  const idRef = useTickingId(project.id, fromId, isOpen);
-  const stages = project.process ?? [];
+  const idRef = useTickingId(project.number, fromId, isOpen);
+  const stages = project.stages;
   const n = stages.length;
   const path = "M0 44 H100";
-  const tags = (project.tools.length ? project.tools : project.category).slice(0, 4);
-  const showOutcome = n === 0 && project.outcome && !isPlaceholder(project.outcome);
+  const tags = project.category;
 
   return (
     <Link
       ref={triggerRef}
-      href={projectHref(project)}
+      href={project.href}
       data-cursor="view"
       className="shutter-strip"
+      aria-label={[project.title, project.subtitle].join(" · ")}
       onPointerEnter={(e) => e.pointerType === "mouse" && onOpen()}
       onFocus={(e) => e.currentTarget.matches(":focus-visible") && onOpen()}
       onClick={() => {
@@ -79,11 +78,14 @@ function Strip({
     >
       <div className="shutter-spine">
         <div className="flex items-center justify-between gap-3">
-          <span className="label">{project.id}</span>
+          <span className="label">{project.number}</span>
           <span className="shutter-dot" data-status={project.status} aria-hidden="true" />
         </div>
         <h3 className="shutter-spine-title">
           <Fill value={project.title} />
+          <span className="mt-1 block text-sm tracking-normal text-text-muted lg:hidden">
+            {project.subtitle}
+          </span>
         </h3>
         <div className="shutter-spine-foot" aria-hidden="true">
           <svg className="shutter-ghost" viewBox="0 0 100 88" preserveAspectRatio="none">
@@ -91,14 +93,14 @@ function Strip({
               <circle key={pt.x} cx={pt.x + 5} cy="44" r="4" fill="var(--color-text-muted)" />
             ))}
           </svg>
-          <span className="label">{project.year}</span>
+          <span className="label">{project.label}</span>
         </div>
       </div>
 
       <div className="shutter-panel">
         <div className="flex items-center justify-between gap-4">
           <span className="label">
-            PROJECT_<span ref={idRef}>{project.id}</span> · {project.year}
+            <span ref={idRef}>{project.number}</span> · {project.label}
           </span>
           <span className="label inline-flex items-center gap-2">
             <span className="shutter-dot" data-status={project.status} aria-hidden="true" />
@@ -126,10 +128,10 @@ function Strip({
               // --at: where along the draw this node is reached (the reveal is linear in x)
               const style = { left: `${pt.x}%`, "--at": pt.x / 100 } as CSSProperties;
               return (
-                <span key={stage.label}>
+                <span key={stage}>
                   <span className="shutter-node" style={{ ...style, top: `${pt.y}px` }} />
                   <span className="shutter-stage" style={{ ...style, width: `${100 / n}%` }}>
-                    {String(k + 1).padStart(2, "0")} {stage.label}
+                    {String(k + 1).padStart(2, "0")} {stage}
                   </span>
                 </span>
               );
@@ -139,16 +141,9 @@ function Strip({
         {n > 0 && (
           <ol className="sr-only">
             {stages.map((s) => (
-              <li key={s.label}>{s.label}</li>
+              <li key={s}>{s}</li>
             ))}
           </ol>
-        )}
-
-        {showOutcome && (
-          <p className="shutter-outcome">
-            <span className="label mb-2 block">OUTCOME</span>
-            <Fill value={project.outcome!} />
-          </p>
         )}
 
         <div className="shutter-foot">

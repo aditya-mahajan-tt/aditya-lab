@@ -6,10 +6,20 @@ The review repeatedly raised information overload and technical language. It als
 
 | Priority | Recruiter question | Product decision | Evidence to look for |
 | --- | --- | --- | --- |
-| 1 | What does Aditya do, and where can I see it? | Keep the original cosmic web and flying ship. Open with four labelled destinations, including both BITS Pilani and Masters’ Union in Education. Expand in place to explore the remaining nodes. Show role, a product in use, and a direct case study link. Keep the résumé and contact in the header. | A first-time visitor can open a project, find the résumé and get to contact in 30 seconds on a phone. |
+| 1 | What does Aditya do, and where can I see it? | Keep the original cosmic web and flying ship. Place Aditya at the centre of four labelled destinations, including both BITS Pilani and Masters’ Union in Education. Expand in place to explore the remaining nodes. Show role, a product in use, and a direct case study link. Keep the résumé and contact in the header. | A first-time visitor can open a project, find the résumé and get to contact in 30 seconds on a phone. |
 | 2 | What did he own and what changed? | Give each project a short problem, role and result or deliverable. Keep implementation details in a disclosure. | The visitor can describe Aditya’s contribution and name one supported result without opening technical details. |
 | 3 | Was this a job, a solo build or a proposal? | Separate Work and Projects. Label team work, coursework, live products and early findings. | Visitors can distinguish Accordion from Mezzala and distinguish a recommendation from a measured result. |
-| 4 | Who would I be working with? | Connect education, the move from analysis to founding and personal interests through Earth and the optional tour. | The visitor can recall something personal and explain the career transition. |
+| 4 | Who would I be working with? | Open About with product ownership at Turbotork. Explain the move from analytics to founding, then connect education, personal interests and current work. | The visitor can recall something personal and explain the career transition. |
+
+## Where each story belongs
+
+The follow-up review identified two kinds of confusion. Visitors had to guess which navigation control would open a page, and they could not tell which artefacts were jobs, working products or proposals. Shortening the copy also removed useful visual evidence.
+
+- **Home** introduces the person and four stories. The abstract figure opens About. Earth is the fallback for the figure and marks personal interests on About. The optional tour follows the story, while Expand map reveals all 16 destinations in the same scene.
+- **Work** covers employed and founding roles. Keep the Turbotork case study here because its results describe Aditya’s responsibility at the company.
+- **Projects** covers individual deliverables. The interactive strips show four products and ventures. A separate list shows four strategy studies. The gallery and previous and next links use the same sequence. ORBIT retains its existing URL at `/systems/orbit` so shared links keep working.
+- **Skills** on the expanded map lead to evidence for each capability. **Experiments** collects early tests. Neither adds a second entry for a project. AI, product and business describe an item and can overlap.
+- **Menu** is the complete directory. Portfolio covers the work, the person and contact. How I work includes direct links to the specific diagrams. Inside the lab covers experiments, build notes and exhibits. The command palette uses the same directory. Lab stations provide a visual way to explore the site and have no exclusive destinations.
 
 ## Paths worth testing
 
@@ -17,7 +27,9 @@ The review repeatedly raised information overload and technical language. It als
 - **Entrepreneurship** — Start at Turbotork, then find Adda. Ask what each business sold and which period each revenue figure covers.
 - **AI** — Start at Turbotork, open the AI workflow, then find ORBIT in Projects. Ask what each system delegates and what a human still decides.
 
-Give each participant one of these roles without explaining the navigation. First time the 30-second task above. Then ask for a one-sentence account of the work, one piece of evidence and one unanswered question. Record wrong turns and whether the participant needed a prompt. Repeat on a small phone and Windows laptop. A browser test can prove reachability, while this test checks comprehension.
+Give each participant one of these roles without explaining the navigation. Time the first task above without offering hints. Then ask for a one-sentence account of the work, one piece of evidence and one unanswered question. Record wrong turns and whether the participant needed a prompt. Repeat on a small phone and Windows laptop. A browser test can prove reachability, while this test checks comprehension.
+
+Ask participants to locate the strategy diagram without using Lab stations, explain how a strategy study differs from a product and return to the opening view from the expanded map. If the figure looks interactive, ask where they expect it to lead before they click.
 
 After release, compare homepage visits with story_open by destination, Turbotork case study visits, resume_click and contact_click. These are event counts and can include repeat clicks. Use the task observations to interpret them. A correct first click followed by a confused explanation is a copy problem. Repeated wrong turns suggest a navigation problem.
 

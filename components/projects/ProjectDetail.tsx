@@ -3,7 +3,7 @@ import { briefs } from "@/data/journey";
 import { ConnectedWeb } from "@/components/hero/ConnectedWeb";
 import Link from "next/link";
 import type { Project } from "@/data/schema";
-import { getProjectNeighbours, projectHref } from "@/data/queries";
+import { ProjectNavigation } from "./ProjectNavigation";
 import { Fill, filled } from "@/components/ui/Placeholder";
 import { RevealText } from "@/components/effects/RevealText";
 import { ProcessDiagram } from "@/components/systems/ProcessDiagram";
@@ -13,7 +13,6 @@ export function ProjectDetail({ project }: { project: Project }) {
   const brief = briefs[project.slug];
   const work = project.kind === "work";
   const hasVisual = ["turbotork", "mezzala"].includes(project.slug);
-  const { previous, next } = getProjectNeighbours(project.slug);
 
   /** The nine-section case study structure. Sections with no content are omitted. */
   const sections: Array<{ n: string; label: string; body?: string }> = [
@@ -211,34 +210,27 @@ export function ProjectDetail({ project }: { project: Project }) {
           <h2 className="text-[length:var(--text-2xl)]">{project.title}</h2>
         </ConnectedWeb>
       </details>
-      <nav aria-label="Project navigation" className="border-t border-border py-10">
-        <div className="container-lab flex justify-between gap-6">
-          {work && (
-            <Link
-              className="inline-flex min-h-11 items-center text-accent hover:underline"
-              href="/projects/mezzala"
-            >
-              Next project · Mezzala →
-            </Link>
-          )}
-          {previous && previous.slug !== project.slug && (
-            <Link
-              href={projectHref(previous)}
-              className="label flex min-h-11 items-center hover:text-accent"
-            >
-              ← {previous.title}
-            </Link>
-          )}
-          {next && next.slug !== project.slug && (
-            <Link
-              href={projectHref(next)}
-              className="label ml-auto flex min-h-11 items-center hover:text-accent"
-            >
-              {next.title} →
-            </Link>
-          )}
-        </div>
-      </nav>
+      {work ? (
+        <nav
+          aria-label="Work navigation"
+          className="container-lab flex flex-wrap justify-between gap-4 border-t border-border py-8"
+        >
+          <Link
+            href="/work#job-accordion"
+            className="inline-flex min-h-11 items-center hover:text-accent"
+          >
+            ← My role at Accordion
+          </Link>
+          <Link
+            href="/projects/mezzala"
+            className="inline-flex min-h-11 items-center text-accent hover:underline"
+          >
+            Next project · Mezzala →
+          </Link>
+        </nav>
+      ) : (
+        <ProjectNavigation slug={project.slug} />
+      )}
     </article>
   );
 }

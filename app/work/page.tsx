@@ -1,3 +1,4 @@
+import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import { journey } from "@/data/journey";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -15,20 +16,21 @@ export default function WorkPage() {
   const jobs = getWorkEntries();
 
   return (
-    <section className="section">
+    <section className="py-12 md:py-16">
       <div className="container-lab">
-        <h1 className="text-[length:var(--text-3xl)]">Work</h1>
-        <p className="prose-lab mt-4 text-text-muted">
-          {journey.work}{" "}
-          <Link
-            className="inline-flex items-center min-h-11 text-accent hover:underline"
-            href="/projects"
-          >
-            Projects
-          </Link>
-          .
-        </p>
-
+        <SurveyHeader subject="work">
+          <h1 className="text-[length:var(--text-3xl)]">Work</h1>
+          <p className="prose-lab mt-4 text-text-muted">
+            {journey.work}{" "}
+            <Link
+              className="inline-flex items-center min-h-11 text-accent hover:underline"
+              href="/projects"
+            >
+              Projects
+            </Link>
+            .
+          </p>
+        </SurveyHeader>
         <ul className="mt-12 divide-y divide-border border-y border-border">
           {jobs.map((job) => {
             const caseStudy = getProject(job.id);

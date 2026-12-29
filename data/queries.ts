@@ -39,18 +39,6 @@ export const getProjectCategories = (): string[] =>
 export const getProjectsByCategory = (category: string): Project[] =>
   getAllProjects().filter((p) => p.category.includes(category));
 
-/** Previous/next for case-study navigation. Wraps within the same section (work vs projects). */
-export const getProjectNeighbours = (slug: string) => {
-  const current = getProject(slug);
-  if (!current) return { previous: undefined, next: undefined };
-  const all = getAllProjects().filter((p) => (p.kind === "work") === (current.kind === "work"));
-  const i = all.findIndex((p) => p.slug === slug);
-  return {
-    previous: all[(i - 1 + all.length) % all.length],
-    next: all[(i + 1) % all.length],
-  };
-};
-
 /** Experience entries shown on /work, newest first. */
 export const getWorkEntries = () =>
   experience.filter((job) => job.onWork).sort((a, b) => b.start.localeCompare(a.start));

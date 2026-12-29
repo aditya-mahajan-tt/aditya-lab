@@ -1,4 +1,4 @@
-import { navigation } from "@/data/navigation";
+import { menuLinks } from "@/data/navigation";
 import {
   getAllProjects,
   getAllExperiments,
@@ -15,7 +15,7 @@ export { ASK_THE_LAB_COMMAND_HREF, type CommandGroup, type CommandItem } from ".
 const titleOf = (title: string, fallback: string) => (isPlaceholder(title) ? fallback : title);
 
 function buildIndex(): CommandItem[] {
-  const routes: CommandItem[] = navigation.map((item) => ({
+  const routes: CommandItem[] = menuLinks.map((item) => ({
     id: `route-${item.href}`,
     group: "Navigate",
     label: item.label,

@@ -8,7 +8,14 @@ import { test, expect } from "@playwright/test";
  * enhancements only, never the only route to information.
  */
 
-const STAGE_LABELS = ["CURIOUS", "BUILDER", "MARKETER", "PRODUCT THINKER", "AI EXPLORER", "STILL EXPERIMENTING"];
+const STAGE_LABELS = [
+  "Finding the signal",
+  "Choosing what to build",
+  "Leading a team",
+  "Using AI at work",
+  "Testing demand",
+  "Taking a product to market",
+];
 
 test("all six identity stages are visible with JavaScript disabled", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -39,7 +46,10 @@ test("hovering an identity stage lights its connector (desktop only, purely deco
   await expect(connector).toHaveAttribute("stroke", "var(--color-border-strong)");
 });
 
-test("focusing an identity stage with the keyboard lights its connector too", async ({ page, isMobile }) => {
+test("focusing an identity stage with the keyboard lights its connector too", async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, "the radial map only renders at md+ widths");
   await page.goto("/about");
 
@@ -66,7 +76,9 @@ test("the identity map produces no console errors while interacted with", async 
   expect(problems, "the identity map produced console errors").toEqual([]);
 });
 
-test("every timeline entry's figures are reachable with JavaScript disabled", async ({ browser }) => {
+test("every timeline entry's figures are reachable with JavaScript disabled", async ({
+  browser,
+}) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/about");
@@ -116,7 +128,9 @@ test("an opened milestone panel shows its real highlight figures", async ({ page
   await expect(turbotork.getByText("$250K", { exact: true })).toBeVisible();
 });
 
-test("the /systems -> /about#experience-turbotork deep link resolves to a real element", async ({ page }) => {
+test("the /systems -> /about#experience-turbotork deep link resolves to a real element", async ({
+  page,
+}) => {
   await page.goto("/about#experience-turbotork");
   await expect(page.locator("#experience-turbotork")).toHaveCount(1);
 });

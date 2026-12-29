@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { returnHome } from "@/components/navigation/returnHome";
 import { useLabStore } from "@/lib/store";
 import { useHideOnScroll } from "@/lib/utils/useHideOnScroll";
 import { NavOverlay } from "@/components/navigation/NavOverlay";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
 import type { CommandItem } from "@/lib/search";
+import { usePathname } from "next/navigation";
+import { primaryLinks, activeSection } from "@/data/navigation";
 import { hero } from "@/data/hero";
 import { site } from "@/data/site";
 import { analytics } from "@/lib/analytics/events";
@@ -24,6 +27,7 @@ import { analytics } from "@/lib/analytics/events";
  * panel inside the header's own (short) box instead of the viewport.
  */
 export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) {
+  const active = activeSection(usePathname());
   const menuOpen = useLabStore((s) => s.menuOpen);
   const commandPaletteOpen = useLabStore((s) => s.commandPaletteOpen);
   const tourOpen = useLabStore((s) => s.tourOpen);
@@ -60,6 +64,7 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
       >
         <Link
           href="/"
+          onNavigate={returnHome}
           className="flex min-h-11 items-center font-mono text-[10px] sm:text-sm uppercase tracking-wide sm:tracking-widest text-text transition-colors duration-[var(--duration-fast)] hover:text-accent"
         >
           <svg
@@ -85,19 +90,16 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
         </Link>
 
         <div className="web-nav-links flex items-center gap-2">
-          <Link href="/work" className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent lg:flex">Work</Link>
-          <Link
-            href="/projects"
-            className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent lg:flex"
-          >
-            Projects
-          </Link>
-          <Link
-            href="/about"
-            className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent lg:flex"
-          >
-            About
-          </Link>
+          {primaryLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active === item.href ? "location" : undefined}
+              className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent aria-[current=location]:text-accent lg:flex"
+            >
+              {item.label}
+            </Link>
+          ))}
           <Link
             href="/contact"
             className="mr-0 flex min-h-11 min-w-11 items-center font-mono text-[10px] uppercase hover:text-accent sm:mr-4 sm:text-xs sm:tracking-widest"

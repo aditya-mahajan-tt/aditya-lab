@@ -218,14 +218,17 @@ test("the project archive filters by category across both groups", async ({ page
   await page.goto("/projects");
   const items = page.locator('ul li a[href^="/projects/"], ul li a[href^="/systems/"]');
   const totalCount = await items.count();
-  expect(totalCount).toBeGreaterThan(0);
+  expect(totalCount).toBe(8);
+  expect(
+    new Set(await items.evaluateAll((rows) => rows.map((a) => a.getAttribute("href")))).size,
+  ).toBe(8);
 
-  await page.getByRole("button", { name: "Strategy" }).click();
+  await page.getByRole("button", { name: /Strategy studies/ }).click();
   const filteredCount = await items.count();
-  expect(filteredCount).toBeGreaterThan(0);
+  expect(filteredCount).toBe(4);
   expect(filteredCount).toBeLessThan(totalCount);
 
-  await page.getByRole("button", { name: "All" }).click();
+  await page.getByRole("button", { name: /^All/ }).click();
   await expect(items).toHaveCount(totalCount);
 });
 
@@ -248,8 +251,8 @@ test("/projects has both section headings, ORBIT links to /systems/orbit and sor
   page,
 }) => {
   await page.goto("/projects");
-  await expect(page.getByRole("heading", { level: 2, name: "BUILT & SHIPPED" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "CASE STUDIES" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Products & ventures" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Strategy studies" })).toBeVisible();
 
   const hrefs = await page
     .locator("ul li a")
@@ -368,7 +371,7 @@ test("page remains usable at 200% browser zoom", async ({ page }) => {
   expect(overflow, "200% zoom overflows horizontally").toBe(false);
 });
 
-test("homepage gives four clear destinations and the recruiter path without JavaScript", async ({
+test("homepage gives the central profile, four clear destinations and the recruiter path without JavaScript", async ({
   browser,
 }) => {
   const page = await browser.newPage({
@@ -376,7 +379,7 @@ test("homepage gives four clear destinations and the recruiter path without Java
     viewport: { width: 375, height: 812 },
   });
   await page.goto("/");
-  await expect(page.locator(".web-node:visible")).toHaveCount(4);
+  await expect(page.locator(".web-node:visible")).toHaveCount(5);
   await expect(page.locator('header a[href$=".pdf"]')).toBeInViewport();
   await expect(page.locator('header .web-nav-links > a[href="/contact"]')).toBeInViewport();
   for (const path of [
@@ -404,14 +407,14 @@ test("homepage gives four clear destinations and the recruiter path without Java
   await page.close();
 });
 
-test("the home ship and the four highlighted links share the original expandable web", async ({
+test("the home ship and the central profile and four highlighted links share the original expandable web", async ({
   page,
 }) => {
   await page.goto("/");
   const canvas = page.locator(".web-field canvas");
   await expect(canvas).toBeVisible();
   const original = await canvas.elementHandle();
-  await expect(page.locator(".web-node:visible")).toHaveCount(4);
+  await expect(page.locator(".web-node:visible")).toHaveCount(5);
   const education = page.locator('[data-tour="education"]');
   await expect(education).toContainText("BITS Pilani");
   await expect(education).toContainText("Masters’ Union");
@@ -419,7 +422,16 @@ test("the home ship and the four highlighted links share the original expandable
   await expect(page.locator(".web-node:visible")).toHaveCount(16);
   await expect(page.getByRole("group", { name: "Filter destinations" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".web-node:visible")).toHaveCount(4);
+  await expect(page.locator(".web-node:visible")).toHaveCount(5);
+  await page.getByRole("button", { name: "Expand map" }).click();
+  await page.locator('header nav[aria-label="Primary"] > a').click();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator(".web-node:visible")).toHaveCount(5);
+  await page.goBack();
+  await expect(page.locator(".web-node:visible")).toHaveCount(16);
+  await page.locator("header summary").click();
+  await page.locator('nav[aria-label="Full site"] a[href="/"]').click();
+  await expect(page.locator(".web-node:visible")).toHaveCount(5);
   expect(await original?.evaluate((node) => node.isConnected)).toBe(true);
 });
 
@@ -441,11 +453,9 @@ test("the floating assistant stays in place across navigation and Windows shows 
   await expect(page.locator('dialog[aria-label="Command palette"]')).toContainText("Ctrl+K");
 });
 
-test("lab project strips: keyboard focus opens a strip, Enter then follows it", async ({
-  page,
-}) => {
-  await page.goto("/lab");
-  const strips = page.getByRole("region", { name: "Selected projects" }).locator(".shutter-item");
+test("project strips: keyboard focus opens a strip, Enter then follows it", async ({ page }) => {
+  await page.goto("/projects");
+  const strips = page.getByRole("region", { name: "Products & ventures" }).locator(".shutter-item");
   await expect(strips).toHaveCount(4);
   await expect(strips.nth(0)).toHaveAttribute("data-active", "true");
 
@@ -455,5 +465,23 @@ test("lab project strips: keyboard focus opens a strip, Enter then follows it", 
   await expect(strips.nth(0)).toHaveAttribute("data-active", "false");
 
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/projects\/leadiq$/);
+  await expect(page).toHaveURL(/\/systems\/orbit$/);
+});
+
+test("the gallery, ORBIT and its neighbours follow the same sequence", async ({ page }) => {
+  await page.goto("/projects/mezzala");
+  const nav = page.getByRole("navigation", { name: "Project navigation" });
+  await expect(nav.getByRole("link", { name: /Next · ORBIT/ })).toHaveAttribute(
+    "href",
+    "/systems/orbit",
+  );
+  await page.goto("/systems/orbit");
+  await expect(nav.getByRole("link", { name: /Mezzala/ })).toHaveAttribute(
+    "href",
+    "/projects/mezzala",
+  );
+  await expect(nav.getByRole("link", { name: /LeadIQ/ })).toHaveAttribute(
+    "href",
+    "/projects/leadiq",
+  );
 });
