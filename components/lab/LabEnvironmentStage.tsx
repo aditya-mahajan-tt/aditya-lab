@@ -1,5 +1,6 @@
 "use client";
 
+import { ChapterHeading } from "@/components/navigation/ChapterHeading";
 import { useEffect, useState } from "react";
 import { journey } from "@/data/journey";
 import { stations } from "@/data/stations";
@@ -15,6 +16,7 @@ export function LabEnvironmentStage() {
 
   return (
     <div className="container-lab">
+      <ChapterHeading href="/lab" />
       <h1 id="lab-env-heading" className="text-[length:var(--text-3xl)]">
         {journey.labTitle}
       </h1>
@@ -34,11 +36,7 @@ export function LabEnvironmentStage() {
                 ←
               </button>
             )}
-            <p
-              aria-live="polite"
-              aria-atomic="true"
-              className="text-center font-mono text-xs uppercase tracking-widest"
-            >
+            <p className="text-center font-mono text-xs uppercase tracking-widest">
               <span className="mr-2 text-accent">0{index + 1}</span>
               {current.label}
             </p>
@@ -54,8 +52,18 @@ export function LabEnvironmentStage() {
               </button>
             )}
           </div>
+          {interactive && (
+            <p
+              className="mt-4 min-h-[6lh] text-text-muted sm:min-h-[4lh]"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <span className="sr-only">{current.label}. </span>
+              {current.example}
+            </p>
+          )}
         </div>
-        <StationsFallback highlightedId={current.id} onPreview={select} />
+        <StationsFallback highlightedId={current.id} onPreview={select} interactive={interactive} />
       </div>
     </div>
   );

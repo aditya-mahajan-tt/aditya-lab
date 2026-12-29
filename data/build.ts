@@ -1,3 +1,4 @@
+import { tagline } from "./positioning";
 import { BuildModeSchema } from "./schema";
 
 /**
@@ -25,7 +26,7 @@ import { BuildModeSchema } from "./schema";
  *   ],
  */
 export const buildMode = BuildModeSchema.parse({
-  why: "This site exists to prove the AI × Product × Business claim by being built well, not by asserting it in prose — every layer, from the data model to the 3D core, is itself the demonstration.",
+  why: `I built this site to show what ${tagline} means in practice. Every layer, from the data model to the 3D scene, is part of the demonstration.`,
 
   stack: [
     { id: "FRONTEND", tools: ["Next.js (App Router)", "React", "TypeScript", "Tailwind CSS"] },

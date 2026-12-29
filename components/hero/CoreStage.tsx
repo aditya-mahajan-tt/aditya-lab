@@ -316,27 +316,13 @@ export function CoreStage({
           </button>
         )}
       </div>
-      {ready && (
+      {ready && (!guided || !reduced) && (
         <div className="web-tools">
           {guided ? (
-            <div className="story-tools">
-              <Link
-                href="/lab"
-                className="inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase hover:text-accent"
-              >
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  stroke="currentColor"
-                  fill="none"
-                >
-                  <path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z" />
-                </svg>
-                Lab stations
-              </Link>
-            </div>
+            <span className="travel-caption">
+              <span>{hero.transitions}</span>
+              <span>{hero.tap}</span>
+            </span>
           ) : (
             <div role="group" aria-label="Filter destinations">
               {(Object.entries(filters) as [Filter, string][]).map(([k, label]) => (

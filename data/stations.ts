@@ -13,6 +13,7 @@ export type Station = {
   label: string;
   route: string;
   description: string;
+  example: string;
   /** True once the station has its own 3D object — PLAN.md/objects/stations. */
   built: boolean;
 };
@@ -28,7 +29,9 @@ export const stations: Station[] = [
     order: 0,
     label: "Workstation",
     route: "/build",
-    description: "See the stack and design decisions behind this site.",
+    description: "How does this portfolio still work if the 3D scene fails?",
+    example:
+      "I kept the résumé, project links and contact details usable even when the browser can’t load the interactive map.",
     built: true,
   },
   {
@@ -36,7 +39,9 @@ export const stations: Station[] = [
     order: 1,
     label: "Neural Core",
     route: "/systems#neural-heading",
-    description: "Trace five capabilities back to the projects that used them.",
+    description: "Which projects show how I work? Follow each skill to a concrete example.",
+    example:
+      "At Accordion I ran tests to understand why subscribers left. At Turbotork I built the first version of the product and hired the engineers who helped expand it.",
     built: true,
   },
   {
@@ -44,7 +49,9 @@ export const stations: Station[] = [
     order: 2,
     label: "Automation Engine",
     route: "/systems#automation-heading",
-    description: "Follow an input through enrichment, AI and a decision.",
+    description: "What can AI handle, and where does a person review the result?",
+    example:
+      "At Turbotork I split engineering tasks into five steps. An approved plan guides the build, and the team can review the change before it goes live.",
     built: true,
   },
   {
@@ -52,7 +59,9 @@ export const stations: Station[] = [
     order: 3,
     label: "Strategy Wall",
     route: "/systems#strategy-heading",
-    description: "Follow a launch from market selection to channel strategy.",
+    description: "Who would I sell to first, and how would I reach them?",
+    example:
+      "For goSTOPS, our team asked companies what stopped them booking group trips during the monsoon. That shaped our recommendations on whom to approach.",
     built: true,
   },
   {
@@ -60,7 +69,9 @@ export const stations: Station[] = [
     order: 4,
     label: "Experiment Table",
     route: "/experiments",
-    description: "Explore prototypes, tests and what broke.",
+    description: "What happened when I tried automating the search for customers?",
+    example:
+      "My prototype found leads and drafted messages. It saved time, but deciding which leads were worth pursuing still took human judgment.",
     built: true,
   },
   {
@@ -68,7 +79,9 @@ export const stations: Station[] = [
     order: 5,
     label: "Communication Terminal",
     route: "/contact",
-    description: "Send a message or ask the lab a question.",
+    description: "Working on a similar problem? Tell me about it.",
+    example:
+      "I’m interested in product, AI and entrepreneurship. You can reach me by email or LinkedIn, or ask the lab about a specific project.",
     built: true,
   },
 ];

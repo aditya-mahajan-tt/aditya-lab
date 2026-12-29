@@ -1,3 +1,4 @@
+import { tagline } from "./positioning";
 import { AboutSchema } from "./schema";
 
 /**
@@ -21,7 +22,7 @@ export const about = AboutSchema.parse({
   heroRole: "Product manager · ex-co-founder, Head of Product at Turbotork · PGP, Masters' Union",
   // Proof first; ₹30L+ (cumulative, first five months) is from Aditya, 2026-12-04. Positioning is in the subline.
   heroHeadline: "Took a fleet-service SaaS from 0 to 40+ clients and ₹30L+ revenue in five months.",
-  heroSubline: "AI × Product × Business. Welcome to my digital laboratory.",
+  heroSubline: `${tagline}. Welcome to my digital laboratory.`,
 
   shortBio:
     "I'm a 0→1 operator who moves between strategy, product and analytics. I spent two years in Accordion's private equity practice, building the decision dashboards and forecasting models behind 200 initiatives worth $6B+ for a US media major, where initiative value grew from $5.6B to $6.9B in year one. Then I co-founded an early-stage fleet-service SaaS, Turbotork, as Head of Product: I solely built the MVP, scaled to 40+ clients and ₹5–6L monthly revenue five months after launch, and secured a $250K pre-seed round. I'm now at Masters' Union, deepening the product and AI side of that instinct.",

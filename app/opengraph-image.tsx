@@ -1,3 +1,4 @@
+import { tagline } from "@/data/positioning";
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
@@ -24,8 +25,8 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", fontSize: 28, letterSpacing: 8, color: "#B6FF4A" }}>
           ADITYA LAB
         </div>
-        <div style={{ display: "flex", marginTop: 28, fontSize: 56, letterSpacing: 2 }}>
-          AI × PRODUCT × BUSINESS
+        <div style={{ display: "flex", marginTop: 28, fontSize: 46, letterSpacing: 2 }}>
+          {tagline.toUpperCase()}
         </div>
         <div style={{ display: "flex", marginTop: 40, fontSize: 22, letterSpacing: 6, color: "#98A09E" }}>
           BUILD · EXPERIMENT · ITERATE

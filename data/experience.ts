@@ -1,3 +1,4 @@
+import { accordionLocation } from "./positioning";
 import { z } from "zod";
 import { ExperienceEntrySchema } from "./schema";
 
@@ -41,7 +42,7 @@ const raw = [
     planes: ["business"], // puts Accordion on the hero's outer ring
     company: "Accordion (formerly Merilytics)",
     role: "Business Associate / Senior Business Analyst",
-    location: "Mumbai",
+    location: accordionLocation,
     start: "2022-07",
     end: "2024-10",
     bullets: [

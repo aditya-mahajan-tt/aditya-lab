@@ -1,8 +1,9 @@
+import { tagline } from "./positioning";
 import type { HeroBody } from "./queries";
 import type { PlaneValue } from "./schema";
 
 export const hero = {
-  disciplines: "AI × Product × Business",
+  disciplines: tagline,
   caseStudy: "Turbotork case study",
   projects: "Explore Projects",
   contact: "Contact",
@@ -20,6 +21,7 @@ export const hero = {
   related: "Connected work",
   read: "Read full case study",
   shortNames: { "experiment-001": "AI Lead Gen" } as Record<string, string>,
+  transitions: "Page transition",
   modes: { bang: "Big Crunch / Bang", jump: "Quantum jump" },
   sections: {
     all: "All",

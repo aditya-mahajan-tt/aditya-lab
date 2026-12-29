@@ -1,3 +1,4 @@
+import { ChapterHeading } from "@/components/navigation/ChapterHeading";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { journey } from "@/data/journey";
@@ -20,7 +21,7 @@ export default function AboutPage() {
         <div className="container-lab">
           <IdentityMap>
             <div>
-              <p className="label mb-4">About me</p>
+              <ChapterHeading href="/about" />
               <h1 className="text-[length:var(--text-3xl)]">I’m Aditya Mahajan.</h1>
               <p className="prose-lab mt-5 text-[length:var(--text-lg)]">{journey.bio}</p>
               <p className="prose-lab mt-5 text-text-muted">{journey.turningPoint}</p>

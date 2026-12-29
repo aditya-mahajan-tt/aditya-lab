@@ -1,3 +1,5 @@
+import { accordionLocation } from "./positioning";
+
 // Condensed from about, education, experience and the approved project narratives.
 // Keep user-facing outcomes separate from prototypes and recommendations.
 export const journey = {
@@ -11,7 +13,7 @@ export const journey = {
     "Screenshots from Mezzala’s tactics board. Green is your team and orange is the opponent.",
   labTitle: "Lab stations",
   labIntro:
-    "Explore the tools, decisions and experiments behind my work. Choose an exhibit to open the full story.",
+    "How much should an AI decide on its own? Where should a product launch first? These are some of the decisions behind my projects. Each station shows how I approached one.",
   nodes: [
     {
       title: "About me",
@@ -23,7 +25,7 @@ export const journey = {
     {
       title: "Accordion",
       kind: "Work",
-      detail: "2022–24 · Mumbai",
+      detail: `2022–24 · ${accordionLocation}`,
       href: "/work#job-accordion",
       target: "accordion",
     },
@@ -44,7 +46,7 @@ export const journey = {
     {
       title: "BITS Pilani",
       kind: "Education",
-      detail: "2018–22 · Goa",
+      detail: "2018–22",
       secondTitle: "Masters’ Union",
       secondDetail: "2026 · Gurugram",
       href: "/about#education",
@@ -64,9 +66,9 @@ export const journey = {
   educationTitle: "From engineering to business",
   educationBridge:
     "At BITS Pilani, I studied chemical engineering and led a 100-person outreach team. After working in analytics and running product at Turbotork, I returned to the classroom at Masters’ Union to study technology and business management.",
-  work: "I moved from advising a US media company on subscriber retention to leading product at a fleet services startup. My independent builds and research are in",
+  work: "At Accordion, I tested what kept subscribers from leaving. At Turbotork, I went a step further. I co-founded the company, built the first product and led the team that grew it to 40+ customers.",
   projects:
-    "A football simulator, a tool for choosing what to work on next, and the research behind four business recommendations.",
+    "I built Mezzala to test football tactics and ORBIT to decide what to tackle each day. With Adda, I tested a different question. Would people pay for a product I sourced and sold myself?",
   jobs: {
     turbotork:
       "Fleet managers had to phone the garage for updates. I built the first version of a service platform, then hired and led two engineers to expand it from job cards to inspections, reports and billing.",

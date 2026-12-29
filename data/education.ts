@@ -25,7 +25,6 @@ const raw = [
     id: "bits-pilani",
     institution: "Birla Institute of Technology & Science, Pilani",
     program: "B.E. Chemical Engineering",
-    location: "Goa",
     start: "2018",
     end: "2022",
     // Leadership highlights from the same period (Quark / Zephyr Controls,

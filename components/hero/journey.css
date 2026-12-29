@@ -123,13 +123,6 @@ body:not(:has(.journey)) .chat-launcher span {
 .journey .web-tools {
   padding: 0 max(170px, 10vw) 0 var(--pad);
 }
-.journey .web-tools .story-tools {
-  justify-content: flex-start;
-  gap: 24px;
-}
-.journey .web-tools .story-tools button {
-  min-height: 44px;
-}
 .journey .web-rail {
   padding-bottom: 8px;
 }
@@ -153,22 +146,12 @@ body:not(:has(.journey)) .chat-launcher span {
   .journey .web-tools > div + div {
     gap: 12px;
   }
-  .journey .web-tools .story-tools {
-    gap: 12px;
-  }
-  .journey .web-tools .story-tools :is(a, button) {
-    letter-spacing: 0.02em;
-  }
 }
 @media (max-width: 900px) {
   .journey .web-tools {
     padding-inline: var(--pad) 78px;
     justify-content: space-between;
     flex-wrap: nowrap;
-  }
-  .journey .web-tools .story-tools {
-    width: auto;
-    gap: 16px;
   }
   .journey .web-tools [aria-label="Travel effect"] button:not(.web-pause) {
     display: none;
@@ -216,13 +199,6 @@ body:not(:has(.journey)) .chat-launcher span {
   .journey .web-tools {
     padding-inline: 14px 70px;
   }
-  .journey .web-tools .story-tools {
-    gap: 10px;
-  }
-  .journey .web-tools .story-tools :is(a, button) {
-    font-size: var(--text-xs);
-    letter-spacing: 0;
-  }
 
   .journey .web-tools [aria-label="Filter destinations"] {
     font-size: var(--text-xs);
@@ -240,9 +216,6 @@ body:not(:has(.journey)) .chat-launcher span {
 }
 .journey .web-rail {
   padding-bottom: 14px;
-}
-.journey .web-tools .story-tools a {
-  letter-spacing: 0.07em;
 }
 .journey .web-node[data-tour="earth"]::before,
 .journey .web-node[data-tour="earth"] i::after {
@@ -312,7 +285,7 @@ body:not(:has(.journey)) .chat-launcher span {
 #automation-heading,
 #strategy-heading,
 #neural-heading {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 @media (max-width: 610px) {
@@ -408,5 +381,55 @@ body:not(:has(.journey)) .chat-launcher span {
   }
   .shutter-stage {
     letter-spacing: 0;
+  }
+}
+
+/* Only scene controls live below the map. */
+.travel-caption {
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.travel-caption span + span {
+  display: none;
+}
+.journey .cosmos[data-guided="true"] .web-tools {
+  justify-content: flex-start;
+  gap: 28px;
+}
+@media (max-width: 900px) {
+  .travel-caption span:first-child {
+    display: none;
+  }
+  .travel-caption span + span {
+    display: inline;
+  }
+  .journey .cosmos[data-guided="true"] .web-tools {
+    justify-content: space-between;
+    padding-left: var(--pad);
+  }
+}
+@media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
+  .journey .cosmos[data-guided="true"] .web-field {
+    min-height: clamp(316px, 91vw, 502px);
+  }
+}
+@media (max-width: 365px) {
+  .journey .web-node[data-tour="accordion"] small {
+    font-size: 10px;
+  }
+}
+.journey .cosmos[data-guided="true"] .web-rail:last-child {
+  padding-bottom: 78px;
+}
+
+/* Short phones can place the chat button on the same row as Expand. */
+@media (max-width: 480px) and (max-height: 789px) {
+  .journey .web-rail {
+    padding-right: 72px;
+    gap: 8px;
+  }
+  .journey .web-expand svg {
+    display: none;
   }
 }

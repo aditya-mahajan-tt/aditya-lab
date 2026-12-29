@@ -28,8 +28,10 @@ test.describe("homepage tour", () => {
     await page.goto("/");
     await page.getByRole("button", { name: /take a short tour/i }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Next" }).click();
-    await dialog.getByRole("button", { name: "Next" }).click();
+    for (const target of ["Accordion", "Turbotork", "formations", "Lab Stations"]) {
+      await expect(dialog.getByRole("button", { name: new RegExp(target) })).toBeVisible();
+      await dialog.getByRole("button", { name: "Next" }).click();
+    }
     await dialog.getByRole("button", { name: /Explore my education/ }).click();
     await expect(page.locator("#education")).toBeInViewport();
     await expect(page.locator("#education")).toContainText("BITS Pilani");

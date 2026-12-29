@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { site } from "@/data/site";
 import { filled } from "@/components/ui/Placeholder";
@@ -30,22 +29,8 @@ export function Footer() {
                 </TrackedLink>
               </li>
             ))}
-          <li>
-            <Link
-              href="/contact"
-              className="flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-text-muted transition-colors hover:text-accent"
-            >
-              Contact
-            </Link>
-          </li>
         </ul>
       </div>
-
-      <p className="container-lab pb-6 font-mono text-[10px] uppercase tracking-[var(--tracking-mono)] text-text-muted">
-        <Link className="inline-flex min-h-11 items-center hover:text-accent" href="/lab">
-          Lab stations ↗
-        </Link>
-      </p>
     </footer>
   );
 }

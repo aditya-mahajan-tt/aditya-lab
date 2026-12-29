@@ -5,9 +5,11 @@ import { stations, type StationId } from "@/data/stations";
 export function StationsFallback({
   highlightedId,
   onPreview,
+  interactive,
 }: {
   highlightedId: StationId;
   onPreview: (index: number) => void;
+  interactive: boolean;
 }) {
   return (
     <ol className="divide-y divide-border border-y border-border">
@@ -25,6 +27,7 @@ export function StationsFallback({
             <span className="font-medium">{station.label}</span>
             <span aria-hidden="true">↗</span>
             <span className="col-start-2 mt-1 text-sm text-text-muted">{station.description}</span>
+            {!interactive && <span className="col-start-2 mt-2 text-sm">{station.example}</span>}
           </Link>
         </li>
       ))}

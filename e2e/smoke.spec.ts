@@ -241,10 +241,9 @@ test("/work lists Turbotork and Accordion but not UltraTech", async ({ page }) =
     "href",
     "/work/turbotork",
   );
-  await expect(page.getByRole("main").getByRole("link", { name: "Projects" })).toHaveAttribute(
-    "href",
-    "/projects",
-  );
+  await expect(
+    page.locator(".chapter-track").getByRole("link", { name: /Projects/i }),
+  ).toHaveAttribute("href", "/projects");
 });
 
 test("/projects has both section headings, ORBIT links to /systems/orbit and sorts after Mezzala", async ({

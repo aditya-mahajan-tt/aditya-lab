@@ -1,3 +1,4 @@
+import { ChapterHeading } from "@/components/navigation/ChapterHeading";
 import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import { journey } from "@/data/journey";
 import type { Metadata } from "next";
@@ -19,17 +20,9 @@ export default function WorkPage() {
     <section className="py-12 md:py-16">
       <div className="container-lab">
         <SurveyHeader subject="work">
+          <ChapterHeading href="/work" />
           <h1 className="text-[length:var(--text-3xl)]">Work</h1>
-          <p className="prose-lab mt-4 text-text-muted">
-            {journey.work}{" "}
-            <Link
-              className="inline-flex items-center min-h-11 text-accent hover:underline"
-              href="/projects"
-            >
-              Projects
-            </Link>
-            .
-          </p>
+          <p className="prose-lab mt-4 text-text-muted">{journey.work}</p>
         </SurveyHeader>
         <ul className="mt-12 divide-y divide-border border-y border-border">
           {jobs.map((job) => {
@@ -87,7 +80,7 @@ export default function WorkPage() {
                       className="inline-flex min-h-11 items-center text-accent hover:underline"
                       href="/work/turbotork"
                     >
-                      Next, why I co-founded Turbotork →
+                      Why I co-founded Turbotork →
                     </Link>
                   )}
                   {caseStudy && caseStudy.kind === "work" && (

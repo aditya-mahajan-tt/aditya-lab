@@ -30,7 +30,7 @@ function captureDust() {
   }
   const range = document.createRange();
   for (const el of document.querySelectorAll(
-    "main h1, .web-intro p, .web-actions a, .web-node span, nav[aria-label=Primary]>a, .web-tools button",
+    "main h1, .web-intro p, .web-actions a, .web-node span, .web-tools button",
   )) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {

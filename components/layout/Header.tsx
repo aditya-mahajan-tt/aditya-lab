@@ -1,67 +1,48 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { returnHome } from "@/components/navigation/returnHome";
 import { useLabStore } from "@/lib/store";
-import { useHideOnScroll } from "@/lib/utils/useHideOnScroll";
 import { NavOverlay } from "@/components/navigation/NavOverlay";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
 import type { CommandItem } from "@/lib/search";
 import { usePathname } from "next/navigation";
-import { primaryLinks, activeSection } from "@/data/navigation";
+import { chapters, activeSection } from "@/data/navigation";
 import { hero } from "@/data/hero";
 import { site } from "@/data/site";
 import { analytics } from "@/lib/analytics/events";
 
-/**
- * PLAN.md Phase 3. Wordmark, MENU (the full-screen overlay in NavOverlay)
- * and ⌘K (the CommandPalette) — hides on scroll down, reveals on scroll up.
- * Stays put while either overlay is open so the open trigger never scrolls
- * away from under the user.
- *
- * The blur backdrop lives on a decorative sibling, not on <header> itself,
- * and the hide/reveal animates `top` rather than `transform`: both
- * `backdrop-filter` and `transform` establish a new containing block for
- * `position: fixed` descendants, which would trap NavOverlay's full-screen
- * panel inside the header's own (short) box instead of the viewport.
- */
 export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) {
-  const active = activeSection(usePathname());
-  const menuOpen = useLabStore((s) => s.menuOpen);
-  const commandPaletteOpen = useLabStore((s) => s.commandPaletteOpen);
-  const tourOpen = useLabStore((s) => s.tourOpen);
-  // The tour points at header buttons, so the header must not slide away mid-tour.
-  const hidden = useHideOnScroll(menuOpen || commandPaletteOpen || tourOpen);
+  const pathname = usePathname();
+  const active = activeSection(pathname);
+  const paused = useLabStore((s) => s.paused || s.tourOpen);
+  const [atEnd, setAtEnd] = useState(false);
 
-  const headerRef = useRef<HTMLElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-
+  // Cue the next chapter once when the reader reaches the footer. Never
+  // advance a page, change focus or treat a direct visit as prior progress.
   useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setHeaderHeight(entry.contentRect.height);
+    setAtEnd(false);
+    const footer = document.querySelector("body > footer");
+    if (!footer || pathname === "/" || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setAtEnd(true);
+        observer.disconnect();
+      }
     });
-    observer.observe(el);
+    observer.observe(footer);
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return (
-    <header
-      ref={headerRef}
-      style={{ top: hidden ? -headerHeight : 0 }}
-      className="sticky z-[var(--z-header)] transition-[top] duration-[var(--duration-medium)] ease-[var(--ease-out-lab)]"
-    >
+    <header className="site-header sticky top-0 z-[var(--z-header)]">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 border-b border-border bg-bg/80 backdrop-blur-md"
       />
 
-      <nav
-        aria-label="Primary"
-        className="relative flex items-center justify-between px-[4.6vw] py-3"
-      >
+      <nav aria-label="Primary" className="primary-bar relative">
         <Link
           href="/"
           onNavigate={returnHome}
@@ -89,19 +70,35 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
           Aditya Lab
         </Link>
 
-        <div className="web-nav-links flex items-center gap-2">
-          {primaryLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active === item.href ? "location" : undefined}
-              className="mr-5 hidden min-h-11 items-center font-mono text-xs uppercase tracking-widest hover:text-accent aria-[current=location]:text-accent lg:flex"
-            >
-              {item.label}
-            </Link>
+        <ol
+          className="chapter-track"
+          aria-label="Portfolio journey"
+          data-preview={pathname === "/"}
+          data-paused={paused}
+          data-end={atEnd}
+        >
+          {chapters.map((item, i) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                data-tour={item.href === "/lab" ? "lab" : undefined}
+                aria-current={active === item.href ? "location" : undefined}
+              >
+                {item.label}
+              </Link>
+              {i < chapters.length - 1 && (
+                <span aria-hidden="true" className="chapter-line">
+                  <i />
+                </span>
+              )}
+            </li>
           ))}
+        </ol>
+        <div className="web-nav-links flex items-center gap-2">
           <Link
             href="/contact"
+            data-tour="contact"
+            aria-current={active === "/contact" ? "page" : undefined}
             className="mr-0 flex min-h-11 min-w-11 items-center font-mono text-[10px] uppercase hover:text-accent sm:mr-4 sm:text-xs sm:tracking-widest"
           >
             {hero.contact}

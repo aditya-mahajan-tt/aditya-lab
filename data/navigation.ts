@@ -1,19 +1,20 @@
 export type NavItem = { label: string; href: string; description: string };
 
-// This is also the keyboard and mobile navigation order. Fragments are useful
-// search results, but only canonical pages belong in the sitemap.
+// One order for the sticky header, directory, chapter headings and tour.
+export const chapters = [
+  { label: "WORK", href: "/work", description: "From analyst to co-founder" },
+  { label: "PROJECTS", href: "/projects", description: "Ideas I put to the test" },
+  { label: "LAB STATIONS", href: "/lab", description: "How I make decisions" },
+  { label: "ABOUT", href: "/about", description: "The person behind the work" },
+] as const satisfies readonly NavItem[];
+export type Chapter = (typeof chapters)[number]["href"];
+
 export const menuGroups = [
   {
     title: "Portfolio",
     items: [
       { label: "HOME", href: "/", description: "Aditya’s interactive map" },
-      { label: "WORK", href: "/work", description: "Roles at Turbotork and Accordion" },
-      {
-        label: "PROJECTS",
-        href: "/projects",
-        description: "Independent builds and strategy studies",
-      },
-      { label: "ABOUT", href: "/about", description: "My story and interests" },
+      ...chapters,
       {
         label: "EDUCATION",
         href: "/about#education",
@@ -51,18 +52,18 @@ export const menuGroups = [
       { label: "EXPERIMENTS", href: "/experiments", description: "Prototypes and tests" },
       { label: "LAB LOG", href: "/log", description: "Notes on what changed" },
       { label: "BUILD MODE", href: "/build", description: "How I built this site" },
-      { label: "LAB STATIONS", href: "/lab", description: "Explore the interactive exhibits" },
     ],
   },
 ] satisfies { title: string; items: NavItem[] }[];
 
 export const menuLinks = menuGroups.flatMap((group) => group.items);
 export const navigation = menuLinks.filter((item) => !item.href.includes("#"));
-export const primaryLinks = menuLinks.filter((item) =>
-  ["/work", "/projects", "/about"].includes(item.href),
-);
 
+// ORBIT keeps its published URL, but belongs to Projects. Station pages
+// stay in the Lab chapter so a deep link always has a visible parent.
 export function activeSection(path: string) {
   if (path.startsWith("/systems/")) return "/projects";
-  return path === "/" ? path : "/" + path.split("/")[1];
+  const root = "/" + path.split("/")[1];
+  if (["/systems", "/thinking", "/experiments", "/log", "/build"].includes(root)) return "/lab";
+  return root;
 }

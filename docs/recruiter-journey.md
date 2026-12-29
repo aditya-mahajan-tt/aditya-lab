@@ -11,6 +11,21 @@ The review repeatedly raised information overload and technical language. It als
 | 3 | Was this a job, a solo build or a proposal? | Separate Work and Projects. Label team work, coursework, live products and early findings. | Visitors can distinguish Accordion from Mezzala and distinguish a recommendation from a measured result. |
 | 4 | Who would I be working with? | Open About with product ownership at Turbotork. Explain the move from analytics to founding, then connect education, personal interests and current work. | The visitor can recall something personal and explain the career transition. |
 
+## A continuous story for recruiters
+
+The header stays visible throughout the flight effects and while scrolling. The recommended order answers four different questions. Visitors arriving from a direct link can start anywhere.
+
+| Chapter | Recruiter question | First piece of evidence | Connection |
+| --- | --- | --- | --- |
+| 01 Work | What did Aditya own? | At Accordion he tested subscriber retention. At Turbotork he built the first product and hired two engineers. | How does he decide what to build when he sets the brief? |
+| 02 Projects | What has he tried independently? | Mezzala demonstrates a football question, ORBIT a daily planning problem, and Adda a test of demand. | Which choices did he make along the way? |
+| 03 Lab Stations | How does he make decisions? | Each instrument shows an example, including where AI needs human review and how the goSTOPS team chose an audience. | Where did he develop that approach? |
+| 04 About | Who would I work with? | The move from analytics to founding, the BITS Pilani and Masters’ Union timeline, and the interests behind his projects. | Contact and the résumé are visible at every stage. |
+
+The chapter list in `data/navigation.ts` determines header order, directory order, page captions and tour order. The highlighted chapter indicates the current section, with no assumptions about which pages someone has visited. A brief pulse shows the sequence on Home. Reaching the footer cues the next chapter in that same header. The fixed arrow and active underline remain with motion disabled. There is no timed navigation, scroll interception or second page directory below the scene.
+
+An interview should test whether the labels alone explain the sequence. Ask a participant who opens Mezzala directly where they would look for a hiring decision, an AI workflow and education. Record the first click and any hesitation, then ask what they would remember about Aditya in a hiring discussion.
+
 ## Where each story belongs
 
 The follow-up review identified two kinds of confusion. Visitors had to guess which navigation control would open a page, and they could not tell which artefacts were jobs, working products or proposals. Shortening the copy also removed useful visual evidence.
