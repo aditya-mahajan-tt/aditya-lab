@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { journey } from "@/data/journey";
+import { headlineParts } from "@/data/about";
 
 import { site } from "@/data/site";
 import { getStoryGraph } from "@/data/webGraph";
@@ -20,7 +20,20 @@ export function Hero() {
           ))}
         </h1>
         <p className="web-scope">{hero.disciplines}</p>
-        <p className="web-lead">{journey.lead}</p>
+        <p className="web-lead">
+          I{" "}
+          {headlineParts.map(({ text, highlight }, i) =>
+            highlight ? (
+              <strong key={text} className="whitespace-nowrap font-semibold text-accent">
+                {text}
+              </strong>
+            ) : i === 0 ? (
+              text.charAt(0).toLowerCase() + text.slice(1)
+            ) : (
+              text
+            ),
+          )}
+        </p>
         <div className="web-actions">
           {graph.points[0] && (
             <Link className="web-feature" href={graph.points[0].href}>

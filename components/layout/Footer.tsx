@@ -7,8 +7,8 @@ import { SoundControl } from "@/components/ui/SoundControl";
 export function Footer() {
   return (
     <footer className="border-t border-border pb-16">
-      <div className="container-lab flex flex-col gap-4 py-10 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
+      <div className="footer-bar container-lab flex flex-col gap-4 py-10 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+        <div className="footer-settings flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
           <p className="label">ADITYA LAB — BUILD · EXPERIMENT · ITERATE</p>
           <QualityControl />
           <SoundControl />

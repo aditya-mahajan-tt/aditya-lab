@@ -9,12 +9,16 @@ export const chapters = [
 ] as const satisfies readonly NavItem[];
 export type Chapter = (typeof chapters)[number]["href"];
 
+export const primaryLinks = [
+  { label: "HOME", href: "/", description: "Aditya’s interactive map" },
+  ...chapters,
+] as const;
+
 export const menuGroups = [
   {
     title: "Portfolio",
     items: [
-      { label: "HOME", href: "/", description: "Aditya’s interactive map" },
-      ...chapters,
+      ...primaryLinks,
       {
         label: "EDUCATION",
         href: "/about#education",

@@ -17,11 +17,19 @@ import { AboutSchema } from "./schema";
 /** Associates the cumulative figure in the headline with its case study. */
 export const headlineProjectSlug = "turbotork";
 
+export const headlineParts = [
+  { text: "Took a fleet-service SaaS from 0 to " },
+  { text: "40+ clients", highlight: true },
+  { text: " and " },
+  { text: "₹30L+ revenue", highlight: true },
+  { text: " in five months." },
+];
+
 export const about = AboutSchema.parse({
   // Hero one-liner under the name; every fact here is already in longBio.
   heroRole: "Product manager · ex-co-founder, Head of Product at Turbotork · PGP, Masters' Union",
   // Proof first; ₹30L+ (cumulative, first five months) is from Aditya, 2026-12-04. Positioning is in the subline.
-  heroHeadline: "Took a fleet-service SaaS from 0 to 40+ clients and ₹30L+ revenue in five months.",
+  heroHeadline: headlineParts.map((part) => part.text).join(""),
   heroSubline: `${tagline}. Welcome to my digital laboratory.`,
 
   shortBio:

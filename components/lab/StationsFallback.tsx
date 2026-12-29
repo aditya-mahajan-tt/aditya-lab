@@ -12,7 +12,7 @@ export function StationsFallback({
   interactive: boolean;
 }) {
   return (
-    <ol className="divide-y divide-border border-y border-border">
+    <ol className="station-index" data-interactive={interactive}>
       {stations.map((station, index) => (
         <li key={station.id} data-active={station.id === highlightedId} className="station-row">
           <Link
@@ -21,12 +21,14 @@ export function StationsFallback({
             aria-label={`Open ${station.label}`}
             onFocus={() => onPreview(index)}
             onMouseEnter={() => onPreview(index)}
-            className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 py-4"
+            className="station-link"
           >
             <span className="font-mono text-xs">0{index + 1}</span>
             <span className="font-medium">{station.label}</span>
             <span aria-hidden="true">↗</span>
-            <span className="col-start-2 mt-1 text-sm text-text-muted">{station.description}</span>
+            <span className="station-description text-sm text-text-muted">
+              {station.description}
+            </span>
             {!interactive && <span className="col-start-2 mt-2 text-sm">{station.example}</span>}
           </Link>
         </li>

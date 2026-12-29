@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function LabPage() {
   return (
-    <section id="stations" className="py-12 md:py-16" aria-labelledby="lab-env-heading">
+    <section id="stations" aria-labelledby="lab-env-heading">
       <LabEnvironmentStage />
     </section>
   );

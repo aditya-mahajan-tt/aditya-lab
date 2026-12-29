@@ -3,7 +3,6 @@ import { accordionLocation } from "./positioning";
 // Condensed from about, education, experience and the approved project narratives.
 // Keep user-facing outcomes separate from prototypes and recommendations.
 export const journey = {
-  lead: "I co-founded Turbotork and led product from our first digital repair record to 40+ business customers. I also build AI tools and simulate football matches.",
   education: "BITS Pilani → Masters’ Union",
   personal: "About me",
   chartTitle: "How service times changed",
@@ -13,7 +12,7 @@ export const journey = {
     "Screenshots from Mezzala’s tactics board. Green is your team and orange is the opponent.",
   labTitle: "Lab stations",
   labIntro:
-    "How much should an AI decide on its own? Where should a product launch first? These are some of the decisions behind my projects. Each station shows how I approached one.",
+    "Preview a decision with the arrows or open a station for the full story.",
   nodes: [
     {
       title: "About me",

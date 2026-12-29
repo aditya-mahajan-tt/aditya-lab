@@ -15,16 +15,20 @@ export function LabEnvironmentStage() {
   if (!current) return null;
 
   return (
-    <div className="container-lab">
-      <ChapterHeading href="/lab" />
-      <h1 id="lab-env-heading" className="text-[length:var(--text-3xl)]">
-        {journey.labTitle}
-      </h1>
-      <p className="prose-lab mt-4 text-text-muted">{journey.labIntro}</p>
-      <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1.18fr_1fr] lg:gap-16">
-        <div className="relative">
+    <div className="container-lab lab-room">
+      <div className="lab-heading">
+        <div>
+          <ChapterHeading href="/lab" />
+          <h1 id="lab-env-heading" className="text-[length:var(--text-3xl)]">
+            {journey.labTitle}
+          </h1>
+        </div>
+        <p className="lab-instruction text-text-muted">{journey.labIntro}</p>
+      </div>
+      <div className="lab-layout">
+        <div className="lab-preview">
           <Instrument subject={current.id} />
-          <div className="flex items-center justify-between gap-2 border-y border-border py-3">
+          <div className="station-controls">
             {interactive && (
               <button
                 type="button"
@@ -53,11 +57,7 @@ export function LabEnvironmentStage() {
             )}
           </div>
           {interactive && (
-            <p
-              className="mt-4 min-h-[6lh] text-text-muted sm:min-h-[4lh]"
-              aria-live="polite"
-              aria-atomic="true"
-            >
+            <p className="station-example text-text-muted" aria-live="polite" aria-atomic="true">
               <span className="sr-only">{current.label}. </span>
               {current.example}
             </p>

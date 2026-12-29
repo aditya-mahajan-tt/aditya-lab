@@ -3,6 +3,7 @@
 @import "../components/cosmos/atlas.css";
 @import "../components/hero/journey.css";
 @import "../components/navigation/chapters.css";
+@import "../components/lab/stations.css";
 
 /* ============================================================================
    DESIGN TOKENS — the single source of truth.

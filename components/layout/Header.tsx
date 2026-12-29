@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { returnHome } from "@/components/navigation/returnHome";
 import { useLabStore } from "@/lib/store";
@@ -8,7 +7,8 @@ import { NavOverlay } from "@/components/navigation/NavOverlay";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
 import type { CommandItem } from "@/lib/search";
 import { usePathname } from "next/navigation";
-import { chapters, activeSection } from "@/data/navigation";
+import { activeSection } from "@/data/navigation";
+import { JourneyNav } from "@/components/navigation/JourneyNav";
 import { hero } from "@/data/hero";
 import { site } from "@/data/site";
 import { analytics } from "@/lib/analytics/events";
@@ -17,24 +17,6 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
   const pathname = usePathname();
   const active = activeSection(pathname);
   const paused = useLabStore((s) => s.paused || s.tourOpen);
-  const [atEnd, setAtEnd] = useState(false);
-
-  // Cue the next chapter once when the reader reaches the footer. Never
-  // advance a page, change focus or treat a direct visit as prior progress.
-  useEffect(() => {
-    setAtEnd(false);
-    const footer = document.querySelector("body > footer");
-    if (!footer || pathname === "/" || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) {
-        setAtEnd(true);
-        observer.disconnect();
-      }
-    });
-    observer.observe(footer);
-    return () => observer.disconnect();
-  }, [pathname]);
-
   return (
     <header className="site-header sticky top-0 z-[var(--z-header)]">
       <div
@@ -70,30 +52,7 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
           Aditya Lab
         </Link>
 
-        <ol
-          className="chapter-track"
-          aria-label="Portfolio journey"
-          data-preview={pathname === "/"}
-          data-paused={paused}
-          data-end={atEnd}
-        >
-          {chapters.map((item, i) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                data-tour={item.href === "/lab" ? "lab" : undefined}
-                aria-current={active === item.href ? "location" : undefined}
-              >
-                {item.label}
-              </Link>
-              {i < chapters.length - 1 && (
-                <span aria-hidden="true" className="chapter-line">
-                  <i />
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
+        <JourneyNav active={active} paused={paused} />
         <div className="web-nav-links flex items-center gap-2">
           <Link
             href="/contact"

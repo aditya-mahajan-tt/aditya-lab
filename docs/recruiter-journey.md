@@ -13,16 +13,16 @@ The review repeatedly raised information overload and technical language. It als
 
 ## A continuous story for recruiters
 
-The header stays visible throughout the flight effects and while scrolling. The recommended order answers four different questions. Visitors arriving from a direct link can start anywhere.
+The header stays visible throughout the flight effects and while scrolling. Home opens the map. The original headline shows 40+ clients and ₹30L+ in cumulative revenue over five months. The recommended order answers four different questions. Visitors arriving from a direct link can start anywhere.
 
 | Chapter | Recruiter question | First piece of evidence | Connection |
 | --- | --- | --- | --- |
 | 01 Work | What did Aditya own? | At Accordion he tested subscriber retention. At Turbotork he built the first product and hired two engineers. | How does he decide what to build when he sets the brief? |
 | 02 Projects | What has he tried independently? | Mezzala demonstrates a football question, ORBIT a daily planning problem, and Adda a test of demand. | Which choices did he make along the way? |
-| 03 Lab Stations | How does he make decisions? | Each instrument shows an example, including where AI needs human review and how the goSTOPS team chose an audience. | Where did he develop that approach? |
+| 03 Lab Stations | How does he make decisions? | All six station links sit alongside one preview on desktop or below it on a phone. Examples include AI review and how the goSTOPS team chose an audience. | Where did he develop that approach? |
 | 04 About | Who would I work with? | The move from analytics to founding, the BITS Pilani and Masters’ Union timeline, and the interests behind his projects. | Contact and the résumé are visible at every stage. |
 
-The chapter list in `data/navigation.ts` determines header order, directory order, page captions and tour order. The highlighted chapter indicates the current section, with no assumptions about which pages someone has visited. A brief pulse shows the sequence on Home. Reaching the footer cues the next chapter in that same header. The fixed arrow and active underline remain with motion disabled. There is no timed navigation, scroll interception or second page directory below the scene.
+The chapter list in `data/navigation.ts` determines header order, directory order, page captions and tour order. The highlighted chapter indicates the current section, with no assumptions about which pages someone has visited. The Home node precedes the four chapters. A small pulse travels along the connecting threads, while a green icon and double ring mark the actual location. The pulse can be paused from the menu and stays off when the visitor requests reduced motion. There is no timed navigation, scroll interception or second page directory below the scene.
 
 An interview should test whether the labels alone explain the sequence. Ask a participant who opens Mezzala directly where they would look for a hiring decision, an AI workflow and education. Record the first click and any hesitation, then ask what they would remember about Aditya in a hiring discussion.
 

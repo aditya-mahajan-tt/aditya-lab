@@ -20,6 +20,8 @@ import { useBodyScrollLock } from "@/lib/utils/useBodyScrollLock";
 export function NavOverlay() {
   const menuOpen = useLabStore((s) => s.menuOpen);
   const setMenuOpen = useLabStore((s) => s.setMenuOpen);
+  const paused = useLabStore((s) => s.paused);
+  const setPaused = useLabStore((s) => s.setPaused);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname();
   const panelId = useId();
@@ -105,6 +107,15 @@ export function NavOverlay() {
               </ul>
             </div>
           ))}
+          {menuOpen && (
+            <button
+              type="button"
+              className="min-h-11 justify-self-start font-mono text-xs uppercase text-text-muted hover:text-accent motion-reduce:hidden"
+              onClick={() => setPaused(!paused)}
+            >
+              {paused ? "Resume motion" : "Pause motion"}
+            </button>
+          )}
         </nav>
       </div>
     </details>
