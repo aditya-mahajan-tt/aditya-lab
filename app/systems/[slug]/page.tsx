@@ -1,3 +1,4 @@
+import { ProjectExplainer } from "@/components/projects/ProjectExplainer";
 import { ProjectNavigation } from "@/components/projects/ProjectNavigation";
 import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import type { Metadata } from "next";
@@ -55,7 +56,7 @@ export default async function WorkflowPage({ params }: Params) {
 
   return (
     <article>
-      <header className="section">
+      <header className="py-8 md:py-14">
         <div className="container-lab">
           <Link
             className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
@@ -63,7 +64,7 @@ export default async function WorkflowPage({ params }: Params) {
           >
             ← Projects
           </Link>
-          <SurveyHeader subject="strategy-wall">
+          <div className="explainer-intro mt-5">
             <RevealText>
               <p className="label mb-4">
                 WORKFLOW_{w.id} · {w.year}
@@ -74,7 +75,10 @@ export default async function WorkflowPage({ params }: Params) {
               {w.subtitle && (
                 <p className="mt-2 text-[length:var(--text-lg)] text-text-muted">{w.subtitle}</p>
               )}
-              <p className="prose-lab mt-8 text-[length:var(--text-lg)]">
+            </RevealText>
+            {w.slug === "orbit" && <ProjectExplainer slug={w.slug} />}
+            <RevealText>
+              <p className="prose-lab mt-4 md:mt-8 text-[length:var(--text-lg)]">
                 <Fill value={w.summary} />
               </p>
               <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-4">
@@ -92,16 +96,18 @@ export default async function WorkflowPage({ params }: Params) {
                 )}
               </dl>
             </RevealText>
-          </SurveyHeader>
+          </div>
         </div>
       </header>
 
       <Section n="01" label="WHY">
-        <RevealText>
-          <p className="prose-lab text-[length:var(--text-lg)] text-text-muted">
-            <Fill value={w.why} />
-          </p>
-        </RevealText>
+        <SurveyHeader subject="strategy-wall">
+          <RevealText>
+            <p className="prose-lab text-[length:var(--text-lg)] text-text-muted">
+              <Fill value={w.why} />
+            </p>
+          </RevealText>
+        </SurveyHeader>
       </Section>
 
       <Section n="02" label="THE FLOW">

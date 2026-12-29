@@ -1,3 +1,4 @@
+import { ProjectExplainer } from "./ProjectExplainer";
 import { ProjectEvidence } from "./ProjectEvidence";
 import { briefs } from "@/data/journey";
 import { ConnectedWeb } from "@/components/hero/ConnectedWeb";
@@ -12,7 +13,7 @@ import { ProcessDiagram } from "@/components/systems/ProcessDiagram";
 export function ProjectDetail({ project }: { project: Project }) {
   const brief = briefs[project.slug];
   const work = project.kind === "work";
-  const hasVisual = ["turbotork", "mezzala"].includes(project.slug);
+  const isMezzala = project.slug === "mezzala";
 
   /** The nine-section case study structure. Sections with no content are omitted. */
   const sections: Array<{ n: string; label: string; body?: string }> = [
@@ -37,48 +38,58 @@ export function ProjectDetail({ project }: { project: Project }) {
         </Link>
         <div
           className={
-            hasVisual
+            project.slug === "turbotork"
               ? "mt-5 grid items-center gap-10 md:grid-cols-2 lg:gap-20"
-              : "mt-5 max-w-[68ch]"
+              : "mt-5"
           }
         >
-          <div>
-            <p className="label mb-4">
-              {brief?.role ?? project.subtitle} · {project.year}
-            </p>
-            <h1 className="text-[length:var(--text-3xl)]">{project.title}</h1>
-            <p className="mt-5 text-[length:var(--text-lg)]">{brief?.why ?? project.summary}</p>
-            {brief && (
-              <>
-                <h2 className="label mt-7 text-accent">{brief.label}</h2>
-                <p className="mt-2 text-text-muted">{brief.evidence}</p>
-              </>
-            )}
-            <div className="mt-6 flex flex-wrap gap-3">
-              {project.links
-                .filter((l) => filled(l.url))
-                .map((l) => (
-                  <a
-                    href={l.url}
-                    key={l.url}
-                    className="inline-flex min-h-11 items-center rounded-sm bg-accent px-5 font-medium text-bg hover:bg-text"
-                  >
-                    {l.label} ↗
-                  </a>
-                ))}
-              {work && (
-                <Link
-                  href="/systems#agent-pipeline"
-                  className="inline-flex min-h-11 items-center text-accent hover:underline"
-                >
-                  See the AI workflow →
-                </Link>
+          <div className={isMezzala ? "explainer-intro" : "max-w-[68ch]"}>
+            <div>
+              <p className="label mb-4">
+                {brief?.role ?? project.subtitle} · {project.year}
+              </p>
+              <h1 className="text-[length:var(--text-3xl)]">{project.title}</h1>
+              <p className="mt-5 text-[length:var(--text-lg)]">{brief?.why ?? project.summary}</p>
+            </div>
+            {isMezzala && <ProjectExplainer slug="mezzala" />}
+            <div>
+              {brief && (
+                <>
+                  <h2 className="label mt-7 text-accent">{brief.label}</h2>
+                  <p className="mt-2 text-text-muted">{brief.evidence}</p>
+                </>
               )}
+              <div className="mt-6 flex flex-wrap gap-3">
+                {project.links
+                  .filter((l) => filled(l.url))
+                  .map((l) => (
+                    <a
+                      href={l.url}
+                      key={l.url}
+                      className="inline-flex min-h-11 items-center rounded-sm bg-accent px-5 font-medium text-bg hover:bg-text"
+                    >
+                      {l.label} ↗
+                    </a>
+                  ))}
+                {work && (
+                  <Link
+                    href="/systems#agent-pipeline"
+                    className="inline-flex min-h-11 items-center text-accent hover:underline"
+                  >
+                    See the AI workflow →
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
-          <ProjectEvidence slug={project.slug} />
+          {project.slug === "turbotork" && <ProjectEvidence slug={project.slug} />}
         </div>
       </header>
+      {isMezzala && (
+        <div className="container-lab border-t border-border py-10">
+          <ProjectEvidence slug={project.slug} />
+        </div>
+      )}
       {/* Native disclosures can acquire an open attribute before hydration.
           Keep that browser-owned state when a visitor opens one immediately. */}
       <details

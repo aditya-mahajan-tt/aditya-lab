@@ -9,6 +9,7 @@ import { matchCommands, ASK_THE_LAB_COMMAND_HREF, type CommandItem } from "@/lib
 import { cn } from "@/lib/utils/cn";
 import { useMagnetic } from "@/lib/utils/useMagnetic";
 import { analytics } from "@/lib/analytics/events";
+import { NodeIcon } from "./NodeIcon";
 import { playTone } from "@/lib/sound";
 
 /**
@@ -150,9 +151,10 @@ export function CommandPalette({ items }: { items: CommandItem[] }) {
         aria-label="Open command palette"
         data-tour="palette"
         data-cursor="interact"
-        className="hidden h-11 items-center gap-1.5 rounded-sm border border-border px-3 font-mono text-xs uppercase tracking-widest text-text-muted transition-colors duration-[var(--duration-fast)] hover:border-border-strong hover:text-text md:flex"
+        className="header-action hidden md:flex"
       >
-        {shortcut}
+        <NodeIcon path="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15 21 21" />
+        <span>{shortcut}</span>
       </button>
 
       <dialog

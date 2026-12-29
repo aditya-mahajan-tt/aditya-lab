@@ -39,6 +39,16 @@ html {
     display: none;
   }
 }
+@media (min-width: 768px) {
+  .explainer-intro {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(40px, 5vw, 80px);
+  }
+  .explainer-intro > :first-child {
+    align-self: end;
+  }
+}
 .tactics {
   display: grid;
   grid-template-columns: auto auto 1fr;
@@ -79,6 +89,25 @@ html {
 .tactic img {
   width: 100%;
   height: auto;
+}
+@media (min-width: 768px) {
+  .tactics {
+    grid-template-columns: auto auto 1fr calc(50% - 20px);
+    grid-template-rows: auto 1fr;
+  }
+  .tactics p {
+    grid-column: 1 / 4;
+    max-width: 38ch;
+    padding-right: 2rem;
+  }
+  .tactic label {
+    align-self: start;
+  }
+  .tactics figure {
+    grid-column: 4;
+    grid-row: 1 / 3;
+    margin-top: 0;
+  }
 }
 .case-more > summary,
 .job-more > summary {

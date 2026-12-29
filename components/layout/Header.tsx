@@ -8,6 +8,7 @@ import { CommandPalette } from "@/components/navigation/CommandPalette";
 import type { CommandItem } from "@/lib/search";
 import { usePathname } from "next/navigation";
 import { activeSection } from "@/data/navigation";
+import { NodeIcon } from "@/components/navigation/NodeIcon";
 import { JourneyNav } from "@/components/navigation/JourneyNav";
 import { hero } from "@/data/hero";
 import { site } from "@/data/site";
@@ -53,28 +54,26 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
         </Link>
 
         <JourneyNav active={active} paused={paused} />
-        <div className="web-nav-links flex items-center gap-2">
+        <div className="web-nav-links flex items-center gap-3 sm:gap-5">
           <Link
             href="/contact"
             data-tour="contact"
             aria-current={active === "/contact" ? "page" : undefined}
-            className="mr-0 flex min-h-11 min-w-11 items-center font-mono text-[10px] uppercase hover:text-accent sm:mr-4 sm:text-xs sm:tracking-widest"
+            className="header-action flex"
           >
-            {hero.contact}
+            <NodeIcon path="M4 5H20Q22 5 22 7V17Q22 19 20 19H4Q2 19 2 17V7Q2 5 4 5Z M3 6 12 13 21 6" />
+            <span>{hero.contact}</span>
           </Link>
-          {/* CLAUDE.md §2: the resume is one tap from every page, not buried in the menu. */}
           <a
             href={site.resumePath}
             onClick={() => analytics.resumeClick()}
-            className="flex min-h-11 min-w-11 items-center font-mono text-[10px] uppercase hover:text-accent sm:mr-3 sm:text-xs sm:tracking-widest"
+            className="header-action flex"
           >
-            Resume{" "}
-            <span aria-hidden="true" className="ml-2 hidden sm:inline">
-              ↗
-            </span>
+            <NodeIcon path="M5 2H14L19 7V22H5Z M14 2V7H19 M8.5 12H15.5 M8.5 16H13" />
+            <span>Resume</span>
           </a>
-          <NavOverlay />
           <CommandPalette items={commandItems} />
+          <NavOverlay />
         </div>
       </nav>
     </header>

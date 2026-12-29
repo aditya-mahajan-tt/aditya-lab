@@ -50,6 +50,6 @@ After release, compare homepage visits with story_open by destination, Turbotork
 
 ## Evidence to add next
 
-- Mezzala has two screenshots from the public tactics board at [mezzala.dev](https://mezzala.dev). Show one change in formation and its consequence in the planned explainer. Keep the screenshots available without video.
-- ORBIT’s planned explainer should show one suggestion, the information used and the decision left to the person. Use a sanitised example without private calendar or message content.
+- Mezzala has two screenshots from the public tactics board at [mezzala.dev](https://mezzala.dev). The formation comparison follows the 1:43 explainer and works without video.
+- ORBIT’s 1:49 explainer uses sample data to show how the planner suggests a priority and how the user decides. Both project videos use native controls, on-demand playback, English captions and a searchable transcript.
 - For Turbotork and Accordion, an approved redacted report could substantiate the reported outcomes. Include the date range, baseline and measurement method if available. Keep the current service-time graphic labelled as a comparison derived from the case study.

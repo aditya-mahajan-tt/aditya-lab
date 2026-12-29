@@ -79,7 +79,7 @@ export function NavOverlay() {
             if (detailsRef.current) detailsRef.current.open = false;
           }
         }}
-        className="fixed inset-0 z-[var(--z-overlay)] overflow-y-auto bg-bg/97 backdrop-blur-md"
+        className="hidden group-open:block fixed inset-0 z-[var(--z-overlay)] overflow-y-auto bg-bg/97 backdrop-blur-md"
       >
         <nav
           aria-label="Full site"

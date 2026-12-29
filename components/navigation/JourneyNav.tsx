@@ -1,3 +1,4 @@
+import { NodeIcon } from "./NodeIcon";
 import Link from "next/link";
 import { primaryLinks } from "@/data/navigation";
 import { returnHome } from "./returnHome";
@@ -40,21 +41,7 @@ export function JourneyNav({ active, paused }: { active: string; paused: boolean
               data-tour={href === "/lab" ? "lab" : undefined}
               aria-current={active === href ? "location" : undefined}
             >
-              <span className="chapter-node">
-                <svg
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={icons[href]} />
-                </svg>
-              </span>
+              <NodeIcon path={icons[href]} />
               <span>{label}</span>
             </Link>
           </li>
