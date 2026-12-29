@@ -13,6 +13,14 @@ import {
 import { useLabStore } from "@/lib/store";
 import type { Subject } from "./cloud";
 
+/** Starting WebGL blocks the main thread, so let a page transition finish first. The print covers the wait. */
+function transitEnd() {
+  if (!document.querySelector(".web-transit")) return Promise.resolve();
+  return new Promise<void>((done) =>
+    window.addEventListener("lab:transit-end", () => done(), { once: true }),
+  );
+}
+
 const Live = dynamic(() => import("@/three/LabEnvironmentCanvas"), { ssr: false });
 
 export function Instrument({ subject, still = false }: { subject: Subject; still?: boolean }) {
@@ -29,7 +37,9 @@ export function Instrument({ subject, still = false }: { subject: Subject; still
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        detectCapability().then((cap) => {
+        transitEnd().then(async () => {
+          if (cancelled) return;
+          const cap = await detectCapability();
           if (cancelled) return;
           useLabStore.getState().setWebglAvailable(cap.webgl);
           const result = resolveTier(cap, preference);

@@ -24,7 +24,9 @@ export function PageTransition({ children }: { children: ReactNode }) {
       if (!begin)
         import("./transit")
           .then((module) => {
-            if (mounted) begin = module.beginTransit;
+            if (!mounted) return;
+            begin = module.beginTransit;
+            module.warmTransit();
           })
           .catch(() => {});
     }

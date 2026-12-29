@@ -244,16 +244,19 @@ export function computeBrainMesh(stepCount: number): BrainMesh {
     for (let c = 0; c < CANDIDATES; c++) {
       const x = r1(90 + rand() * 500);
       const y = r1(42 + rand() * 336);
-      if (!pointInPolygon(x, y, polygon)) continue;
-      if (distToPolygon2(x, y, polygon) < sq(NODE_EDGE_MARGIN)) continue;
+      // Cheapest tests first. Only a would-be winner pays for the outline checks.
       if (boxes.some((b) => inBox(x, y, b))) continue;
       if (hubs.some((h) => dist2(x, y, h.x, h.y) < sq(HUB_CLEARANCE))) continue;
       let nearest = Infinity;
-      for (const [qx, qy] of pts) nearest = Math.min(nearest, dist2(x, y, qx, qy));
-      if (nearest >= sq(NODE_MIN_DIST) && nearest > bestD) {
-        bestD = nearest;
-        bestPt = [x, y];
+      for (const q of pts) {
+        nearest = Math.min(nearest, dist2(x, y, q[0], q[1]));
+        if (nearest < sq(NODE_MIN_DIST) || nearest <= bestD) break;
       }
+      if (nearest < sq(NODE_MIN_DIST) || nearest <= bestD) continue;
+      if (!pointInPolygon(x, y, polygon)) continue;
+      if (distToPolygon2(x, y, polygon) < sq(NODE_EDGE_MARGIN)) continue;
+      bestD = nearest;
+      bestPt = [x, y];
     }
     if (bestPt) {
       pts.push(bestPt);

@@ -73,7 +73,13 @@ type NavigatorWithHints = Navigator & {
  * immediately — browsers cap simultaneous WebGL contexts (~16 in Chrome, far
  * fewer in Safari) and a leaked probe context would starve the real one.
  */
-function probeWebGL(): { ok: boolean; software: boolean } {
+let probed: { ok: boolean; software: boolean } | undefined;
+/** The GPU does not change between pages, so one probe per visit is enough. */
+function probeWebGL() {
+  return (probed ??= runProbe());
+}
+
+function runProbe(): { ok: boolean; software: boolean } {
   if (typeof document === "undefined") return { ok: false, software: false };
 
   try {

@@ -76,12 +76,14 @@ function captureDust() {
 }
 const debrisField = Array.from({ length: 2300 }, () => [rand() * TAU, rand(), rand(), unit()]);
 
-function shockMap() {
-  const map = surface(512),
-    c = map.getContext("2d"),
-    img = c.createImageData(512, 512),
-    p = img.data;
-  for (let i = 0; i < 512; i++)
+// Painted in idle slices, so the first click does not pay for it.
+let column = 0,
+  shockImage;
+function paintShock(more = () => true) {
+  shockImage ??= new ImageData(512, 512);
+  const p = shockImage.data;
+  for (; column < 512 && more(); column++) {
+    const i = column;
     for (let j = 0; j < 512; j++) {
       const x = i - 256,
         y = j - 256,
@@ -102,7 +104,19 @@ function shockMap() {
       p[k + 2] = 255 * clamp(v);
       p[k + 3] = 255 * clamp(v * 1.8) * clamp((1 - r) * 9);
     }
-  c.putImageData(img, 0, 0);
+  }
+}
+export function warmTransit() {
+  // Safari has no requestIdleCallback. There the first click paints it, as before.
+  window.requestIdleCallback?.((deadline) => {
+    paintShock(() => deadline.timeRemaining() > 3);
+    if (column < 512) warmTransit();
+  });
+}
+function shockMap() {
+  paintShock();
+  const map = surface(512);
+  map.getContext("2d").putImageData(shockImage, 0, 0);
   return map;
 }
 
@@ -230,6 +244,7 @@ export function beginTransit(mode) {
     stopped = true;
     cancelAnimationFrame(frame);
     warp.remove();
+    window.dispatchEvent(new Event("lab:transit-end"));
   }
   function draw(now) {
     try {

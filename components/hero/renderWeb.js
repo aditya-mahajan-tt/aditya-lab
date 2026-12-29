@@ -1,4 +1,5 @@
 import { drawPortrait } from "./portrait";
+import { braid } from "./scenery";
 import {
   TAU,
   lime,
@@ -6,98 +7,51 @@ import {
   clamp,
   rand,
   unit,
-  norm,
-  surface,
-  noise,
   glow as halo,
   dot as spot,
   line as stroke,
 } from "./particles";
 const { sin, cos, exp, abs, min, hypot, atan2 } = Math;
-const scenery = new Map();
-function texture(id, w, h, paint) {
-  if (!scenery.has(id)) {
-    const img = surface(w * 2, h * 2),
-      c = img.getContext("2d");
-    c.scale(2, 2);
-    c.translate(w / 2, h / 2);
-    c.globalCompositeOperation = "lighter";
-    paint(c);
-    scenery.set(id, img);
+let sceneryReady;
+function bakeShare(start, step) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("./scenery.worker.js", import.meta.url));
+    worker.onmessage = ({ data }) => {
+      worker.terminate();
+      resolve(data);
+    };
+    worker.onerror = (e) => {
+      worker.terminate();
+      reject(e);
+    };
+    worker.postMessage({ start, step });
+  });
+}
+async function bakeInWorkers() {
+  const step = clamp((navigator.hardwareConcurrency || 2) - 1, 1, 4);
+  const shares = await Promise.all(Array.from({ length: step }, (_, i) => bakeShare(i, step)));
+  return Array.from({ length: 17 }, (_, i) => shares[i % step][Math.floor(i / step)]);
+}
+// Browsers without a 2D OffscreenCanvas bake here instead, one texture per task.
+async function bakeInSlices() {
+  const { painters } = await import("./scenery");
+  const done = [];
+  for (const paint of painters) {
+    done.push(paint());
+    await new Promise((next) => setTimeout(next));
   }
-  return scenery.get(id);
+  return done;
 }
-// Broken logarithmic arms of dust with gaps, globular clusters and a bright bulge.
-function galaxy(k) {
-  return texture("g" + k, 396, 396, (c) => {
-    const hue = k === 0 ? "#bcff66" : k % 2 ? "#cadcfd" : "#ffe6c3";
-    halo(0, 0, 190, hue, 0.27, 1, c);
-    halo(0, 0, 69, hue, 0.65, 1, c);
-    for (let j = 0; j < 38500; j++) {
-      const u = rand(),
-        r = 5 + u * 172,
-        b = j % 3;
-      const a =
-        2.66 * Math.log(1 + r / 14) +
-        (b * TAU) / 3 +
-        norm() * (j % 4 === 1 ? 0.75 : 0.12) +
-        0.13 * sin(8 * u + b);
-      const x = r * cos(a),
-        y = r * sin(a);
-      const density = noise(x / 20, y / 20) + noise(x / 7, y / 7) * 0.54;
-      const size = 0.3 + rand() ** 8 * 1.7;
-      c.fillStyle = j % 4 ? hue : "#ffffff";
-      c.globalAlpha = clamp((1 - u ** 1.5) * density ** 3 * rand() * 0.7);
-      c.fillRect(x, y, size, size);
-      if (j % 127 === 0) halo(x, y, rand() * 10 + 3, hue, 0.49 * (1 - u), 1, c);
-    }
-    halo(0, 0, 29, white, 0.88, 1, c);
-  });
-}
-function braid(k, t) {
-  return sin(t * Math.PI) * (27 * sin(k * 2.8) + 13 * cos(t * 6 + k * 3.7));
-}
-function filament(k) {
-  return texture("f" + k, 320, 176, (c) => {
-    const hue = ["#c2d6ef", "#fce5c5", "#c6d4e8", "#f5efe4"][k % 4];
-    for (let j = 0; j < 45; j++) {
-      const phase = rand() * TAU,
-        offset = norm() * 12,
-        r = rand(),
-        pts = [];
-      for (let n = 0; n < 89; n++) {
-        const t = n / 88,
-          x = 320 * t - 160,
-          f = sin(Math.PI * t);
-        const y =
-          braid(k, t) +
-          f * (offset + sin(t * 10 + phase) * 9 + 3 * cos(19 * t + phase)) +
-          norm() * 0.58;
-        pts.push([x, y]);
-        for (let m = 0; m < 4; m++) {
-          const radius = 0.25 + rand() ** 10 * 1.46;
-          c.globalAlpha = (0.063 + rand() ** 4 * 0.63) * (0.39 + noise(t * 9, k + 0.3) * 1.39);
-          c.fillStyle = m ? hue : white;
-          c.fillRect(x + norm() * 3, y + norm() * (m === 0 ? 19 : 5), radius, radius);
-        }
-      }
-      stroke(pts, hue, 0.026 + r ** 4 * 0.085, 0.55, c);
-    }
-    for (let j = 0; j < 23; j++) {
-      const t = rand(),
-        x = t * 320 - 160,
-        y = braid(k, t) + norm() * 21;
-      halo(x, y, 6 + rand() * 15, hue, 0.32, 1, c);
-      spot(x, y, 0.4 + rand() * 0.8, white, 0.66, c);
-    }
-  });
+// Baked once per visit. The SVG map stays up until the textures arrive.
+function loadScenery() {
+  return (sceneryReady ??= bakeInWorkers().catch(bakeInSlices));
 }
 const specks = Array.from({ length: 2230 }, () => [
   unit() * 542,
   unit() * 390,
   unit() * 341,
   rand() ** 6,
-]);
+]).sort((a, b) => a[2] - b[2]);
 
 export function mountWeb(field, space, edges, fail, story) {
   const sky = document.createElement("canvas"),
@@ -124,6 +78,9 @@ export function mountWeb(field, space, edges, fail, story) {
     expanded = false,
     filter = "all";
   const center = 0;
+  let scenery = null;
+  const galaxy = (k) => scenery[k],
+    filament = (k) => scenery[5 + k];
   let match = space.map(() => true);
   function drawBridge(a, b, k, lit, dim) {
     const dx = b[0] - a[0],
@@ -160,14 +117,14 @@ export function mountWeb(field, space, edges, fail, story) {
       b = ay * 0.09 + 0.039 * sin(time * 0.24);
     const spread = expanded ? clamp((W / H) * 0.76, 1, 1.86) : 1;
     const height = expanded ? clamp((H / W) * 1.15, 1, 1.84) : 1;
+    const ca = cos(a),
+      sa = sin(a),
+      cb = cos(b),
+      sb = sin(b);
     const project = ([x, y, z]) => {
-      const depth = z * cos(a) - x * sin(a),
-        p = 1130 / (1130 - depth * cos(b) + y * sin(b));
-      return [
-        (x * cos(a) + z * sin(a)) * p * spread,
-        (y * cos(b) + depth * sin(b)) * p * height,
-        p,
-      ];
+      const depth = z * ca - x * sa,
+        p = 1130 / (1130 - depth * cb + y * sb);
+      return [(x * ca + z * sa) * p * spread, (y * cb + depth * sb) * p * height, p];
     };
     const focus = hover < 0 ? center : hover;
     const projected = space.map((point, i) => project(guided ? (story.space[i] ?? point) : point));
@@ -204,10 +161,16 @@ export function mountWeb(field, space, edges, fail, story) {
       ctx.restore();
     }
     ctx.restore();
-    for (const [x, y, z, s] of specks) {
-      const [u, v, p] = project([x, y, z]);
+    ctx.fillStyle = "#c8d7f3";
+    let near = false;
+    for (const speck of specks) {
+      const s = speck[3],
+        [u, v, p] = project(speck);
+      if (!near && speck[2] > 0) {
+        near = true;
+        ctx.fillStyle = "#fef1dd";
+      }
       ctx.globalAlpha = 0.11 + s * 0.72;
-      ctx.fillStyle = z > 0 ? "#fef1dd" : "#c8d7f3";
       const r = p * (0.52 + s ** 3 * 1.54);
       ctx.fillRect(u, v, r, r);
     }
@@ -283,6 +246,7 @@ export function mountWeb(field, space, edges, fail, story) {
     heading: 0,
     bank: 0,
     speed: 0,
+    emit: 0,
     trail: [],
   };
   // Idle tour: fly to the nearest node not yet visited this lap, so every node gets a pass.
@@ -616,7 +580,10 @@ export function mountWeb(field, space, edges, fail, story) {
       dot(s.x, s.y, z * k, "#f3ffd9", k, c);
     }
     p.trail = p.trail.filter((s) => s.life > 0);
-    for (const side of [-1, 1]) {
+    // Emit by time, not by frame, so the wake looks the same at any frame rate.
+    p.emit += dt;
+    for (const side of p.emit > 0.03 ? [-1, 1] : []) {
+      p.emit = 0;
       const duration = 0.48 + 0.24 * p.speed,
         v = (95 + 135 * p.speed) * z;
       p.trail.push({
@@ -649,6 +616,10 @@ export function mountWeb(field, space, edges, fail, story) {
 
   let frame = 0,
     last = 0,
+    tick = 0,
+    beat = 16,
+    cost = 0,
+    relaxed = false,
     visible = false,
     disposed = false,
     origin = null;
@@ -685,17 +656,23 @@ export function mountWeb(field, space, edges, fail, story) {
     request();
   }
   function request() {
-    if (visible && !frame && !disposed && !document.hidden) frame = requestAnimationFrame(draw);
+    if (scenery && visible && !frame && !disposed && !document.hidden)
+      frame = requestAnimationFrame(draw);
   }
   function draw(now) {
     frame = 0;
     if (!visible || disposed || !W || !H) return;
-    if (!paused && now - last < (W < 650 ? 32 : 20)) {
+    beat += (min(now - tick, 50) - beat) * 0.05;
+    tick = now;
+    // Full display rate only while the device keeps up. Otherwise settle at every other frame.
+    if (time > 2 && (beat > 22 || cost > 8)) relaxed = true;
+    if (!paused && now - last < (W < 650 ? 32 : relaxed ? 20 : 12)) {
       request();
       return;
     }
     const dt = min(0.06, (now - last) * 0.001);
     last = now;
+    const began = performance.now();
     try {
       if (!paused) {
         time += dt;
@@ -705,6 +682,7 @@ export function mountWeb(field, space, edges, fail, story) {
       render();
       fly(dt);
       if (!sky.isConnected) field.prepend(sky);
+      cost += (performance.now() - began - cost) * 0.05;
       if (!paused) request();
     } catch {
       fail();
@@ -739,6 +717,10 @@ export function mountWeb(field, space, edges, fail, story) {
   window.addEventListener("blur", leave, options);
   document.addEventListener("visibilitychange", request, options);
   sky.addEventListener("contextlost", fail, options);
+  loadScenery().then((textures) => {
+    scenery = textures;
+    request();
+  }, fail);
   return {
     update(state) {
       if (guided !== state.guided || filter !== state.filter) {

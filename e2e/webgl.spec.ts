@@ -155,3 +155,15 @@ test("both travel effects reveal the next route and leave no overlay", async ({ 
   );
   expect(problems).toEqual([]);
 });
+
+test("the hero map still draws when workers are unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class {
+      constructor() {
+        throw new Error("blocked");
+      }
+    } as unknown as typeof Worker;
+  });
+  await page.goto("/");
+  await expect(heroCanvas(page)).toBeVisible({ timeout: 20_000 });
+});

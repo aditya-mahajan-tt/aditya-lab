@@ -1,7 +1,8 @@
 // A small, original point-cloud sculpture. Horizontal sections describe the
 // cranium, jaw, neck and shoulders. The same camera angle that turns the map
 // turns the sculpture. No extra canvas, WebGL context or downloaded model.
-const { sin, cos, abs, exp, hypot, max, min } = Math;
+import { surface } from "./particles";
+const { sin, cos, abs, exp, hypot, max, min, ceil, floor } = Math;
 const head = [
   [-81, 1, 1, -7],
   [-78, 16, 17, -6],
@@ -80,7 +81,8 @@ function sculpt() {
             x + wave * sin(a),
             y - wave,
             z + wave * front,
-            a,
+            sin(a),
+            cos(a),
             fade,
             shade,
             0.6 + random() ** 3 * 1.2,
@@ -91,7 +93,9 @@ function sculpt() {
   }
   return pts;
 }
-let sculpture;
+let sculpture,
+  layer,
+  turn = 0;
 export function drawPortrait(ctx, angle, time, zoom) {
   sculpture ??= sculpt();
   const yaw = -0.58 + angle * 1.1 + 0.13 * sin(time * 0.45),
@@ -105,14 +109,34 @@ export function drawPortrait(ctx, angle, time, zoom) {
   shade.addColorStop(1, "#07090900");
   ctx.fillStyle = shade;
   ctx.fillRect(-120, -120, 240, 240);
+  // Thousands of grains on a slow sway: repaint them every other frame and reuse the layer between.
+  // It sits on whole pixels, so a reused frame is exactly as sharp as a fresh one.
+  const { a: k, e, f } = ctx.getTransform(),
+    half = ceil(120 * k),
+    left = floor(e) - half,
+    top = floor(f) - half;
+  const stale = layer?.width !== half * 2;
+  if (stale) layer = surface(half * 2);
+  if (stale || turn++ % 2 === 0) paintGrains(layer.getContext("2d"), k, e - left, f - top, s, c);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = "lighter";
-  for (const [x, y, z, a, fade, light, size] of sculpture) {
-    const normal = cos(a + yaw);
+  ctx.drawImage(layer, left, top);
+  ctx.restore();
+}
+function paintGrains(ctx, k, x0, y0, s, c) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(k, 0, 0, k, x0, y0);
+  ctx.globalCompositeOperation = "lighter";
+  let fill;
+  for (const [x, y, z, sa, ca, fade, light, size] of sculpture) {
+    const normal = ca * c - sa * s; // cos(a + yaw)
     if (normal < 0) continue;
     const p = 440 / (440 - z * c + x * s);
     ctx.globalAlpha = fade * min(1, max(0.08, light) + (1 - normal) ** 6 * 0.86);
-    ctx.fillStyle = normal < 0.32 ? "#b6ff4a" : light > 0.64 ? "#f7fff0" : "#a1bf81";
+    const color = normal < 0.32 ? "#b6ff4a" : light > 0.64 ? "#f7fff0" : "#a1bf81";
+    if (color !== fill) ctx.fillStyle = fill = color;
     ctx.fillRect((x * c + z * s) * p, y * p, size * p, size * p);
   }
-  ctx.restore();
 }
