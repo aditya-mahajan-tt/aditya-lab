@@ -185,8 +185,10 @@ test.describe("/systems @workflow-ui", () => {
     await page.goto("/systems");
     await expect(page.getByRole("heading", { level: 3, name: "Agent Pipeline" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "ORBIT" })).toBeVisible();
-    const link = page.getByRole("link", { name: /READ THE WRITE-UP: ORBIT/i });
+    const link = page.getByRole("link", { name: /SEE THE DIAGRAM AND WRITE-UP: ORBIT/i });
     await expect(link).toHaveAttribute("href", "/systems/orbit");
+    // The flowchart itself lives on ORBIT's own page only.
+    await expect(page.getByText("SCHEDULED RUN", { exact: true })).toHaveCount(0);
   });
 });
 

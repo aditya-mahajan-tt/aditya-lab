@@ -118,13 +118,13 @@ test("skip link is the first focusable element and reaches main", async ({ page 
   expect(focused).toBe("#main");
 });
 
-test("every route is reachable from the menu overlay using only the keyboard", async ({ page }) => {
+test("every menu link is reachable using only the keyboard", async ({ page }) => {
   await page.goto("/");
 
   await page.locator("header summary").focus();
   await page.keyboard.press("Enter");
 
-  const panel = page.locator('nav[aria-label="Full site"]');
+  const panel = page.locator('nav[aria-label="More from the lab"]');
   await expect(panel).toBeVisible();
   // Wait for the focus trap to actually attach (same race as the "no focus
   // escapes" test below) before driving it further.
@@ -146,7 +146,7 @@ test("no focus escapes the open menu overlay", async ({ page }) => {
   await page.goto("/");
   await page.locator("header summary").click();
 
-  const panel = page.locator('nav[aria-label="Full site"]');
+  const panel = page.locator('nav[aria-label="More from the lab"]');
   await expect(panel).toBeVisible();
   // The trap attaches on a React effect one tick after the native <details>
   // toggle — wait for its auto-focus so the Tab loop below can't race ahead
@@ -159,7 +159,7 @@ test("no focus escapes the open menu overlay", async ({ page }) => {
   }
 
   const focusStayedInside = await page.evaluate(() => {
-    const el = document.querySelector('nav[aria-label="Full site"]');
+    const el = document.querySelector('nav[aria-label="More from the lab"]');
     return el?.contains(document.activeElement) ?? false;
   });
   expect(focusStayedInside).toBe(true);
@@ -286,10 +286,10 @@ test("content and navigation still render with JavaScript disabled", async ({ br
   // The menu overlay is a native <details>/<summary> disclosure: it opens,
   // and every route it reveals is a real, working link, with zero JS.
   await page.locator("header summary").click();
-  const workLink = page.locator('nav[aria-label="Full site"] a[href="/work"]');
-  await expect(workLink).toBeVisible();
-  await workLink.click();
-  await expect(page).toHaveURL(/\/work$/);
+  const thinkingLink = page.locator('nav[aria-label="More from the lab"] a[href="/thinking"]');
+  await expect(thinkingLink).toBeVisible();
+  await thinkingLink.click();
+  await expect(page).toHaveURL(/\/thinking$/);
 
   // The projects archive's default (unfiltered) state is server-rendered — the
   // full list is there and reachable with no JS to run the filter.
@@ -428,8 +428,7 @@ test("the home ship and the central profile and four highlighted links share the
   await expect(page.locator(".web-node:visible")).toHaveCount(5);
   await page.goBack();
   await expect(page.locator(".web-node:visible")).toHaveCount(16);
-  await page.locator("header summary").click();
-  await page.locator('nav[aria-label="Full site"] a[href="/"]').click();
+  await page.locator('.chapter-track a[href="/"]').click();
   await expect(page.locator(".web-node:visible")).toHaveCount(5);
   expect(await original?.evaluate((node) => node.isConnected)).toBe(true);
 });

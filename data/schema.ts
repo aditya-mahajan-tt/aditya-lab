@@ -195,6 +195,16 @@ export const ThinkingStepSchema = z.object({
   moment: z
     .object({ body: Fillable, link: LinkSchema.optional() })
     .optional(),
+  /**
+   * The belief behind this step. Each principle cites the work it comes from —
+   * a principle naming three projects is categorically more credible than
+   * one stated as belief.
+   */
+  principle: z.object({
+    title: z.string(),
+    body: z.string(),
+    evidence: z.array(LinkSchema).default([]),
+  }),
 });
 
 export const ThinkingSchema = z.object({
@@ -202,21 +212,6 @@ export const ThinkingSchema = z.object({
   intro: Fillable,
   steps: z.array(ThinkingStepSchema).min(3),
   workedExample: Fillable,
-  /**
-   * What Aditya believes about systems, as distinct from `steps`, which is
-   * how he attacks a problem. Each principle cites the work it comes from —
-   * a principle naming three projects is categorically more credible than
-   * one stated as belief.
-   */
-  principles: z
-    .array(
-      z.object({
-        title: z.string(),
-        body: z.string(),
-        evidence: z.array(LinkSchema).default([]),
-      }),
-    )
-    .default([]),
 });
 
 /* ------------------------------------------------------------- timeline */

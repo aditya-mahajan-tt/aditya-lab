@@ -1,4 +1,4 @@
-import { menuGroups } from "@/data/navigation";
+import { systemsSections } from "@/data/navigation";
 import { skillGroups } from "@/data/skills";
 import { capabilityProjects } from "@/data/capabilities";
 import { projectHref } from "@/data/projectHref";
@@ -12,7 +12,6 @@ import { AgentPipeline } from "@/components/systems/AgentPipeline";
 import { AutomationEngine } from "@/components/systems/AutomationEngine";
 import { NeuralCore } from "@/components/systems/NeuralCore";
 import { StrategyWall } from "@/components/systems/StrategyWall";
-import { WorkflowDiagram } from "@/components/systems/WorkflowDiagram";
 import { Fill } from "@/components/ui/Placeholder";
 import { getAllWorkflows } from "@/data/workflowQueries";
 import { workflowsIntro } from "@/data/workflows";
@@ -37,18 +36,15 @@ export default function SystemsPage() {
                 See how I review AI output, plan a launch and choose the tools for a project.
               </p>
               <nav aria-label="Systems sections" className="mt-6 flex flex-wrap gap-x-6">
-                {menuGroups
-                  .flatMap((g) => g.items)
-                  .filter((i) => i.href.startsWith("/systems#"))
-                  .map((item) => (
-                    <a
-                      key={item.href}
-                      href={item.href.slice(8)}
-                      className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
-                    >
-                      {item.label} ↓
-                    </a>
-                  ))}
+                {systemsSections.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href.slice(8)}
+                    className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+                  >
+                    {item.label} ↓
+                  </a>
+                ))}
               </nav>
             </RevealText>
           </SurveyHeader>
@@ -106,14 +102,11 @@ export default function SystemsPage() {
                   <Fill value={w.summary} />
                 </p>
               </RevealText>
-              <div className="mt-8">
-                <WorkflowDiagram workflow={w} />
-              </div>
               <Link
                 href={`/systems/${w.slug}`}
                 className="label mt-6 inline-flex min-h-11 items-center gap-2 text-accent transition-colors duration-[var(--duration-fast)] hover:text-accent-dim"
               >
-                READ THE WRITE-UP: {w.title} →
+                SEE THE DIAGRAM AND WRITE-UP: {w.title} →
               </Link>
             </article>
           ))}

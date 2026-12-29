@@ -126,7 +126,7 @@ test("the mobile menu opens directly into content, without a large empty band ab
   await page.goto("/");
   await page.locator("header summary").click();
 
-  const panel = page.locator('nav[aria-label="Full site"]');
+  const panel = page.locator('nav[aria-label="More from the lab"]');
   await expect(panel).toBeVisible();
 
   const firstItemTop = await panel
@@ -136,24 +136,18 @@ test("the mobile menu opens directly into content, without a large empty band ab
   expect(firstItemTop, "first nav item starts too far down the viewport").toBeLessThan(180);
 });
 
-test("the full mobile menu is compact enough that CONTACT and RESUME are within a short scroll", async ({
+test("the mobile menu fits one screen, and CONTACT and RESUME stay in the header", async ({
   page,
 }) => {
   await page.goto("/");
+  const primary = page.locator('header nav[aria-label="Primary"]');
+  await expect(primary.locator('.header-action[href="/contact"]')).toBeInViewport();
+  await expect(primary.locator(".header-action", { hasText: "Resume" })).toBeInViewport();
+
   await page.locator("header summary").click();
-
-  const panel = page.locator('nav[aria-label="Full site"]');
-  await expect(panel).toBeVisible();
-
-  const scrollHeight = await panel.evaluate((el) => el.scrollHeight);
-  // Regression guard against reintroducing per-row bloat: the un-tightened
-  // menu measured well over 1400px of scrollHeight for these ten items;
-  // the tightened version should stay under 950px.
-  expect(scrollHeight, `menu content is ${scrollHeight}px tall`).toBeLessThan(950);
-
-  const resumeLink = panel.getByRole("link", { name: /RESUME/ });
-  await resumeLink.scrollIntoViewIfNeeded();
-  await expect(resumeLink).toBeVisible();
+  for (const link of await page.locator('nav[aria-label="More from the lab"] a').all()) {
+    await expect(link).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("the Strategy Wall diagram renders as a real SVG (not a text list) at 375px", async ({

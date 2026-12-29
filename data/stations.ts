@@ -37,7 +37,7 @@ export const stations: Station[] = [
     route: "/systems#automation-heading",
     description: "What can AI handle, and where does a person review the result?",
     example:
-      "At Turbotork I watched where two engineers’ time went. It was planning and review, so I split the work into five steps the team can check before anything goes live.",
+      "Follow manual work from paper and phone calls into one shared system. Then step through plan, build, review, QA and deploy to see what gets checked before a change goes live.",
     built: true,
   },
   {

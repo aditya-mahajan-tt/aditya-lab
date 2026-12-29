@@ -1,4 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { directory, menuItems, primaryLinks } from "@/data/navigation";
+
+test("the menu repeats nothing from the header, and search still covers every page", () => {
+  const header: string[] = [...primaryLinks.map((l) => l.href), "/contact", "/resume"];
+  expect(menuItems.map((l) => l.href).filter((href) => header.includes(href))).toEqual([]);
+  const all = directory.map((l) => l.href);
+  expect(new Set(all).size).toBe(all.length);
+  expect(all).toEqual(expect.arrayContaining([...header, ...menuItems.map((l) => l.href), "/log"]));
+});
 
 test("one sticky journey keeps the chapter order and location on every page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -95,21 +95,6 @@ test("prev is disabled at the first station and re-enables after next", async ({
   await expect(prev).toBeEnabled();
 });
 
-test("station destinations are directly available in the main menu with scripts off", async ({
-  browser,
-}) => {
-  const page = await browser.newPage({
-    javaScriptEnabled: false,
-    viewport: { width: 375, height: 812 },
-  });
-  await page.goto("/");
-  await page.locator("header summary").click();
-  for (const { route } of stations) {
-    await expect(page.locator(`nav[aria-label="Full site"] a[href="${route}"]`)).toBeVisible();
-  }
-  await page.close();
-});
-
 test("the stations walk the How I Think loop once, in order", () => {
   expect(loopSteps).toEqual(thinking.steps.map((step) => step.label));
 });

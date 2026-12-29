@@ -1,13 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { thinking } from "@/data/thinking";
 import { getAllProjects, projectHref } from "@/data/queries";
+import { stationForStep } from "@/data/stations";
 import { buildBrainMesh } from "@/components/thinking/brainMesh";
 
 const STATIC_ROUTES = new Set(["/build"]);
 
-test("every principle cites at least two pieces of real work @thinking", () => {
-  expect(thinking.principles.length).toBeGreaterThanOrEqual(4);
-  for (const principle of thinking.principles) {
+const principles = thinking.steps.map((step) => step.principle);
+
+test("every step has its own principle, citing at least two pieces of real work @thinking", () => {
+  expect(new Set(principles.map((p) => p.title)).size).toBe(thinking.steps.length);
+  for (const principle of principles) {
     expect(principle.evidence.length, `principle "${principle.title}" cites too little`)
       .toBeGreaterThanOrEqual(2);
   }
@@ -15,7 +18,7 @@ test("every principle cites at least two pieces of real work @thinking", () => {
 
 test("every evidence url points at a real route @thinking", () => {
   const projectUrls = new Set(getAllProjects().map(projectHref));
-  for (const principle of thinking.principles) {
+  for (const principle of principles) {
     for (const e of principle.evidence) {
       const isProject = projectUrls.has(e.url);
       expect(
@@ -26,12 +29,38 @@ test("every evidence url points at a real route @thinking", () => {
   }
 });
 
-test("the principles render on /thinking @thinking", async ({ page }) => {
-  await page.goto("/thinking");
-  for (const principle of thinking.principles) {
-    await expect(page.getByText(principle.title, { exact: false }).first()).toBeVisible();
-  }
-});
+for (const [width, height] of [
+  [1280, 800],
+  [768, 1024],
+  [375, 812],
+] as const) {
+  test(`everything below the brain belongs to the selected step at ${width}px @thinking`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/thinking");
+    const main = page.locator("main");
+    const panel = page.locator("figcaption");
+    const buttons = page.locator(width < 768 ? "ul button[aria-pressed]" : "svg [data-hub]");
+    for (const [i, step] of thinking.steps.entries()) {
+      await buttons.nth(i).click();
+      await expect(panel).toContainText(step.body);
+      await expect(panel).toContainText(step.moment!.body);
+      await expect(panel).toContainText(step.principle.body);
+      await expect(panel).toContainText(`Try it: ${stationForStep(step.label)!.label}`);
+      await expect(panel.locator("[data-principle] a")).toHaveText(
+        step.principle.evidence.map((e) => e.label),
+      );
+      // No other step's text is left on the page, and the change is on screen.
+      for (const other of thinking.steps.filter((s) => s !== step)) {
+        await expect(main.getByText(other.body)).toHaveCount(0);
+        await expect(main.getByText(other.principle.title)).toHaveCount(0);
+      }
+      await expect(panel.getByText(step.body)).toBeInViewport({ ratio: 1 });
+    }
+    await expect(page.getByText("WORKED EXAMPLE")).toHaveCount(0);
+  });
+}
 
 test("every framework step carries a real moment @thinking", () => {
   for (const step of thinking.steps) {
@@ -183,6 +212,7 @@ test("every step's body and moment survive with JavaScript disabled @thinking", 
   for (const step of thinking.steps) {
     expect(text, `body of ${step.label}`).toContain(step.body);
     expect(text, `moment of ${step.label}`).toContain(step.moment!.body);
+    expect(text, `principle of ${step.label}`).toContain(step.principle.body);
   }
   await context.close();
 });
@@ -235,13 +265,15 @@ test("hovering a hub lights exactly its section and pauses the idle animation @t
   expect(await page.locator("[data-brain-blink]").count()).toBeGreaterThan(0);
 });
 
-test("the hub hit target is at least 44px across at desktop width @thinking", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test("the hub hit target is at least 44px across at every width that shows it @thinking", async ({ page }) => {
   await page.goto("/thinking");
-  for (const hit of await page.locator("[data-hub-hit]").all()) {
-    const box = await hit.boundingBox();
-    expect(box?.width, "hub hit target width").toBeGreaterThanOrEqual(44);
-    expect(box?.height, "hub hit target height").toBeGreaterThanOrEqual(44);
+  for (const width of [768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const hit of await page.locator("[data-hub-hit]").all()) {
+      const box = await hit.boundingBox();
+      expect(box?.width, `hub hit target width at ${width}`).toBeGreaterThanOrEqual(44);
+      expect(box?.height, `hub hit target height at ${width}`).toBeGreaterThanOrEqual(44);
+    }
   }
 });
 
@@ -266,6 +298,8 @@ test("a mouse click does not pin the section lit after the pointer leaves @think
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/thinking");
   await hubHit(page, /TEST/i).click();
+  // Nor does it leave the browser's default focus box around the hub.
+  await expect(page.getByRole("button", { name: /TEST/i })).toHaveCSS("outline-style", "none");
   await page.mouse.move(2, 2);
   await expect(page.locator('[data-lit="true"]')).toHaveCount(0);
 });

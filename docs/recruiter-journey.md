@@ -22,22 +22,22 @@ The header stays visible throughout the flight effects and while scrolling. Home
 | 03 Lab Stations | How does he make decisions? | Six stations follow the eight steps of How I Think, from Observe to Iterate. All six links sit alongside one preview on desktop or below it on a phone. | Where did he develop that approach? |
 | 04 About | Who would I work with? | The move from analytics to founding, the BITS Pilani and Masters’ Union timeline, and the interests behind his projects. | Contact and the résumé are visible at every stage. |
 
-The chapter list in `data/navigation.ts` determines header order, directory order, page captions and tour order. The highlighted chapter indicates the current section, with no assumptions about which pages someone has visited. The Home node precedes the four chapters. A small pulse travels along the connecting threads, while a green icon and double ring mark the actual location. The pulse can be paused from the menu and stays off when the visitor requests reduced motion. There is no timed navigation, scroll interception or second page directory below the scene.
+The chapter list in `data/navigation.ts` determines header order, search order, page captions and tour order. The highlighted chapter indicates the current section, with no assumptions about which pages someone has visited. The Home node precedes the four chapters. A small pulse travels along the connecting threads, while a green icon and double ring mark the actual location. The pulse can be paused from the menu and stays off when the visitor requests reduced motion. There is no timed navigation, scroll interception or second page directory below the scene.
 
 ### How the stations map to How I Think
 
-How I Think (`/thinking`) was still live but could only be reached from the menu. Lab Stations is now its way in. Each step belongs to one station, chosen from evidence already on the site, and the stations are listed in the order of the loop.
+Lab Stations is the way in to How I Think (`/thinking`), which also has a menu entry. Lab Stations is for things to try, and How I Think keeps the reasoning and stories. Each step belongs to one station, chosen from evidence already on the site, and the stations are listed in the order of the loop.
 
 | Step | Station | Why it belongs there |
 | --- | --- | --- |
-| Observe | Automation Engine | Watching where two engineers’ time went at Turbotork led to the five-step AI workflow. How I Think uses the same story for this step. |
+| Observe | Automation Engine | Watching where two engineers’ time went at Turbotork led to the five-step AI workflow. How I Think tells that story. The station lets visitors step through the result. |
 | Question | Neural Core | At Accordion the question was why subscribers were leaving. Each skill then links to a project. |
 | Understand, Frame | Strategy Wall | goSTOPS surveyed companies to understand what stopped them booking, then chose whom to approach. |
 | Build | Workstation | This site keeps its essential links usable when the 3D scene cannot load. |
 | Test, Learn | Experiment Table | The lead prototype saved time and showed that choosing leads still needed human judgment. |
 | Iterate | Communication Terminal | A visitor’s problem starts the loop again. |
 
-Selecting a station lights its steps on a small brain, which opens How I Think at the first of those steps (for example `/thinking#understand`). Each step there links back to its station. The step names replace the station numbers and also appear with scripts off. `steps` in `data/stations.ts` holds the mapping, and a test fails if a step is missing, repeated or out of order.
+Selecting a station lights its steps on a small brain, which opens How I Think at the first of those steps (for example `/thinking#understand`). Each step there links back to its station. Selecting a step on How I Think changes everything beside the brain: the example, the principle behind it and the station. Nothing on the page is shared between steps. The step names replace the station numbers and also appear with scripts off. `steps` in `data/stations.ts` holds the mapping, and a test fails if a step is missing, repeated or out of order.
 
 An interview should test whether the labels alone explain the sequence. Ask a participant who opens Mezzala directly where they would look for a hiring decision, an AI workflow and education. Record the first click and any hesitation, then ask what they would remember about Aditya in a hiring discussion.
 
@@ -49,7 +49,8 @@ The follow-up review identified two kinds of confusion. Visitors had to guess wh
 - **Work** covers employed and founding roles. Keep the Turbotork case study here because its results describe Aditya’s responsibility at the company.
 - **Projects** covers individual deliverables. The interactive strips show four products and ventures. A separate list shows four strategy studies. The gallery and previous and next links use the same sequence. ORBIT retains its existing URL at `/systems/orbit` so shared links keep working.
 - **Skills** on the expanded map lead to evidence for each capability. **Experiments** collects early tests. Neither adds a second entry for a project. AI, product and business describe an item and can overlap.
-- **Menu** is the complete directory. Portfolio covers the work, the person and contact. How I work includes direct links to the specific diagrams. Inside the lab covers experiments, build notes and exhibits. The command palette uses the same directory. Lab stations provide a visual way to explore the site and have no exclusive destinations.
+- **Menu** holds only what the header does not: How I Think, Systems, Experiments and Build Mode. The command palette, sitemap and 404 page keep the complete directory. Lab Log is in that directory and returns to the menu when it has more than one entry.
+- **Systems** covers the automation, strategy and skills diagrams. ORBIT’s flowchart lives on its own page, and Systems links to it. Lab stations provide a visual way to explore the site and have no exclusive destinations.
 
 ## Paths worth testing
 

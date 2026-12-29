@@ -3,8 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { menuGroups } from "@/data/navigation";
-import { returnHome } from "@/components/navigation/returnHome";
+import { menuItems } from "@/data/navigation";
 import { useLabStore } from "@/lib/store";
 import { useFocusTrap } from "@/lib/utils/useFocusTrap";
 import { useBodyScrollLock } from "@/lib/utils/useBodyScrollLock";
@@ -82,31 +81,28 @@ export function NavOverlay() {
         className="hidden group-open:block fixed inset-0 z-[var(--z-overlay)] overflow-y-auto bg-bg/97 backdrop-blur-md"
       >
         <nav
-          aria-label="Full site"
-          className="container-lab grid gap-5 pt-16 pb-10 md:grid-cols-3 md:gap-10 md:pt-[15vh]"
+          aria-label="More from the lab"
+          className="container-lab grid gap-5 pt-16 pb-10 md:pt-[15vh]"
         >
-          {menuGroups.map((group) => (
-            <div key={group.title}>
-              <p className="label mb-3 text-accent">{group.title}</p>
-              <ul className="grid grid-cols-2 gap-x-3 md:block">
-                {group.items.map((item) => (
-                  <li key={item.href} className="border-t border-border">
-                    <Link
-                      href={item.href}
-                      onNavigate={item.href === "/" ? returnHome : undefined}
-                      aria-current={pathname === item.href ? "page" : undefined}
-                      className="flex min-h-11 flex-col justify-center gap-1 font-mono text-sm tracking-wide hover:text-accent aria-[current=page]:text-accent md:py-4 md:text-base"
-                    >
-                      <span>{item.label}</span>
-                      <span className="hidden font-sans text-sm tracking-normal text-text-muted md:inline">
-                        {item.description}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div>
+            <p className="label mb-3 text-accent">More from the lab</p>
+            <ul className="grid md:grid-cols-2 md:gap-x-10">
+              {menuItems.map((item) => (
+                <li key={item.href} className="border-t border-border">
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className="flex min-h-11 flex-col justify-center gap-1 py-4 font-mono text-base tracking-wide hover:text-accent aria-[current=page]:text-accent"
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-sans text-sm tracking-normal text-text-muted">
+                      {item.description}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           {menuOpen && (
             <button
               type="button"
