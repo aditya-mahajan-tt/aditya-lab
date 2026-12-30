@@ -125,3 +125,26 @@ test("all six stations fit the viewport without clipping their previews", async 
     }
   }
 });
+
+test("the branded home link and installed icons work without scripts", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await page.goto("/about");
+    const brand = page.getByRole("link", { name: "ADITYA LAB", exact: true });
+    await expect(brand).toHaveAttribute("href", "/");
+    await expect(brand.locator('svg[aria-hidden="true"]')).toBeVisible();
+    await brand.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/");
+
+    const manifest = await page.request.get("/manifest.webmanifest");
+    const { icons } = await manifest.json();
+    for (const { src, type } of icons) {
+      const response = await page.request.get(src);
+      expect(response.ok(), src).toBe(true);
+      expect(response.headers()["content-type"]).toContain(type);
+    }
+  } finally {
+    await page.close();
+  }
+});

@@ -8,6 +8,7 @@ import { CommandPalette } from "@/components/navigation/CommandPalette";
 import type { CommandItem } from "@/lib/search";
 import { usePathname } from "next/navigation";
 import { activeSection } from "@/data/navigation";
+import { NovaMark } from "@/components/icons/NovaMark";
 import { NodeIcon } from "@/components/navigation/NodeIcon";
 import { JourneyNav } from "@/components/navigation/JourneyNav";
 import { hero } from "@/data/hero";
@@ -29,28 +30,13 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
         <Link
           href="/"
           onNavigate={returnHome}
-          className="flex min-h-11 items-center font-mono text-[10px] sm:text-sm uppercase tracking-wide sm:tracking-widest text-text transition-colors duration-[var(--duration-fast)] hover:text-accent"
+          className="flex min-h-11 items-center font-mono text-[10px] sm:text-sm uppercase tracking-wide sm:tracking-widest text-accent transition-colors duration-[var(--duration-fast)] hover:text-text"
         >
-          <svg
-            width="48"
-            height="34"
-            viewBox="0 0 52 34"
-            fill="none"
-            aria-hidden="true"
-            className="mr-2 w-7 sm:mr-3 sm:w-12"
-          >
-            <ellipse
-              cx="26"
-              cy="17"
-              rx="25"
-              ry="7"
-              transform="rotate(-23 26 17)"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            />
-            <circle className="fill-accent" cx="43" cy="5" r="4" />
-          </svg>
-          Aditya Lab
+          <NovaMark
+            size={42}
+            className="mr-2 size-7 shrink-0 sm:ml-[3px] sm:mr-[15px] sm:size-[42px]"
+          />
+          {site.name}
         </Link>
 
         <JourneyNav active={active} paused={paused} />
