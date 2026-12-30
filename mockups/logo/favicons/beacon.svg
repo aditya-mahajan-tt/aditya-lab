@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#E9ECEB" role="img" aria-label="Aditya Lab — Beacon">
+  <rect width="16" height="16" rx="3" fill="#070809"/>
+  <path id="vane" d="M7.35 1A7.05 7.05 0 0 0 1 7.35C5 6.6 6.6 5 7.35 1Z"/>
+  <use href="#vane" transform="rotate(90 8 8)"/>
+  <use href="#vane" transform="rotate(180 8 8)"/>
+  <use href="#vane" transform="rotate(270 8 8)"/>
+  <circle cx="8" cy="8" r="1.5" fill="#B6FF4A"/>
+</svg>
