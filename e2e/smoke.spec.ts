@@ -105,6 +105,17 @@ for (const route of ROUTES) {
   });
 }
 
+test("the resume PDF is never prefetched as a page route", async ({ page }) => {
+  const prefetches: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes(".pdf") && r.url().includes("_rsc=")) prefetches.push(r.url());
+  });
+  await page.goto("/resume", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: /Download PDF/ }).hover();
+  await page.waitForTimeout(500);
+  expect(prefetches).toEqual([]);
+});
+
 test("404 route renders the custom not-found page", async ({ page }) => {
   const response = await page.goto("/definitely-not-a-real-route");
   expect(response?.status()).toBe(404);
