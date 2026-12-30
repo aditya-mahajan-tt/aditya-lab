@@ -26,6 +26,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
           .then((module) => {
             if (!mounted || motion.matches) return;
             begin = module.beginTransit;
+            module.warmTransit();
           })
           .catch(() => {});
     }
