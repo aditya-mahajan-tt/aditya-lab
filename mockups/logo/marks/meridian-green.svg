@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="#B6FF4A" role="img" aria-label="Aditya Lab — Meridian green">
+  <g transform="rotate(-32 100 100)">
+    <g fill="none" stroke="#B6FF4A">
+      <circle cx="100" cy="100" r="63" stroke-width="5"/>
+      <ellipse cx="100" cy="100" rx="36" ry="63" stroke-width="4"/>
+      <path d="M100 37V163M47 66Q100 85 153 66M47 134Q100 153 153 134" stroke-width="4"/>
+      <circle cx="100" cy="100" r="75" stroke-width="6" stroke-dasharray="1.5 6.354"/>
+    </g>
+    <path d="M30 81C-16 93-4 127 100 127S216 93 170 81C202 98 165 115 100 115S-2 98 30 81Z" fill="#E9ECEB" stroke="#070809" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>
+    <circle cx="89" cy="121" r="10" fill="#E9ECEB" stroke="#070809" stroke-width="4"/>
+    <path d="M100 8V18M100 182V192" stroke="#B6FF4A" stroke-width="4"/>
+  </g>
+  <path transform="translate(142 20) scale(1 1.2)" fill="#E9ECEB" d="M0-10C1.4-2.2 2.2-1.4 10 0 2.2 1.4 1.4 2.2 0 10-1.4 2.2-2.2 1.4-10 0-2.2-1.4-1.4-2.2 0-10Z"/>
+</svg>

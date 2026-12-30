@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 200 200" fill="#B6FF4A" role="img" aria-label="Aditya Lab — Horizon green">
+  <rect width="200" height="200" rx="37.5" fill="#070809"/>
+  <g transform="rotate(-23 100 100)">
+    <path d="M32 94A68 68 0 0 1 168 94L141 91A42 42 0 0 0 59 91ZM41 134Q100 209 159 134Q100 159 41 134Z"/>
+    <path d="M25 87C-24 103 7 132 100 132S224 103 175 87C192 104 152 111 100 111S8 104 25 87Z"/>
+    <path d="M59 99Q100 32 141 99Q100 81 59 99Z" fill="#E9ECEB"/>
+  </g>
+</svg>

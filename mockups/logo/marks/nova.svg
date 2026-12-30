@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="#E9ECEB" role="img" aria-label="Aditya Lab — Nova">
+  <g transform="rotate(-30 100 100)">
+    <g><path d="M168 46C102 21 8 53 4 106 1 155 96 155 144 98 100 137 25 143 23 106 21 69 102 28 168 46Z"/>
+    <path d="M30 111C37 85 55 70 93 60 63 73 43 90 30 111Z"/></g>
+    <g transform="rotate(180 100 100)"><path d="M168 46C102 21 8 53 4 106 1 155 96 155 144 98 100 137 25 143 23 106 21 69 102 28 168 46Z"/>
+    <path d="M30 111C37 85 55 70 93 60 63 73 43 90 30 111Z"/></g>
+  </g>
+  <path transform="translate(100 100) scale(2.3 2.875)" fill="#B6FF4A" d="M0-10C1.4-2.2 2.2-1.4 10 0 2.2 1.4 1.4 2.2 0 10-1.4 2.2-2.2 1.4-10 0-2.2-1.4-1.4-2.2 0-10Z"/>
+  <path transform="translate(53 40) scale(1.1 1.375)" fill="#E9ECEB" d="M0-10C1.4-2.2 2.2-1.4 10 0 2.2 1.4 1.4 2.2 0 10-1.4 2.2-2.2 1.4-10 0-2.2-1.4-1.4-2.2 0-10Z"/>
+  <circle cx="137" cy="159" r="6" fill="#B6FF4A"/>
+</svg>

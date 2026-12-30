@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 200 200" fill="#B6FF4A" role="img" aria-label="Aditya Lab — Vortex green">
+  <rect width="200" height="200" rx="37.5" fill="#070809"/>
+  <g transform="rotate(-30 100 100)">
+    <path d="M155 31C89-5 19 43 19 98 19 162 118 156 149 90 102 146 42 128 45 87 47 55 95 20 155 31Z"/>
+  <g transform="rotate(180 100 100)"><path d="M155 31C89-5 19 43 19 98 19 162 118 156 149 90 102 146 42 128 45 87 47 55 95 20 155 31Z"/></g>
+    <circle cx="100" cy="100" r="24" fill="#E9ECEB"/>
+    <path d="M10 119C40 145 183 105 196 54" stroke="#070809" fill="none" stroke-width="34"/>
+    <path d="M5 98C-9 180 201 110 195 46 164 107 7 138 5 98Z"/>
+  </g>
+</svg>

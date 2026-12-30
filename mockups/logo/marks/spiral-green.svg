@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="#B6FF4A" role="img" aria-label="Aditya Lab — Spiral green">
+  <g transform="rotate(-31 60 60)">
+    <path id="arm" d="M80 24C49 13 1 37 4 66 7 98 68 91 80 61 62 80 22 80 20 62 18 45 47 24 80 24Z"/>
+    <use href="#arm" transform="rotate(180 60 60)"/>
+    <circle cx="60" cy="60" r="10" fill="#E9ECEB"/>
+  </g>
+</svg>

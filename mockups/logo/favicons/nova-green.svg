@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 200 200" fill="#B6FF4A" role="img" aria-label="Aditya Lab — Nova green">
+  <rect width="200" height="200" rx="37.5" fill="#070809"/>
+  <g transform="rotate(-30 100 100)">
+    <path d="M166 37C91 12-2 59 5 115 11 164 115 158 149 91 99 148 26 137 27 104 28 69 99 30 166 37Z"/>
+  <g transform="rotate(180 100 100)"><path d="M166 37C91 12-2 59 5 115 11 164 115 158 149 91 99 148 26 137 27 104 28 69 99 30 166 37Z"/></g>
+  </g>
+  <path d="M100 68Q105 95 128 100 105 105 100 132 95 105 72 100 95 95 100 68Z" fill="#E9ECEB"/>
+</svg>

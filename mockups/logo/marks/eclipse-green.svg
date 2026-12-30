@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="#B6FF4A" role="img" aria-label="Aditya Lab — Eclipse green">
+  <g transform="rotate(-29 60 60)">
+    <path d="M20 55a40.3 40.3 0 0 1 80 0Q60 63 20 55Z"/>
+    <path d="M22 73Q60 77 98 73a40.2 40.2 0 0 1-76 0Z"/>
+    <path d="M14 50C-21 63 13 70 60 70S141 63 106 50C124 62 93 63 60 63S-4 62 14 50Z"/>
+  </g>
+  <circle cx="87" cy="13" r="9" fill="#E9ECEB"/>
+</svg>
