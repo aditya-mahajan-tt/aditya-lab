@@ -10,7 +10,6 @@ const STATIC_ROUTES = [
   "/build",
   "/contact",
   "/experiments",
-  "/log",
   "/projects",
   "/resume",
   "/systems",

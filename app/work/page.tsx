@@ -1,4 +1,5 @@
 import { ChapterHeading } from "@/components/navigation/ChapterHeading";
+import { HashTarget } from "@/components/effects/HashTarget";
 import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
 import { journey } from "@/data/journey";
 import type { Metadata } from "next";
@@ -19,6 +20,7 @@ export default function WorkPage() {
   return (
     <section className="py-12 md:py-16">
       <div className="container-lab">
+        <HashTarget />
         <SurveyHeader subject="work">
           <ChapterHeading href="/work" />
           <h1 className="text-[length:var(--text-3xl)]">Work</h1>
@@ -33,7 +35,7 @@ export default function WorkPage() {
                   <p className="label">{formatRange(job.start, job.end)}</p>
                   <h2
                     id={`job-${job.id}`}
-                    className="scroll-mt-28 mt-3 text-[length:var(--text-xl)]"
+                    className="scroll-mt-40 mt-3 text-[length:var(--text-xl)]"
                   >
                     {job.company}
                   </h2>

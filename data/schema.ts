@@ -272,12 +272,24 @@ export const ExperienceEntrySchema = z.object({
 export const EducationEntrySchema = z.object({
   id: z.string(),
   institution: z.string(),
+  shortName: z.string(), // the name people know, shown on the page
   program: z.string(),
   location: z.string().optional(),
   start: z.string(), // "YYYY" — the resume gives year-only precision for education
   end: z.string().optional(), // omit for "Present"
   note: z.string().optional(), // e.g. a scholarship
   highlights: z.array(HighlightSchema).default([]),
+  /** Positions held and competitions entered while studying, for the Education panel. */
+  activities: z
+    .array(
+      z.object({
+        title: z.string(),
+        role: z.string(),
+        href: z.string().optional(),
+        results: z.array(HighlightSchema).min(1),
+      }),
+    )
+    .default([]),
 });
 
 /* ----------------------------------------------------------------- site */
@@ -291,6 +303,7 @@ export const SiteSchema = z.object({
   location: z.string().optional(),
   email: Fillable,
   resumePath: Fillable,
+  resumeImage: z.string(),
   social: z.array(LinkSchema),
 });
 

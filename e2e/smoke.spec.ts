@@ -27,7 +27,6 @@ const ROUTES = [
   "/thinking",
   "/about",
   "/build",
-  "/log",
   "/contact",
   "/resume",
 ];
@@ -115,6 +114,26 @@ test("the resume PDF is never prefetched as a page route", async ({ page }) => {
   await page.waitForTimeout(500);
   expect(prefetches).toEqual([]);
 });
+
+test("the hidden Lab Log is neither served nor listed", async ({ request }) => {
+  expect((await request.get("/log")).status()).toBe(404);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/log");
+});
+
+for (const [route, title] of [
+  ["/projects/mezzala", "Mezzala — ADITYA LAB"],
+  ["/about", "About — ADITYA LAB"],
+]) {
+  test(`sharing ${route} previews that page, not the homepage`, async ({ page }) => {
+    await page.goto(route);
+    const meta = (name: string) =>
+      page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute("content");
+    expect(await meta("og:title")).toBe(title);
+    expect(await meta("twitter:title")).toBe(title);
+    expect(await meta("og:url")).toMatch(new RegExp(`${route}$`));
+    expect(await meta("og:description")).toBe(await meta("description"));
+  });
+}
 
 test("404 route renders the custom not-found page", async ({ page }) => {
   const response = await page.goto("/definitely-not-a-real-route");
@@ -319,7 +338,7 @@ test("under prefers-reduced-motion, scroll-revealed content is immediately visib
   // A RevealText-wrapped heading well below the fold — under normal motion
   // this starts at opacity:0 until scrolled into view. Under reduced
   // motion it must already be fully visible, unscrolled.
-  const heading = page.locator("#about-heading");
+  const heading = page.locator("#education-heading");
   await expect(heading).toBeVisible();
   const style = await heading.evaluate((el) => {
     const parent = el.closest("div");
@@ -332,7 +351,7 @@ test("under prefers-reduced-motion, scroll-revealed content is immediately visib
 
 test("scroll-revealed content becomes visible once scrolled into view", async ({ page }) => {
   await page.goto("/about");
-  const heading = page.locator("#about-heading");
+  const heading = page.locator("#education-heading");
   const revealParent = heading.locator("xpath=ancestor::div[1]");
 
   // Above the fold, before any scroll: still mid-reveal (opacity 0, per

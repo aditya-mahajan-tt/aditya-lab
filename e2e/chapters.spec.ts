@@ -6,7 +6,7 @@ test("the menu repeats nothing from the header, and search still covers every pa
   expect(menuItems.map((l) => l.href).filter((href) => header.includes(href))).toEqual([]);
   const all = directory.map((l) => l.href);
   expect(new Set(all).size).toBe(all.length);
-  expect(all).toEqual(expect.arrayContaining([...header, ...menuItems.map((l) => l.href), "/log"]));
+  expect(all).toEqual(expect.arrayContaining([...header, ...menuItems.map((l) => l.href)]));
 });
 
 test("one sticky journey keeps the chapter order and location on every page", async ({ page }) => {
@@ -39,8 +39,8 @@ test("one sticky journey keeps the chapter order and location on every page", as
     for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 0.99 });
     await expect(page.locator('footer a[href="/lab"]')).toHaveCount(0);
   }
-  await expect(page.locator("#education")).toContainText("Hyderabad");
-  await expect(page.locator("#education")).not.toContainText("Goa");
+  await expect(page.locator("main")).toContainText("Hyderabad");
+  await expect(page.locator("main")).not.toContainText("Goa");
   await links.first().click();
   await expect(page).toHaveURL("/");
   await expect(links.first()).toHaveAttribute("aria-current", "location");

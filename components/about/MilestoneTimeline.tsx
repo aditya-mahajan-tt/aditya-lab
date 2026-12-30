@@ -42,7 +42,7 @@ function buildEntries(): Entry[] {
   const school: Entry[] = education.map((entry) => ({
     kind: "education",
     id: entry.id,
-    title: entry.id === "bits-pilani" ? "BITS Pilani" : entry.institution,
+    title: entry.shortName,
     subtitle: entry.program,
     location: entry.location,
     start: entry.start,

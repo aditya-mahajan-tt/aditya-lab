@@ -1,23 +1,21 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { about, storyLinks } from "@/data/about";
 import { progressionIcons } from "@/components/icons/ProgressionIcons";
 import { Fill } from "@/components/ui/Placeholder";
 import Link from "next/link";
 import { MiniIdentityHub } from "./MiniIdentityHub";
-export function IdentityMap({ children }: { children: ReactNode }) {
+
+/** The numbered planet sits beside the six decisions its markers point to. */
+export function IdentityMap() {
   const [active, setActive] = useState<number | null>(null);
   return (
-    <>
-      <div className="grid items-center gap-6 lg:grid-cols-2">
-        {children}
-        <div className="mx-auto w-full max-w-[600px]">
-          <MiniIdentityHub active={active} />
-        </div>
+    <div className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-[2fr_3fr]">
+      <div className="mx-auto w-full max-w-[600px] lg:sticky lg:top-40 lg:self-start">
+        <MiniIdentityHub active={active} />
       </div>
-      <h2 className="mt-12 text-[length:var(--text-xl)]">Six decisions behind my work</h2>
-      <ol className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="grid gap-x-10 sm:grid-cols-2">
         {about.progression.map((step, i) => {
           const Icon = progressionIcons[i];
           return (
@@ -56,6 +54,6 @@ export function IdentityMap({ children }: { children: ReactNode }) {
           );
         })}
       </ol>
-    </>
+    </div>
   );
 }

@@ -134,3 +134,34 @@ test("the /systems -> /about#experience-turbotork deep link resolves to a real e
   await page.goto("/about#experience-turbotork");
   await expect(page.locator("#experience-turbotork")).toHaveCount(1);
 });
+
+for (const [stage, path, passage] of [
+  [0, "/work#job-accordion", "Accordion (formerly Merilytics)"],
+  [1, "/work/turbotork#thinking", "Two questions decided the sequence."],
+  [2, "/work/turbotork#role", "hired and led a two-person engineering team"],
+  [3, "/systems#agent-pipeline", "AGENT PIPELINE"],
+] as const) {
+  test(`decision ${stage + 1} opens the passage behind it, not the top of a page`, async ({
+    page,
+  }) => {
+    await page.goto("/about");
+    await page.getByTestId(`identity-stage-${stage}`).getByRole("link").click();
+    await expect(page).toHaveURL(path);
+    const target = page.locator(new URL(page.url()).hash);
+    const region = target.locator("xpath=ancestor-or-self::*[self::section or self::article][1]");
+    await expect(region.getByText(passage).first()).toBeInViewport();
+  });
+}
+
+test("Education shows both festival roles and links the competition to its case study", async ({
+  page,
+}) => {
+  await page.goto("/about#education");
+  const panel = page.locator("#education");
+  for (const text of ["PR Coordinator", "₹40L+", "Sports Events Head", "of 200 teams"])
+    await expect(panel.getByText(text).first()).toBeVisible();
+  await expect(panel.getByRole("link", { name: /case study/ })).toHaveAttribute(
+    "href",
+    "/projects/kensara-ai-gtm",
+  );
+});

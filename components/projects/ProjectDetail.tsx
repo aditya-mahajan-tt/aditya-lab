@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Project } from "@/data/schema";
 import { ProjectNavigation } from "./ProjectNavigation";
 import { Fill, filled } from "@/components/ui/Placeholder";
+import { HashTarget } from "@/components/effects/HashTarget";
 import { RevealText } from "@/components/effects/RevealText";
 import { ProcessDiagram } from "@/components/systems/ProcessDiagram";
 
@@ -29,6 +30,7 @@ export function ProjectDetail({ project }: { project: Project }) {
 
   return (
     <article>
+      <HashTarget />
       <header className="container-lab py-8 md:py-14">
         <Link
           href={work ? "/work" : "/projects"}
@@ -175,6 +177,7 @@ export function ProjectDetail({ project }: { project: Project }) {
           .map((section) => (
             <section
               key={section.n}
+              id={section.label.toLowerCase()}
               className="case-section border-t border-border py-10"
               aria-labelledby={`s-${section.n}`}
             >

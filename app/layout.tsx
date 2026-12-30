@@ -49,15 +49,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: site.name,
-    title: site.title,
-    description: site.description,
-    url: site.url,
+    // No title or description: each page's own are used. "./" is the page's own URL.
+    url: "./",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: site.title,
-    description: site.description,
-  },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
 

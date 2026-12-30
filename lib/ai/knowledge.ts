@@ -1,4 +1,5 @@
-import { about, interests, headlineProjectSlug } from "@/data/about";
+import { about, headlineProjectSlug } from "@/data/about";
+import { interests } from "@/data/positioning";
 import { site } from "@/data/site";
 import { skillGroups } from "@/data/skills";
 import { thinking } from "@/data/thinking";
@@ -263,6 +264,9 @@ function buildEducationSection(): string | null {
         e.location ? `Location: ${e.location}` : null,
         field(e.note) ? `Note: ${e.note}` : null,
         ...highlights,
+        ...e.activities.map(
+          (a) => `${a.role}, ${a.title}: ${a.results.map((r) => `${r.value} ${r.label}`).join("; ")}`,
+        ),
       ]);
     })
     .filter((e): e is string => !!e);

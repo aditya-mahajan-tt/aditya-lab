@@ -57,8 +57,7 @@ export const directory: NavItem[] = [
   { label: "RESUME", href: "/resume", description: "View or download the PDF" },
   ...menuItems,
   ...systemsSections,
-  // One entry so far. Add it to menuItems when there is more to read.
-  { label: "LAB LOG", href: "/log", description: "Notes on what changed" },
+  // Lab Log is hidden (2026-12-30). To restore it, rename app/_log to app/log and list it here.
 ];
 export const navigation = directory.filter((item) => !item.href.includes("#"));
 
@@ -67,6 +66,6 @@ export const navigation = directory.filter((item) => !item.href.includes("#"));
 export function activeSection(path: string) {
   if (path.startsWith("/systems/")) return "/projects";
   const root = "/" + path.split("/")[1];
-  if (["/systems", "/thinking", "/experiments", "/log", "/build"].includes(root)) return "/lab";
+  if (["/systems", "/thinking", "/experiments", "/build"].includes(root)) return "/lab";
   return root;
 }

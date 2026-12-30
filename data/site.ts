@@ -42,6 +42,9 @@ export const site = SiteSchema.parse({
   // instead of a program email that expires with the degree; flag if you'd rather swap it.
   email: "aditya.mahajan2027@mastersunion.org",
   resumePath: "/Aditya-Mahajan-Resume.pdf",
+  // Page 1 of the PDF, for phones. When the PDF changes, regenerate it:
+  // pdftoppm -r 200 -png -singlefile <pdf> r && cwebp -q 82 r.png -o public/Aditya-Mahajan-Resume.webp
+  resumeImage: "/Aditya-Mahajan-Resume.webp",
   social: [
     { label: "LinkedIn", url: "https://www.linkedin.com/in/aditya-mahajan-29a7b9169/" },
     { label: "GitHub", url: "https://github.com/aditya-mahajan-tt" },

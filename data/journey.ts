@@ -53,19 +53,16 @@ export const journey = {
       target: "education",
     },
   ],
-  bio: "I’m a product manager and co-founder of Turbotork. I built our first product, hired two engineers and led the team as we grew to serve more than 40 businesses.",
+  bio: "I’m a product manager and ex-co-founder of Turbotork. I built our first product, hired two engineers and led the team as we grew to serve more than 40 businesses.",
   turningPoint:
-    "At Accordion, I could show a client why people were leaving and test what brought them back. I wanted to own the next decision too. What should we build, and would anyone pay for it?",
-  answer:
-    "At Turbotork, the first question was much simpler. Is my vehicle ready? We gave garages and fleet managers a shared record of every repair. More than 1,000 jobs went through it.",
+    "At Accordion, I could show a client why people were leaving and test what brought them back. I wanted to own the next decision too, so I co-founded Turbotork. Now I’m at Masters’ Union, studying technology and business management.",
   principle:
     "When I see a team repeating a task, I want to know which parts need a person’s judgment. That question shaped how our engineers used AI at Turbotork. It also led me to build ORBIT for myself.",
-  personalTitle: "A question I couldn’t leave alone",
   personalStory:
-    "Would a 3-2-5 actually work on a football pitch? I wanted to try a formation without playing through two seasons to find out. So I built Mezzala, where you can replay a match and change the tactics.",
+    "Football is also why I built Mezzala. You pick a squad within a budget, choose from ten formations and play eight AI managers or other people. Then you replay the match and see what your tactics changed.",
   educationTitle: "From engineering to business",
   educationBridge:
-    "At BITS Pilani, I studied chemical engineering and led a 100-person outreach team. After working in analytics and running product at Turbotork, I returned to the classroom at Masters’ Union to study technology and business management.",
+    "At BITS Pilani, I studied chemical engineering and led teams at two festivals. After analytics and a startup, I went back to the classroom.",
   work: "At Accordion, I tested what kept subscribers from leaving. At Turbotork, I went a step further. I co-founded the company, built the first product and led the team that grew it to 40+ customers.",
   projects:
     "I built Mezzala to test football tactics and ORBIT to decide what to tackle each day. With Adda, I tested a different question. Would people pay for a product I sourced and sold myself?",
@@ -118,7 +115,7 @@ export const briefs: Record<string, Brief> = {
     why: "How could a young AI compliance company find its first customers? I led a team of five to test outreach and partnerships with people businesses already trusted.",
     label: "Competition result",
     evidence:
-      "We won first place out of 120 teams at IIT Guwahati. Our outreach also led to conversations about pilots.",
+      "We won first place out of 200 teams at IIT Guwahati. Our outreach also led to conversations about pilots.",
   },
   "gostops-gtm": {
     role: "Team research project",

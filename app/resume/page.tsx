@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { site } from "@/data/site";
 import { Fill, filled } from "@/components/ui/Placeholder";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
@@ -34,10 +35,26 @@ export default function ResumePage() {
               Download PDF ↓
             </TrackedLink>
 
+            {/* Phones rarely show a PDF inline, so they get the page as an image. */}
+            <a href={site.resumePath} className="mt-10 block md:hidden">
+              <Image
+                src={site.resumeImage}
+                alt="Aditya Mahajan’s one-page résumé. Opens the PDF, which has selectable text."
+                width={1656}
+                height={2339}
+                sizes="100vw"
+                priority
+                className="h-auto w-full"
+              />
+              <span className="mt-2 inline-flex min-h-11 items-center text-sm text-accent">
+                Open full size ↗
+              </span>
+            </a>
+
             <object
               data={site.resumePath}
               type="application/pdf"
-              className="mt-10 h-[80vh] w-full border border-border"
+              className="mt-10 hidden h-[80vh] w-full border border-border md:block"
               aria-label="Resume preview"
             >
               <p className="p-6 text-text-muted">

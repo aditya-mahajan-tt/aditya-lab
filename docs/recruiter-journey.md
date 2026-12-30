@@ -20,7 +20,7 @@ The header stays visible throughout the flight effects and while scrolling. Home
 | 01 Work | What did Aditya own? | At Accordion he tested subscriber retention. At Turbotork he built the first product and hired two engineers. | How does he decide what to build when he sets the brief? |
 | 02 Projects | What has he tried independently? | Mezzala demonstrates a football question, ORBIT a daily planning problem, and Adda a test of demand. | Which choices did he make along the way? |
 | 03 Lab Stations | How does he make decisions? | Six stations follow the eight steps of How I Think, from Observe to Iterate. All six links sit alongside one preview on desktop or below it on a phone. | Where did he develop that approach? |
-| 04 About | Who would I work with? | The move from analytics to founding, the BITS Pilani and Masters’ Union timeline, and the interests behind his projects. | Contact and the résumé are visible at every stage. |
+| 04 About | Who would I work with? | A short summary and career timeline, then an Education panel with festival roles and competitions, six decisions that each open the passage behind them, and his interests. | Contact and the résumé are visible at every stage. |
 
 The chapter list in `data/navigation.ts` determines header order, search order, page captions and tour order. The highlighted chapter indicates the current section, with no assumptions about which pages someone has visited. The Home node precedes the four chapters. A small pulse travels along the connecting threads, while a green icon and double ring mark the actual location. The pulse can be paused from the menu and stays off when the visitor requests reduced motion. There is no timed navigation, scroll interception or second page directory below the scene.
 
@@ -49,7 +49,7 @@ The follow-up review identified two kinds of confusion. Visitors had to guess wh
 - **Work** covers employed and founding roles. Keep the Turbotork case study here because its results describe Aditya’s responsibility at the company.
 - **Projects** covers individual deliverables. The interactive strips show four products and ventures. A separate list shows four strategy studies. The gallery and previous and next links use the same sequence. ORBIT retains its existing URL at `/systems/orbit` so shared links keep working.
 - **Skills** on the expanded map lead to evidence for each capability. **Experiments** collects early tests. Neither adds a second entry for a project. AI, product and business describe an item and can overlap.
-- **Menu** holds only what the header does not: How I Think, Systems, Experiments and Build Mode. The command palette, sitemap and 404 page keep the complete directory. Lab Log is in that directory and returns to the menu when it has more than one entry.
+- **Menu** holds only what the header does not: How I Think, Systems, Experiments and Build Mode. The command palette, sitemap and 404 page keep the complete directory. Lab Log is hidden until there is more to read. Rename `app/_log` to `app/log` and list it in `data/navigation.ts` to bring it back.
 - **Systems** covers the automation, strategy and skills diagrams. ORBIT’s flowchart lives on its own page, and Systems links to it. Lab stations provide a visual way to explore the site and have no exclusive destinations.
 
 ## Paths worth testing

@@ -183,7 +183,7 @@ const raw = [
     order: 5,
 
     summary:
-      "Leading GTM and partnership strategy for an AI startup — Team Audax won the IIT Guwahati case competition outright, finishing first out of 120 teams.",
+      "Leading GTM and partnership strategy for an AI startup — Team Audax won the IIT Guwahati case competition outright, finishing first out of 200 teams.",
 
     context:
       "Kensara AI is an early-stage AI compliance platform entering the market right as India's Digital Personal Data Protection Act (DPDPA) creates a real but finite window — full-force enforcement lands by May 2027, with penalties up to ₹250 Cr or 4% of global turnover — giving roughly nine months to build awareness and convert enterprises before that urgency fades.",
@@ -196,7 +196,7 @@ const raw = [
       "Five workstreams ran in parallel: competitive intelligence (live product demos with two category incumbents, benchmarked against Kensara's own compliance-operating-layer positioning), customer acquisition (direct outreach and warm introductions), Reddit community and answer-engine optimisation (practitioner-led posts in compliance/cybersecurity communities, used as a live voice-of-customer channel rather than pure marketing), market and ecosystem mapping (CA-firm white-label distribution, CISO/DPO communities, sponsored seminars), and a phased GTM roadmap tying acquisition activity to the DPDPA enforcement timeline.",
     execution:
       "The Reddit workstream alone generated a reported 100K+ cumulative post reach and one flagship security thread with 32 upvotes and 49 comments from practitioners describing real compliance pain — evidence used directly to sharpen Kensara's positioning, not just to build visibility. Combined with direct outreach, the month produced qualified leads and several pilot conversations in progress, testing the DPDPA-entry-wedge strategy against real market response rather than a hypothesis alone.",
-    outcome: "Team Audax won the Catalysis'T'26 national case competition outright — first place out of 120 teams.",
+    outcome: "Team Audax won the Catalysis'T'26 national case competition outright — first place out of 200 teams.",
     learnings: [
       "The strongest buying signal wasn't interest in \"another compliance platform\" — it was operational pain: evidence collection and proving controls exist were what practitioners actually complained about. And on AI specifically, practitioners trusted it for repetitive work but wanted humans to keep interpretation and accountability — a distinction worth designing the product around, not just the pitch.",
     ],
@@ -301,21 +301,21 @@ const raw = [
     order: 2,
 
     summary:
-      "A football tactics simulator: build a squad under a budget cap, set a tactical system, and test it in simulated matches against eight AI managers or another player, with an engine calibrated on real match data.",
+      "A football tactics simulator that runs in the browser: build a squad within a budget, choose a formation and roles, and test them against eight AI managers or other players, on an engine calibrated with 1,941 real matches.",
 
     context:
-      "Mezzala is for people who think about football the way Football Manager players do, with a system in their head (a 3-2-5, an inverted wing-back, a high press) and no quick way to find out whether it holds up.",
+      "Mezzala is for football fans who think about tactics: they have a way they want a team to play, with and without the ball, and no quick way to find out whether it holds up.",
     problem:
-      "Football Manager takes two seasons to tell you whether a 3-2-5 works. A tactics tool is only worth using if its scorelines mean something, so the simulation had to be believable before any interface could be worth building.",
+      "A full management game takes seasons to show whether a tactic works. Mezzala set out to answer in minutes. A tactics tool is only worth using if its scorelines mean something, so the simulation had to be believable before any interface could be worth building.",
     role: "Solo builder, designed and built the product end to end: the simulation engine, the calibration pipeline, the web app and the live match runner.",
     thinking:
       "The engine is the product. It was built headless and fitted to real match data before any UI existed, because a polished tactics builder on top of a bad simulation produces meaningless results. The same rule runs through the interface: it never implies an effect the engine does not have.",
     approach:
       "The engine is pure TypeScript with no I/O, splits the pitch into a 30-zone grid, and is fitted to the public Wyscout dataset (1,941 matches, CC BY 4.0). Only the fitted coefficients ship, never the source data. The zone grid lives in one file read by both the Python pipeline and the engine, so calibration and simulation cannot drift apart. Matches are deterministic for a seed, and the engine version is pinned so old matches replay exactly as they were played.",
     execution:
-      "The app covers a squad builder under a budget cap, a tactics board with a per-phase zone heatmap, instant simulation against eight AI managers, and live head-to-head matches with in-match changes, triggers, set pieces and opposition orders. A separate match-runner service ticks live matches, with signed match tokens between it and the web app. Players can replay any match, run a tactic hundreds of times in a Monte Carlo analysis, and climb a rated ladder.",
-    // outcome intentionally omitted: PRODUCT.md records no usage data, and none
-    // has been supplied.
+      "The app covers a squad builder under a budget cap, a tactics board with a per-phase zone heatmap, instant simulation against eight AI managers, and live head-to-head matches with in-match changes, triggers, set pieces and opposition orders. A separate match-runner service ticks live matches, with signed match tokens between it and the web app. Players can replay any match, run a tactic hundreds of times in a Monte Carlo analysis, climb a ranked ladder, or follow Premier League and La Liga clubs through their real fixtures in League mode.",
+    // 100+ matches is from the published résumé.
+    outcome: "Live at mezzala.dev and free to play, with 100+ matches played so far.",
     learnings: [],
 
     tools: ["Next.js", "TypeScript", "Postgres", "Drizzle", "Fastify", "Python"],

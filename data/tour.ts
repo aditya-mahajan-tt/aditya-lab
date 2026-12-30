@@ -1,3 +1,4 @@
+import { interests } from "./positioning";
 import { chapters, type Chapter } from "./navigation";
 
 export type TourStep = { target: string; title: string; body: string; action: string };
@@ -45,7 +46,7 @@ const stops: Record<Chapter, TourStep[]> = {
       target: "earth",
       action: "More about me",
       title: "Away from the lab",
-      body: "I love reading, music and travelling. Two subjects I keep coming back to are philosophy and quantum physics.",
+      body: interests,
     },
   ],
 };

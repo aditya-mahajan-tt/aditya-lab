@@ -203,6 +203,19 @@ html.custom-cursor-active * {
   cursor: none !important;
 }
 
+/* The passage a visitor asked for, marked by components/effects/HashTarget. */
+[data-arrived] {
+  background: linear-gradient(90deg, var(--color-accent-glow), transparent 60%);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+article[data-arrived] {
+  margin-left: -1rem;
+  padding-left: 1rem;
+}
+.case-section {
+  scroll-margin-top: 9rem;
+}
+
 /* ============================================================================
    HERO — PLAN.md Phase 5.
    ========================================================================= */

@@ -51,14 +51,18 @@ export const about = AboutSchema.parse({
     "Problems where the data doesn't exist yet — where the real work is building the system that produces it, not analyzing what's already there. I'm drawn to the gap between a founder's intuition and the operational proof it needs: turning a rough workflow into something a small team can actually ship, then finding where AI genuinely removes friction instead of just performing it.",
 });
 
-export const interests = "I love reading, music and travelling. Two subjects I’m always curious about are philosophy and quantum physics.";
+export const interestGroups = [
+  { label: "Sports", items: "Football, badminton" },
+  { label: "Hobbies", items: "Reading, writing, music, travelling" },
+  { label: "Always curious about", items: "Philosophy, quantum physics" },
+];
 
-
+// Each link opens the passage that backs up the decision, not the top of a page.
 export const storyLinks = [
-  {href:"/work#job-accordion",label:"Accordion"},
-  {href:"/work/turbotork",label:"The product"},
-  {href:"/work",label:"My role"},
+  {href:"/work#job-accordion",label:"The retention tests"},
+  {href:"/work/turbotork#thinking",label:"Why the record came first"},
+  {href:"/work/turbotork#role",label:"My role at Turbotork"},
   {href:"/systems#agent-pipeline",label:"The AI workflow"},
-  {href:"/projects/adda-d2c",label:"Adda"},
-  {href:"/projects/kensara-ai-gtm",label:"Kensara AI"},
+  {href:"/projects/adda-d2c",label:"The Adda launch"},
+  {href:"/projects/kensara-ai-gtm",label:"The Kensara AI plan"},
 ];
