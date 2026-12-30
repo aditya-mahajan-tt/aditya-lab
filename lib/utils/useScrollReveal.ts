@@ -3,57 +3,61 @@
 import { useEffect, useRef } from "react";
 import { gsap, ensureScrollTrigger } from "@/animations/gsap";
 import { duration, ease, prefersReducedMotion } from "@/animations/tokens";
+import { useLabStore } from "@/lib/store";
 
 type Options = {
   y?: number;
   delay?: number;
 };
 
-/**
- * Fades + rises an element in once, as it scrolls into view (PLAN.md
- * Phase 6). Under reduced motion it just appears — no transform, no delay.
- * ScrollTrigger's own resize/orientation-change handling is on by default,
- * so this stays correct across breakpoint changes without extra code.
- */
+/** Animate only incoming sections. Never hide already-visible server HTML or
+ * leave a section waiting for an optional JS chunk to become readable. */
 export function useScrollReveal<T extends HTMLElement>({ y = 24, delay = 0 }: Options = {}) {
   const ref = useRef<T>(null);
+  const stopped = useLabStore((s) => s.paused || s.reducedMotion);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-
-    if (prefersReducedMotion()) {
-      gsap.set(el, { opacity: 1, y: 0 });
+    if (!el || stopped || prefersReducedMotion() || el.getBoundingClientRect().top < innerHeight)
       return;
-    }
 
-    gsap.set(el, { opacity: 0, y });
-
-    let tween: gsap.core.Tween | undefined;
     let cancelled = false;
-
-    ensureScrollTrigger().then(() => {
-      if (cancelled || !el) return;
-      tween = gsap.to(el, {
-        opacity: 1,
-        y: 0,
-        duration: duration.slow,
-        ease: ease.out,
-        delay,
-        scrollTrigger: {
-          trigger: el,
-          start: "top 85%",
-          once: true,
-        },
+    let tween: gsap.core.Tween | undefined;
+    function finish() {
+      tween?.progress(1);
+      tween?.scrollTrigger?.kill();
+    }
+    ensureScrollTrigger()
+      .then(() => {
+        if (cancelled || el.getBoundingClientRect().top < innerHeight) return;
+        tween = gsap.from(el, {
+          opacity: 0,
+          y,
+          immediateRender: false,
+          duration: duration.slow,
+          ease: ease.out,
+          delay,
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: el,
+            start: "top bottom",
+            once: true,
+            fastScrollEnd: true,
+          },
+        });
+        el.addEventListener("focusin", finish, { once: true });
+      })
+      .catch(() => {
+        /* No plugin: keep the unmodified HTML. */
       });
-    });
 
     return () => {
       cancelled = true;
+      el.removeEventListener("focusin", finish);
       tween?.scrollTrigger?.kill();
-      tween?.kill();
+      tween?.revert();
     };
-  }, [y, delay]);
+  }, [y, delay, stopped]);
 
   return ref;
 }

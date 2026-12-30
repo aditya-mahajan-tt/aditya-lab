@@ -1,3 +1,5 @@
+export const askLabel = "Ask the Lab";
+
 // Keep the six instant answers short and traceable to the same entries as
 // the case studies. UI and no-JS fallback share these exact answers.
 const turbotork = { label: "Turbotork case study", href: "/work/turbotork" };

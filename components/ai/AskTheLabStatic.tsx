@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SUGGESTED_QUESTIONS, instantAnswers } from "@/data/ask";
+import { SUGGESTED_QUESTIONS, instantAnswers, askLabel } from "@/data/ask";
 import { OpenAskTheLabButton } from "./OpenAskTheLabButton";
 
 /**
@@ -16,7 +16,7 @@ export function AskTheLabStatic() {
     <section aria-labelledby="ask-the-lab-heading" className="mt-16 border-t border-border pt-10">
       <p className="label mb-3">SYSTEM · QUERY</p>
       <h2 id="ask-the-lab-heading" className="text-[length:var(--text-2xl)]">
-        Ask the Lab
+        {askLabel}
       </h2>
       <p className="mt-2 text-sm text-text-faint">
         Answers come only from Aditya&rsquo;s written portfolio.

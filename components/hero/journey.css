@@ -1,39 +1,6 @@
 body:has(.journey) > footer {
   display: none;
 }
-.chat-launcher {
-  position: fixed;
-  z-index: var(--z-sticky);
-  right: 20px;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  background: var(--color-surface);
-  color: var(--color-accent);
-  border: 1px solid var(--color-accent-dim);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border-radius: 32px;
-  height: 48px;
-  padding-inline: 16px;
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-.chat-launcher:hover {
-  background: var(--color-accent);
-  color: var(--color-bg);
-}
-@media (max-width: 767px) {
-  .chat-launcher {
-    width: 48px;
-    padding: 0;
-    right: 12px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-  }
-}
-html {
-  scroll-padding-bottom: 76px;
-}
 @media (scripting: none) {
   [data-tour="palette"] {
     display: none;
@@ -127,13 +94,6 @@ html {
   padding-bottom: 76px;
 }
 
-body:not(:has(.journey)) .chat-launcher {
-  width: 48px;
-  padding: 0;
-}
-body:not(:has(.journey)) .chat-launcher span {
-  display: none;
-}
 .case-more > summary {
   justify-content: flex-start;
   padding-right: 76px;
@@ -150,7 +110,7 @@ body:not(:has(.journey)) .chat-launcher span {
   margin-top: 12px;
 }
 .journey .web-tools {
-  padding: 0 max(170px, 10vw) 0 var(--pad);
+  padding: 0 var(--pad);
 }
 .journey .web-rail {
   padding-bottom: 8px;
@@ -178,18 +138,10 @@ body:not(:has(.journey)) .chat-launcher span {
 }
 @media (max-width: 900px) {
   .journey .web-tools {
-    padding-inline: var(--pad) 78px;
     justify-content: space-between;
     flex-wrap: nowrap;
   }
   .journey .web-tools [aria-label="Travel effect"] button:not(.web-pause) {
-    display: none;
-  }
-  body:has(.journey) .chat-launcher {
-    width: 48px;
-    padding: 0;
-  }
-  body:has(.journey) .chat-launcher span {
     display: none;
   }
   .journey .web-tools > div:first-child button {
@@ -226,7 +178,7 @@ body:not(:has(.journey)) .chat-launcher span {
 }
 @media (max-width: 460px) {
   .journey .web-tools {
-    padding-inline: 14px 70px;
+    padding-inline: 14px;
   }
 
   .journey .web-tools [aria-label="Filter destinations"] {
@@ -320,7 +272,7 @@ body:not(:has(.journey)) .chat-launcher span {
 @media (max-width: 610px) {
   .journey .cosmos[data-expanded="true"] .web-tools {
     flex-wrap: wrap;
-    padding: 0 var(--pad) 4px;
+    padding: 0 var(--pad) calc(4px + env(safe-area-inset-bottom));
   }
   .journey .cosmos[data-expanded="true"] .web-tools [aria-label="Filter destinations"] {
     width: 100%;
@@ -328,7 +280,6 @@ body:not(:has(.journey)) .chat-launcher span {
     min-height: 48px;
   }
   .journey .cosmos[data-expanded="true"] .web-tools [aria-label="Travel effect"] {
-    margin-right: 58px;
     padding-block: 6px;
   }
   .journey
@@ -448,14 +399,21 @@ body:not(:has(.journey)) .chat-launcher span {
     font-size: 10px;
   }
 }
+/* Reserve the controls’ final height before hydration and in reduced motion. */
 .journey .cosmos[data-guided="true"] .web-rail:last-child {
-  padding-bottom: 78px;
+  padding-bottom: 84px;
 }
-
-/* Short phones can place the chat button on the same row as Expand. */
+/* Keep the index usable if scripts fail. Hide only the changing hint. */
+.journey .cosmos[data-mounted="false"] .web-hint {
+  visibility: hidden;
+}
+@media (max-width: 900px) {
+  .journey .cosmos[data-guided="true"] .web-rail:last-child {
+    padding-bottom: 78px;
+  }
+}
 @media (max-width: 480px) and (max-height: 789px) {
   .journey .web-rail {
-    padding-right: 72px;
     gap: 8px;
   }
   .journey .web-expand svg {

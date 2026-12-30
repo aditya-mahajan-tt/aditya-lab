@@ -4,6 +4,7 @@ import Link from "next/link";
 import { returnHome } from "@/components/navigation/returnHome";
 import { useLabStore } from "@/lib/store";
 import { NavOverlay } from "@/components/navigation/NavOverlay";
+import { AskLauncher } from "@/components/ai/OpenAskTheLabButton";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
 import type { CommandItem } from "@/lib/search";
 import { usePathname } from "next/navigation";
@@ -18,7 +19,7 @@ import { analytics } from "@/lib/analytics/events";
 export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) {
   const pathname = usePathname();
   const active = activeSection(pathname);
-  const paused = useLabStore((s) => s.paused || s.tourOpen);
+  const paused = useLabStore((s) => s.paused || s.tourOpen || s.aiOpen || s.menuOpen || s.commandPaletteOpen);
   return (
     <header className="site-header sticky top-0 z-[var(--z-header)]">
       <div
@@ -41,6 +42,7 @@ export function Header({ commandItems = [] }: { commandItems?: CommandItem[] }) 
 
         <JourneyNav active={active} paused={paused} />
         <div className="web-nav-links flex items-center gap-3 sm:gap-5">
+          <AskLauncher />
           <Link
             href="/contact"
             data-tour="contact"

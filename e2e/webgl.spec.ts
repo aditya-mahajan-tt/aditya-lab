@@ -167,3 +167,33 @@ test("the hero map still draws when workers are unavailable", async ({ page }) =
   await page.goto("/");
   await expect(heroCanvas(page)).toBeVisible({ timeout: 20_000 });
 });
+
+test("opening chat suspends the hero and closing it resumes rendering", async ({ page }) => {
+  await page.goto("/");
+  const canvas = heroCanvas(page);
+  await expect(canvas).toBeVisible();
+  await page.locator(".chat-launcher").click();
+  const sample = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  await expect(page.getByRole("dialog", { name: "Ask the Lab" })).toBeVisible();
+  await page.waitForTimeout(500);
+  const still = await sample();
+  await page.waitForTimeout(250);
+  expect((await sample()) === still).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await sample()) !== still).toBe(true);
+});
+
+test("navigation effects use the motion budget and yield immediately to scrolling", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const result = await page.evaluate(() => {
+    document.querySelector<HTMLAnchorElement>(".web-feature")!.click();
+    const layer = document.querySelector(".web-transit");
+    const duration = layer?.getAnimations()[0]?.effect?.getTiming().duration;
+    window.dispatchEvent(new WheelEvent("wheel"));
+    return { duration, active: !!document.querySelector(".web-transit") };
+  });
+  expect(result).toEqual({ duration: 400, active: false });
+  await expect(page).toHaveURL(/turbotork/);
+});
