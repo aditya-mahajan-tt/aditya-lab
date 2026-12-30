@@ -190,10 +190,31 @@ test("navigation effects use the motion budget and yield immediately to scrollin
   const result = await page.evaluate(() => {
     document.querySelector<HTMLAnchorElement>(".web-feature")!.click();
     const layer = document.querySelector(".web-transit");
-    const duration = layer?.getAnimations()[0]?.effect?.getTiming().duration;
+    const veil = layer?.querySelector("div");
+    const duration = veil?.getAnimations()[0]?.effect?.getTiming().duration;
+    const dust = layer?.querySelectorAll(".web-dust").length;
+    const wave = layer?.lastElementChild?.getAnimations()[0]?.effect?.getTiming();
+    const burstAfterCollapse = !!wave?.delay && wave.delay < Number(duration);
     window.dispatchEvent(new WheelEvent("wheel"));
-    return { duration, active: !!document.querySelector(".web-transit") };
+    return { duration, dust, burstAfterCollapse, active: !!document.querySelector(".web-transit") };
   });
-  expect(result).toEqual({ duration: 400, active: false });
+  expect(result).toEqual({ duration: 400, dust: 4, burstAfterCollapse: true, active: false });
+  await expect(page).toHaveURL(/turbotork/);
+});
+
+test("Quantum jump lifts a full-height curtain and cancels on touch", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Expand map" }).click();
+  await page.getByRole("button", { name: "Quantum jump" }).click();
+  await page.getByRole("button", { name: "Close map" }).click();
+  const result = await page.evaluate(() => {
+    document.querySelector<HTMLAnchorElement>(".web-feature")!.click();
+    const curtain = document.querySelector<HTMLElement>(".web-transit[data-mode=jump] > div");
+    const fullHeight = curtain?.offsetHeight === innerHeight;
+    const beam = !!curtain?.querySelector("canvas");
+    window.dispatchEvent(new Event("touchstart"));
+    return { fullHeight, beam, active: !!document.querySelector(".web-transit") };
+  });
+  expect(result).toEqual({ fullHeight: true, beam: true, active: false });
   await expect(page).toHaveURL(/turbotork/);
 });
