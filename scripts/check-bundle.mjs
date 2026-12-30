@@ -33,7 +33,12 @@ let failed = false;
 
 /* --- the homepage's initial chunk set ------------------------------------ */
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
-const initial = [...new Set(manifest.pages?.["/page"] ?? [])].filter((f) => f.endsWith(".js"));
+// App Router ships both the root layout and the route. Count shared chunks once.
+const home = manifest.pages?.["/page"];
+const layout = manifest.pages?.["/layout"];
+const initial = home && layout
+  ? [...new Set([...layout, ...home])].filter((f) => f.endsWith(".js"))
+  : [];
 
 if (initial.length === 0) {
   console.error("✖ Could not resolve the homepage chunk set from the build manifest.");

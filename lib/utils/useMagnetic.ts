@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "@/animations/gsap";
-import { prefersReducedMotion } from "@/animations/tokens";
+import { usePointerMotion } from "@/lib/utils/usePointerMotion";
+import { duration } from "@/animations/tokens";
 
 const DEFAULT_STRENGTH = 0.18;
 /** Displacement never exceeds this many px, however wide the trigger is —
@@ -24,17 +24,16 @@ export function useMagnetic<T extends HTMLElement = HTMLElement, U extends HTMLE
 }) {
   const triggerRef = useRef<T>(null);
   const targetRef = useRef<U>(null);
+  const gsap = usePointerMotion();
   const strength = options?.strength ?? DEFAULT_STRENGTH;
 
   useEffect(() => {
     const trigger = triggerRef.current;
     const target: HTMLElement | null = targetRef.current ?? trigger;
-    if (!trigger || !target) return;
-    if (prefersReducedMotion()) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (!trigger || !target || !gsap) return;
 
-    const xTo = gsap.quickTo(target, "x", { duration: 0.3, ease: "power3.out" });
-    const yTo = gsap.quickTo(target, "y", { duration: 0.3, ease: "power3.out" });
+    const xTo = gsap.quickTo(target, "x", { duration: duration.fast, ease: "power3.out" });
+    const yTo = gsap.quickTo(target, "y", { duration: duration.fast, ease: "power3.out" });
 
     function handleMove(e: PointerEvent) {
       const rect = trigger!.getBoundingClientRect();
@@ -54,9 +53,11 @@ export function useMagnetic<T extends HTMLElement = HTMLElement, U extends HTMLE
     return () => {
       trigger.removeEventListener("pointermove", handleMove);
       trigger.removeEventListener("pointerleave", handleLeave);
-      gsap.set(target, { x: 0, y: 0 });
+      xTo.tween.kill();
+      yTo.tween.kill();
+      gsap.set(target, { clearProps: "transform" });
     };
-  }, [strength]);
+  }, [gsap, strength]);
 
   return { triggerRef, targetRef };
 }

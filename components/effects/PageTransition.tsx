@@ -24,15 +24,14 @@ export function PageTransition({ children }: { children: ReactNode }) {
       if (!begin)
         import("./transit")
           .then((module) => {
-            if (!mounted) return;
+            if (!mounted || motion.matches) return;
             begin = module.beginTransit;
-            module.warmTransit();
           })
           .catch(() => {});
     }
     sync();
     function navigate(e: MouseEvent) {
-      stop?.();
+      skip();
       const { paused, quality, transit, tourOpen } = useLabStore.getState();
       if (
         !begin ||
@@ -65,10 +64,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
     }
     function skip() {
       stop?.();
+      stop = undefined;
     }
     motion.addEventListener("change", sync);
     document.addEventListener("click", navigate, true);
     document.addEventListener("keydown", skip);
+    window.addEventListener("wheel", skip, { passive: true });
+    window.addEventListener("touchstart", skip, { passive: true });
     window.addEventListener("popstate", skip);
     window.addEventListener("pagehide", skip);
     return () => {
@@ -77,6 +79,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
       motion.removeEventListener("change", sync);
       document.removeEventListener("click", navigate, true);
       document.removeEventListener("keydown", skip);
+      window.removeEventListener("wheel", skip);
+      window.removeEventListener("touchstart", skip);
       window.removeEventListener("popstate", skip);
       window.removeEventListener("pagehide", skip);
     };

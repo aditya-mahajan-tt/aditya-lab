@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { tourPrompt } from "@/data/tour";
 import { analytics } from "@/lib/analytics/events";
 import { useLabStore } from "@/lib/store";
@@ -11,10 +10,6 @@ import { useLabStore } from "@/lib/store";
  */
 export function TourTrigger() {
   const setTourOpen = useLabStore((s) => s.setTourOpen);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
-
   return (
     <button
       type="button"

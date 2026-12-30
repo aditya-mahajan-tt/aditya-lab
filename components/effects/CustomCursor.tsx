@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "@/animations/gsap";
-import { prefersReducedMotion } from "@/animations/tokens";
+import { usePointerMotion } from "@/lib/utils/usePointerMotion";
+import { duration } from "@/animations/tokens";
 import { useLabStore } from "@/lib/store";
 import { cn } from "@/lib/utils/cn";
 
@@ -36,21 +36,15 @@ export function CustomCursor() {
   // this fixed-position cursor can never paint above it, so it must bail
   // out entirely and let the real OS cursor back in, or the visitor gets
   // no visible pointer at all inside the dialog.
-  const paused = useLabStore((s) => s.paused || s.reducedMotion);
-  const overlayOpen = paused || menuOpen || commandPaletteOpen || aiOpen || tourOpen;
+  const overlayOpen = menuOpen || commandPaletteOpen || aiOpen || tourOpen;
 
-  const [eligible, setEligible] = useState(false);
+  const gsap = usePointerMotion();
   const [state, setState] = useState<CursorState>("default");
   const dotRef = useRef<HTMLDivElement>(null);
   const activatedRef = useRef(false);
 
   useEffect(() => {
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    setEligible(fine && !prefersReducedMotion());
-  }, []);
-
-  useEffect(() => {
-    if (!eligible || overlayOpen) {
+    if (!gsap || overlayOpen) {
       document.documentElement.classList.remove("custom-cursor-active");
       activatedRef.current = false;
       return;
@@ -60,16 +54,19 @@ export function CustomCursor() {
     if (!dot) return;
 
     gsap.set(dot, { xPercent: -50, yPercent: -50 });
-    const xTo = gsap.quickTo(dot, "x", { duration: 0.15, ease: "power3.out" });
-    const yTo = gsap.quickTo(dot, "y", { duration: 0.15, ease: "power3.out" });
+    const xTo = gsap.quickTo(dot, "x", { duration: duration.fast, ease: "power3.out" });
+    const yTo = gsap.quickTo(dot, "y", { duration: duration.fast, ease: "power3.out" });
 
     function handleMove(e: PointerEvent) {
-      xTo(e.clientX);
-      yTo(e.clientY);
       if (!activatedRef.current) {
+        xTo(e.clientX, e.clientX);
+        yTo(e.clientY, e.clientY);
         activatedRef.current = true;
         document.documentElement.classList.add("custom-cursor-active");
+        return;
       }
+      xTo(e.clientX);
+      yTo(e.clientY);
     }
 
     function handleOver(e: PointerEvent) {
@@ -82,14 +79,16 @@ export function CustomCursor() {
     window.addEventListener("pointerover", handleOver);
 
     return () => {
+      xTo.tween.kill();
+      yTo.tween.kill();
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerover", handleOver);
       document.documentElement.classList.remove("custom-cursor-active");
       activatedRef.current = false;
     };
-  }, [eligible, overlayOpen]);
+  }, [gsap, overlayOpen]);
 
-  if (!eligible || overlayOpen) return null;
+  if (!gsap || overlayOpen) return null;
 
   return (
     <div data-lab-pointer ref={dotRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[var(--z-cursor)]">

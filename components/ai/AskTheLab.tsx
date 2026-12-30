@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLabStore } from "@/lib/store";
 import { useBodyScrollLock } from "@/lib/utils/useBodyScrollLock";
-import { analytics } from "@/lib/analytics/events";
 import { cn } from "@/lib/utils/cn";
+import { askLabel } from "@/data/ask";
 import { ChatWindow } from "./ChatWindow";
 import type { AskStatus } from "./types";
 
@@ -18,10 +18,9 @@ import type { AskStatus } from "./types";
  * a real focus trap, Escape-to-close and top-layer stacking for free.
  */
 export function AskTheLab() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
   const open = useLabStore((s) => s.aiOpen);
   const setOpen = useLabStore((s) => s.setAiOpen);
+  const [visited, setVisited] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
@@ -35,6 +34,7 @@ export function AskTheLab() {
     if (!dialog) return;
 
     if (open && !dialog.open) {
+      setVisited(true);
       previouslyFocused.current = document.activeElement as HTMLElement | null;
       dialog.showModal();
       // Must run after showModal(), not in ChatWindow's own effect: React
@@ -59,85 +59,54 @@ export function AskTheLab() {
   }, [setOpen]);
 
   return (
-    <>
-      {ready && (
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(true);
-            analytics.askLabOpen("widget");
-          }}
-          aria-label="Open Ask the Lab"
-          data-tour="ask"
-          data-cursor="interact"
-          className="chat-launcher"
-          aria-haspopup="dialog"
-        >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <path d="M5 17a9 9 0 1 1 4 3l-6 1z" />
-            <path d="M8 10h8M8 14h5" />
-          </svg>
-          <span className="hidden md:inline">Ask the Lab</span>
-        </button>
-      )}
-
-      <dialog
-        ref={dialogRef}
-        aria-label="Ask the Lab"
-        onClick={(e) => {
-          if (e.target === dialogRef.current) dialogRef.current.close();
-        }}
-        className="m-0 h-full max-h-full w-full max-w-full border-none bg-transparent p-0 open:flex backdrop:bg-bg/80 backdrop:backdrop-blur-sm md:items-end md:justify-end md:p-5"
-      >
-        <div className="flex h-full w-full max-w-xl flex-col border border-border-strong bg-surface-raised md:h-[min(740px,90dvh)] md:rounded-md">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <p className="label">ASK THE LAB</p>
-            <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-                  {!degraded && (
-                    <span className="ask-lab-status-pulse absolute inline-flex h-full w-full rounded-full bg-accent" />
+    <dialog
+      ref={dialogRef}
+      aria-label={askLabel}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) dialogRef.current.close();
+      }}
+      className="m-0 h-full max-h-full w-full max-w-full border-none bg-transparent p-0 open:flex backdrop:bg-bg/80 backdrop:backdrop-blur-sm md:items-end md:justify-end md:p-5"
+    >
+      <div className="flex h-full w-full max-w-xl flex-col border border-border-strong bg-surface-raised md:h-[min(740px,90dvh)] md:rounded-md">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <p className="label">ASK THE LAB</p>
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1.5">
+              <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                {!degraded && (
+                  <span className="ask-lab-status-pulse absolute inline-flex h-full w-full rounded-full bg-accent" />
+                )}
+                <span
+                  className={cn(
+                    "relative inline-flex h-1.5 w-1.5 rounded-full",
+                    degraded ? "bg-building" : "bg-accent",
                   )}
-                  <span
-                    className={cn(
-                      "relative inline-flex h-1.5 w-1.5 rounded-full",
-                      degraded ? "bg-building" : "bg-accent",
-                    )}
-                  />
-                </span>
-                <span className={cn("label", degraded ? "text-building" : "text-accent-dim")}>
-                  {status === "offline"
-                    ? "Offline"
-                    : status === "rate_limited"
-                      ? "Limited"
-                      : "Online"}
-                </span>
+                />
               </span>
-              <button
-                type="button"
-                onClick={() => dialogRef.current?.close()}
-                aria-label="Close Ask the Lab"
-                data-cursor="interact"
-                className="flex h-11 w-11 items-center justify-center text-text-faint transition-colors duration-[var(--duration-fast)] hover:text-text"
-              >
-                ✕
-              </button>
-            </div>
+              <span className={cn("label", degraded ? "text-building" : "text-accent-dim")}>
+                {status === "offline"
+                  ? "Offline"
+                  : status === "rate_limited"
+                    ? "Limited"
+                    : "Online"}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Close Ask the Lab"
+              data-cursor="interact"
+              className="flex h-11 w-11 items-center justify-center text-text-faint transition-colors duration-[var(--duration-fast)] hover:text-text"
+            >
+              ✕
+            </button>
           </div>
-
-          {ready && (
-            <ChatWindow open={open} inputRef={inputRef} status={status} setStatus={setStatus} />
-          )}
         </div>
-      </dialog>
-    </>
+
+        {(open || visited) && (
+          <ChatWindow open={open} inputRef={inputRef} status={status} setStatus={setStatus} />
+        )}
+      </div>
+    </dialog>
   );
 }

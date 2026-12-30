@@ -29,7 +29,7 @@ export function CoreStage({
   const render = useRef<Renderer | null>(null);
   const quality = useLabStore((s) => s.quality);
   const paused = useLabStore((s) => s.paused);
-  const touring = useLabStore((s) => s.tourOpen);
+  const covered = useLabStore((s) => s.tourOpen || s.aiOpen || s.menuOpen || s.commandPaletteOpen);
   const reduced = useLabStore((s) => s.reducedMotion);
   const mode = useLabStore((s) => s.transit);
   const setPaused = useLabStore((s) => s.setPaused);
@@ -67,7 +67,7 @@ export function CoreStage({
     },
     [story],
   );
-  const state = { guided, hover, expanded, paused: paused || reduced || touring, filter, match };
+  const state = { guided, hover, expanded, paused: paused || reduced || covered, filter, match };
   const latest = useRef(state);
   useEffect(() => {
     latest.current = state;

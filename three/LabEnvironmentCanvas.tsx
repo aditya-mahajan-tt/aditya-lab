@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLabStore } from "@/lib/store";
 import { Canvas } from "@react-three/fiber";
 import { dprFor, type FallbackReason, type QualityTier } from "@/lib/quality";
 import type { Subject } from "@/components/cosmos/cloud";
@@ -29,6 +30,7 @@ export default function LabEnvironmentCanvas({
   onTierChange,
 }: Props) {
   const [tier, setTier] = useState<Exclude<QualityTier, "low">>(initialTier);
+  const covered = useLabStore((s) => s.aiOpen || s.menuOpen || s.commandPaletteOpen || s.tourOpen);
   const [visible, setVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -75,7 +77,7 @@ export default function LabEnvironmentCanvas({
   return (
     <div ref={containerRef} className="h-full w-full" aria-hidden="true">
       <Canvas
-        frameloop={visible ? "always" : "never"}
+        frameloop={visible && !covered ? "always" : "never"}
         dpr={dprFor(tier)}
         orthographic
         camera={{ position: [0, 0, 1000], near: 0.1, far: 2000 }}

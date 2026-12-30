@@ -335,9 +335,7 @@ test("under prefers-reduced-motion, scroll-revealed content is immediately visib
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/about");
 
-  // A RevealText-wrapped heading well below the fold — under normal motion
-  // this starts at opacity:0 until scrolled into view. Under reduced
-  // motion it must already be fully visible, unscrolled.
+  // Reduced motion leaves even below-the-fold content untransformed.
   const heading = page.locator("#education-heading");
   await expect(heading).toBeVisible();
   const style = await heading.evaluate((el) => {
@@ -354,9 +352,7 @@ test("scroll-revealed content becomes visible once scrolled into view", async ({
   const heading = page.locator("#education-heading");
   const revealParent = heading.locator("xpath=ancestor::div[1]");
 
-  // Above the fold, before any scroll: still mid-reveal (opacity 0, per
-  // useScrollReveal's initial gsap.set), never mistaken for missing content
-  // since it's already in the DOM and reachable — just not yet faded in.
+  // The section is readable while the optional plugin is still loading.
   await expect(revealParent).toBeAttached();
 
   await heading.scrollIntoViewIfNeeded();
@@ -463,7 +459,7 @@ test("the home ship and the central profile and four highlighted links share the
   expect(await original?.evaluate((node) => node.isConnected)).toBe(true);
 });
 
-test("the floating assistant stays in place across navigation and Windows shows Ctrl+K", async ({
+test("the header assistant stays in place across navigation and Windows shows Ctrl+K", async ({
   page,
   isMobile,
 }) => {
