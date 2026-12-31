@@ -44,6 +44,7 @@ test("reduced motion keeps station previews usable without a 3D context", async 
 
 test("selecting a pipeline step retains detail after previewing another", async ({ page }) => {
   await page.goto("/systems#automation-heading");
+  await page.getByText(/Automation Engine · explore/).click();
   const figure = page
     .locator('section[aria-labelledby="automation-heading"] figure:visible')
     .first();

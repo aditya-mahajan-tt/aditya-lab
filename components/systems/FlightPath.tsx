@@ -136,7 +136,7 @@ export function FlightPath({
                   cy={cy}
                   r={vertical ? 21 : 28}
                   stroke={hot ? "var(--color-accent)" : "var(--color-text-faint)"}
-                  strokeDasharray="1 4"
+                  strokeDasharray={i === 0 ? "5 3" : i === steps.length - 1 ? undefined : "1 4"}
                   fill="none"
                 />
                 <circle
@@ -144,7 +144,7 @@ export function FlightPath({
                   cy={cy}
                   r={vertical ? 16 : 21}
                   stroke={hot ? "var(--color-accent)" : "var(--color-border-strong)"}
-                  fill={hot ? "var(--color-accent-glow)" : "var(--color-surface)"}
+                  fill={hot ? "var(--color-accent-glow)" : "var(--color-bg)"}
                   className={hot ? "signal-glow" : ""}
                 />
                 <circle

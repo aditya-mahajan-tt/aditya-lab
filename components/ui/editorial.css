@@ -1,0 +1,111 @@
+/* A common rhythm for overviews, paired evidence and technical detail. */
+.editorial-intro {
+  padding-block: clamp(2rem, 4vw, 4rem);
+}
+.lab-band {
+  padding-block: clamp(3rem, 6vw, 6rem);
+  border-top: 1px solid var(--color-border);
+}
+.lab-pair {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+}
+.lab-title {
+  font-size: var(--text-2xl);
+  margin: 0.7rem 0 1rem;
+}
+.editorial-heading {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-snug);
+}
+.lab-link,
+.lab-disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.lab-link:hover,
+.lab-disclosure > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab-disclosure > summary {
+  list-style: none;
+}
+.lab-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.lab-disclosure > summary:after {
+  content: "+";
+  margin-left: 0.8rem;
+  font-size: var(--text-base);
+}
+.lab-disclosure[open] > summary:after {
+  content: "−";
+}
+.lab-tab,
+.path-selector label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.lab-tab:hover,
+.path-selector label:hover {
+  color: var(--color-text);
+}
+.lab-tab[aria-pressed="true"],
+.path-selector input:checked + label {
+  border-color: currentColor;
+  color: var(--color-accent);
+}
+.path-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1rem clamp(0.85rem, 2vw, 1.6rem);
+  font-size: var(--text-sm);
+}
+.path-selector input:focus-visible + label {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.path-panel {
+  display: none;
+  flex-basis: 100%;
+  order: 1;
+  font-size: var(--text-base);
+}
+.path-selector input:checked + label + .path-panel {
+  display: block;
+}
+@media (min-width: 768px) {
+  .lab-pair {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 7%;
+  }
+}
+#agent-pipeline + fieldset label {
+  font: var(--text-xs) var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  position: relative;
+}
+#agent-pipeline + fieldset .path-selector {
+  column-gap: 1.45rem;
+}
+#agent-pipeline + fieldset .contents:not(:last-child) label:after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  width: 1.45rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}

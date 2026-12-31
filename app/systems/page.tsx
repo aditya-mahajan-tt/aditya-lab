@@ -12,9 +12,10 @@ import { AgentPipeline } from "@/components/systems/AgentPipeline";
 import { AutomationEngine } from "@/components/systems/AutomationEngine";
 import { NeuralCore } from "@/components/systems/NeuralCore";
 import { StrategyWall } from "@/components/systems/StrategyWall";
-import { Fill } from "@/components/ui/Placeholder";
 import { getAllWorkflows } from "@/data/workflowQueries";
-import { workflowsIntro } from "@/data/workflows";
+import { orbitHeading, orbitIntro } from "@/data/orbit";
+import { systemsCopy } from "@/data/systems";
+import { OrbitPaths } from "@/components/systems/OrbitPaths";
 
 export const metadata: Metadata = {
   title: "Systems",
@@ -26,21 +27,21 @@ export const metadata: Metadata = {
 export default function SystemsPage() {
   return (
     <>
-      <section className="section">
+      <section className="editorial-intro">
         <div className="container-lab">
-          <SurveyHeader subject="automation-engine">
+          <SurveyHeader subject="automation-engine" compact>
             <RevealText>
               <p className="label mb-4">01 — SYSTEMS</p>
-              <h1 className="text-[length:var(--text-3xl)]">How the work actually runs.</h1>
-              <p className="prose-lab mt-6 max-w-[68ch] text-[length:var(--text-lg)] text-text-muted">
-                See how I review AI output, plan a launch and choose the tools for a project.
-              </p>
-              <nav aria-label="Systems sections" className="mt-6 flex flex-wrap gap-x-6">
+              <h1 className="max-md:max-w-[68%] text-[length:var(--text-3xl)]">
+                {systemsCopy.title}
+              </h1>
+              <p className="prose-lab mt-4 text-text-muted">{systemsCopy.intro}</p>
+              <nav aria-label="Systems sections" className="mt-4 flex flex-wrap gap-x-4 md:gap-x-6">
                 {systemsSections.map((item) => (
                   <a
                     key={item.href}
-                    href={item.href.slice(8)}
-                    className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+                    href={item.href.replace("/systems", "")}
+                    className="inline-flex min-h-11 items-center text-xs sm:text-sm text-accent hover:underline"
                   >
                     {item.label} ↓
                   </a>
@@ -51,91 +52,92 @@ export default function SystemsPage() {
         </div>
       </section>
 
-      <section className="section border-t border-border" aria-labelledby="automation-heading">
+      <section className="lab-band" aria-labelledby="workflows-heading">
         <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">02 — AUTOMATION</p>
-            <h2 id="automation-heading" className="text-[length:var(--text-2xl)]">
-              Automation Engine
-            </h2>
-          </RevealText>
-          <RevealText className="mt-8">
-            <AutomationEngine />
-          </RevealText>
-          <RevealText className="mt-16">
-            <h3 id="agent-pipeline" className="scroll-mt-24 text-[length:var(--text-xl)]">
-              Agent Pipeline
-            </h3>
-          </RevealText>
-          <RevealText className="mt-8">
-            <AgentPipeline />
-          </RevealText>
-        </div>
-      </section>
-
-      <section className="section border-t border-border" aria-labelledby="workflows-heading">
-        <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">03 — WORKFLOWS</p>
-            <p
-              id="workflows-heading"
-              className="prose-lab text-[length:var(--text-lg)] text-text-muted"
-            >
-              <Fill value={workflowsIntro} />
-            </p>
-          </RevealText>
-
+          <p id="workflows-heading" className="label">
+            02 — WORKFLOWS
+          </p>
           {getAllWorkflows().map((w) => (
-            <article key={w.slug} className="mt-16" aria-labelledby={`workflow-${w.slug}`}>
-              <RevealText>
-                <div className="flex flex-wrap items-center gap-4">
-                  <p className="label">WORKFLOW_{w.id}</p>
-                  <StatusChip status={w.status} />
-                </div>
-                <h2 id={`workflow-${w.slug}`} className="mt-4 text-[length:var(--text-2xl)]">
-                  <Fill value={w.title} />
+            <article key={w.slug}>
+              <div className="my-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <h2 className="text-[length:var(--text-2xl)]">
+                  {w.slug === "orbit" ? orbitHeading : w.title}
                 </h2>
-                {w.subtitle && (
-                  <p className="mt-2 text-[length:var(--text-lg)] text-text-muted">{w.subtitle}</p>
-                )}
-                <p className="prose-lab mt-6 text-[length:var(--text-lg)] text-text-muted">
-                  <Fill value={w.summary} />
-                </p>
-              </RevealText>
-              <Link
-                href={`/systems/${w.slug}`}
-                className="label mt-6 inline-flex min-h-11 items-center gap-2 text-accent transition-colors duration-[var(--duration-fast)] hover:text-accent-dim"
-              >
-                SEE THE DIAGRAM AND WRITE-UP: {w.title} →
+                <StatusChip status={w.status} />
+              </div>
+              <p className="prose-lab mb-4 text-text-muted">
+                {w.slug === "orbit" ? orbitIntro : w.summary}
+              </p>
+              {w.slug === "orbit" && <OrbitPaths workflow={w} showDetails />}
+              <Link href={`/systems/${w.slug}`} className="lab-link mt-3">
+                Full technical diagram and write-up →
               </Link>
             </article>
           ))}
         </div>
       </section>
-
-      <section className="section border-t border-border" aria-labelledby="strategy-heading">
+      <section className="lab-band" aria-labelledby="automation-heading">
         <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">04 — STRATEGY</p>
-            <h2 id="strategy-heading" className="text-[length:var(--text-2xl)]">
-              Strategy Wall
-            </h2>
-          </RevealText>
-          <RevealText className="mt-8">
-            <StrategyWall />
-          </RevealText>
+          <div className="lab-pair">
+            <div>
+              <p className="label">03 — AUTOMATION</p>
+              <h2 id="automation-heading" className="lab-title">
+                {systemsCopy.automation}
+              </h2>
+              <p className="text-text-muted">{systemsCopy.operations}</p>
+              <Link href="/work/turbotork" className="lab-link mt-3">
+                Explore Turbotork →
+              </Link>
+            </div>
+            <AgentPipeline />
+          </div>
+          <details className="lab-disclosure mt-3">
+            <summary>Automation Engine · explore the six stages</summary>
+            <AutomationEngine />
+          </details>
         </div>
       </section>
-
-      <section className="section border-t border-border" aria-labelledby="neural-heading">
+      <section className="lab-band" aria-labelledby="strategy-heading">
         <div className="container-lab">
-          <RevealText>
-            <p className="label mb-4">05 — CAPABILITY</p>
-            <h2 id="neural-heading" className="text-[length:var(--text-2xl)]">
-              Neural Core
-            </h2>
-          </RevealText>
-          <RevealText className="mt-8">
+          <div className="lab-pair">
+            <div>
+              <p className="label">04 — STRATEGY</p>
+              <h2 id="strategy-heading" className="lab-title">
+                {systemsCopy.strategy}
+              </h2>
+              <p className="text-text-muted">{systemsCopy.research}</p>
+              <Link className="lab-link mt-3" href="/projects/gostops-gtm">
+                Read the goSTOPS case study →
+              </Link>
+            </div>
+            <div>
+              <p className="label mb-5">Audience / Offer</p>
+              <dl className="space-y-5">
+                {systemsCopy.offers.map(([audience, offer], index) => (
+                  <div key={audience} className="grid items-baseline gap-1 sm:grid-cols-2 sm:gap-6">
+                    <dt className={index === 0 ? "text-accent" : undefined}>
+                      {index === 0 && <span className="sr-only">Primary audience · </span>}
+                      {audience}
+                    </dt>
+                    <dd className="text-sm text-text-muted">{offer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+          <details className="lab-disclosure mt-3">
+            <summary>Strategy Wall · explore the launch plan</summary>
+            <StrategyWall />
+          </details>
+        </div>
+      </section>
+      <section className="lab-band" aria-labelledby="neural-heading">
+        <div className="container-lab">
+          <p className="label">05 — CAPABILITY</p>
+          <h2 id="neural-heading" className="lab-title">
+            {systemsCopy.skills}
+          </h2>
+          <div>
             {/* NeuralCore reads `?capability=` via useSearchParams, which Next
                 requires to be wrapped in Suspense so the rest of the (static)
                 page isn't forced into fully dynamic rendering. */}
@@ -148,7 +150,7 @@ export default function SystemsPage() {
                         {group.id} +
                       </summary>
                       <p className="text-text-muted">{group.description}</p>
-                      <div className="flex flex-wrap gap-x-6">
+                      <div className="flex flex-wrap gap-x-4 md:gap-x-6">
                         {capabilityProjects(group.id).map((p) => (
                           <Link
                             className="inline-flex min-h-11 items-center underline"
@@ -166,7 +168,7 @@ export default function SystemsPage() {
             >
               <NeuralCore />
             </Suspense>
-          </RevealText>
+          </div>
         </div>
       </section>
     </>

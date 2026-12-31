@@ -1,9 +1,21 @@
-import { getSystemDiagram } from "@/data/systems";
-import { SystemDiagramCard } from "./SystemDiagramCard";
+import { turbotorkAgentStages } from "@/data/systems";
+import { PathSelector } from "@/components/ui/PathSelector";
 
-/** Audit fix 3: the agent-pipeline diagram existed in data and tests but no page rendered it. */
 export function AgentPipeline() {
-  const diagram = getSystemDiagram("agent-pipeline");
-  if (!diagram) return null;
-  return <SystemDiagramCard diagram={diagram} />;
+  return (
+    <div>
+      <h3 className="label mb-3" id="agent-pipeline">
+        Agent Pipeline
+      </h3>
+      <PathSelector
+        name="pipeline"
+        legend="Agent pipeline"
+        initial={2}
+        options={turbotorkAgentStages.map((stage) => ({
+          label: stage.label,
+          content: <p className="min-h-20 text-text-muted">{stage.detail}</p>,
+        }))}
+      />
+    </div>
+  );
 }

@@ -128,6 +128,15 @@ Grid: 12 columns desktop, 6 tablet, 4 mobile, gutter `--space-6`.
 
 **Radii stay small.** Sharp corners read as instrumentation; large radii read as consumer SaaS.
 
+### Page structure
+
+Use Systems as the reference for every route, including unlisted pages and detail views.
+
+- Pair unfamiliar names with a plain description of what the thing does. Keep this visible on mobile and before hydration.
+- Give each section a purpose readers can see from its shape. Use an open comparison for a problem and its evidence, a sequence for a process, or a short list for an index. Use space, alignment and hairlines to separate them. Avoid repeating equal-weight panels.
+- For workflows, lead with the task, show who decides and end with the result. Keep the complete map and supporting rules accessible through labelled controls. Use native selectors and disclosures that work with a keyboard and without JavaScript.
+- Preserve each page’s own visual focus. Check the route inventory at all four screenshot widths, including pages absent from the menus.
+
 ---
 
 ## 5. Motion tokens
@@ -199,7 +208,7 @@ Min touch target 44×44px. Focus ring: `2px solid var(--color-focus)` with `2px`
 
 **Cards / artifacts** — `--color-surface`, `1px` border, no shadow. Hover lifts the border to `--color-border-strong` and shows the accent-coloured `EXPLORE →`. The whole card is one link; nested interactive elements are not permitted inside it.
 
-**Status chips** — mono, uppercase, `--text-xs`, `--tracking-mono`, 1px border in the status colour, transparent fill, text label always present.
+**Status chips** — mono, uppercase, `--text-xs`, `--tracking-mono`, small status-coloured dot beside a visible text label, no enclosing border.
 
 **Custom cursor** — desktop `pointer: fine` only. Default 8px ring; morphs to a labelled pill (`VIEW`, `OPEN`, `INTERACT`, `DRAG`) on relevant targets. Disabled on touch, on reduced motion, and whenever a dialog or the palette is open. The native cursor is hidden only while the custom one is provably rendering.
 
