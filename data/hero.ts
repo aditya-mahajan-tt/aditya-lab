@@ -21,8 +21,6 @@ export const hero = {
   related: "Connected work",
   read: "Read full case study",
   shortNames: { "experiment-001": "AI Lead Gen" } as Record<string, string>,
-  transitions: "Page transition",
-  modes: { bang: "Big Crunch / Bang", jump: "Quantum jump" },
   sections: {
     all: "All",
     work: "Work",
@@ -49,7 +47,6 @@ export function belongsTo(point: HeroBody, filter: Filter) {
       return point.planes.includes(filter);
   }
 }
-export type Transit = keyof typeof hero.modes;
 export type Position = [number, number, number];
 export type Edge = [number, number];
 

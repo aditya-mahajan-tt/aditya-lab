@@ -137,7 +137,7 @@ test("the quality control is keyboard-operable and persists", async ({ page }) =
   await expect(page.getByRole("radio", { name: "MED" })).toBeChecked();
 });
 
-test("both travel effects reveal the next route and leave no overlay", async ({ page }) => {
+test("Big Crunch reveals the next route and leaves no overlay", async ({ page }) => {
   const problems = captureProblems(page);
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.locator(".web-field canvas")).toBeVisible();
@@ -145,14 +145,11 @@ test("both travel effects reveal the next route and leave no overlay", async ({ 
   await expect(page.locator(".web-transit")).toHaveCount(0, { timeout: 6000 });
   await expect(page.getByRole("heading", { name: "Turbotork", level: 1 })).toBeVisible();
   await page.getByText("Explore related work on the map").click();
-  await page.getByRole("button", { name: "Quantum jump" }).click();
+  await expect(page.getByRole("group", { name: "Travel effect" })).toHaveCount(0);
   await page.locator(".web-intro > a").first().click();
   await expect(page).toHaveURL(/\/#map$/);
   await expect(page.locator(".web-transit")).toHaveCount(0, { timeout: 6000 });
-  await expect(page.getByRole("button", { name: "Quantum jump" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("group", { name: "Filter destinations" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -202,19 +199,31 @@ test("navigation effects use the motion budget and yield immediately to scrollin
   await expect(page).toHaveURL(/turbotork/);
 });
 
-test("Quantum jump lifts a full-height curtain and cancels on touch", async ({ page }) => {
+test("the black hole and the flying ship share pause and Big Crunch yields to touch", async ({
+  page,
+}) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Expand map" }).click();
-  await page.getByRole("button", { name: "Quantum jump" }).click();
-  await page.getByRole("button", { name: "Close map" }).click();
+  const map = heroCanvas(page);
+  const dust = page.locator(".ask-gravity canvas");
+  await expect(map).toBeVisible();
+  await expect(dust).toBeVisible();
+  await expect(page.locator(".web-tools")).toHaveCount(0);
+  const frame = () => dust.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const first = await frame();
+  await expect.poll(frame).not.toBe(first);
+  await page.locator(".web-pause").click();
+  const frozen = await frame();
+  await page.waitForTimeout(180);
+  expect(await frame()).toBe(frozen);
+  await page.locator(".web-pause").click();
+  await expect.poll(frame).not.toBe(frozen);
+
   const result = await page.evaluate(() => {
     document.querySelector<HTMLAnchorElement>(".web-feature")!.click();
-    const curtain = document.querySelector<HTMLElement>(".web-transit[data-mode=jump] > div");
-    const fullHeight = curtain?.offsetHeight === innerHeight;
-    const beam = !!curtain?.querySelector("canvas");
+    const mode = document.querySelector<HTMLElement>(".web-transit")?.dataset.mode;
     window.dispatchEvent(new Event("touchstart"));
-    return { fullHeight, beam, active: !!document.querySelector(".web-transit") };
+    return { mode, active: !!document.querySelector(".web-transit") };
   });
-  expect(result).toEqual({ fullHeight: true, beam: true, active: false });
+  expect(result).toEqual({ mode: "bang", active: false });
   await expect(page).toHaveURL(/turbotork/);
 });

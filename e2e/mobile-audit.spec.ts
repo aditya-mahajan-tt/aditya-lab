@@ -102,7 +102,7 @@ test("the command palette trigger is hidden at 375px but Ctrl+K still opens it",
   await expect(page.locator('dialog[aria-label="Command palette"]')).toBeVisible();
 });
 
-test("MENU and the chat launcher have visible borders at 375px", async ({ page }) => {
+test("MENU keeps its border and the chat label is underlined at 375px", async ({ page }) => {
   await page.goto("/");
   // borderStyle is "solid" on every element in this Tailwind v4 build
   // (preflight sets border: 0 solid globally) regardless of whether the
@@ -115,7 +115,8 @@ test("MENU and the chat launcher have visible borders at 375px", async ({ page }
     .evaluate((el) => getComputedStyle(el).borderTopWidth);
   const askBorderWidth = await page
     .getByRole("button", { name: "Open Ask the Lab" })
-    .evaluate((el) => getComputedStyle(el).borderTopWidth);
+    .getByText("Ask the Lab")
+    .evaluate((el) => getComputedStyle(el).borderBottomWidth);
   expect(menuBorderWidth).not.toBe("0px");
   expect(menuBorderWidth).toBe(askBorderWidth);
 });

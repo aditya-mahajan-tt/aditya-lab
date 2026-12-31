@@ -93,31 +93,6 @@ function* prepare() {
   if (!wave) return;
   debris(wave, false);
   yield;
-  bake(
-    "jump",
-    1024,
-    (c) => {
-      glow(0, 0, 760, lime, 1, 0.042, c);
-      line(
-        [
-          [-512, 0],
-          [512, 0],
-        ],
-        white,
-        1,
-        2,
-        c,
-      );
-      for (let i = 0; i < 2300; i++) {
-        const b = rand();
-        c.fillStyle = rand() > 0.7 ? lime : white;
-        c.globalAlpha = b;
-        c.fillRect(unit() * 520, b * b * 140, 1 + rand(), 1 + 19 * b);
-      }
-    },
-    320,
-  );
-  yield;
   const image = new ImageData(320, 320);
   for (let j = 0; j < 320; j++) {
     if (!(j % 8)) yield;
@@ -278,27 +253,19 @@ function bang(root, veil, animate) {
   play("wave", frames, blast, cover * 0.85);
 }
 
-export function beginTransit(mode) {
+export function beginTransit() {
   if (!textures.has("wave") || !textures.has("infall") || !textures.has("core")) return;
   const root = document.createElement("div");
   const veil = document.createElement("div");
   root.className = "web-transit";
-  root.dataset.mode = mode;
+  root.dataset.mode = "bang";
   root.setAttribute("aria-hidden", "true");
   root.append(veil);
   const effects = [];
   function animate(el, frames, duration = cover, delay = 0) {
     effects.push(el.animate(frames, { duration, delay, fill: "both" }));
   }
-  if (mode === "jump") {
-    const beam = textures.get("jump");
-    if (!beam) return;
-    veil.append(beam);
-    animate(veil, { transform: ["translateY(0)", "translateY(-100%)"] });
-    animate(beam, { opacity: [1, 0] });
-  } else {
-    bang(root, veil, animate);
-  }
+  bang(root, veil, animate);
   document.body.append(root);
   const last = effects.at(-1);
   function stop() {

@@ -459,7 +459,7 @@ test("the home ship and the central profile and four highlighted links share the
   expect(await original?.evaluate((node) => node.isConnected)).toBe(true);
 });
 
-test("the header assistant stays in place across navigation and Windows shows Ctrl+K", async ({
+test("the corner assistant remains available across navigation and Windows shows Ctrl+K", async ({
   page,
   isMobile,
 }) => {

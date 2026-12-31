@@ -101,7 +101,7 @@ body:has(#stations) .footer-bar {
   justify-content: space-between;
   align-items: center;
   padding-block: 0;
-  padding-right: max(90px, var(--gutter));
+  padding-right: max(168px, var(--gutter));
   min-height: calc(var(--lab-footer) - env(safe-area-inset-bottom) - 1px);
 }
 body:has(#stations) .footer-settings {
