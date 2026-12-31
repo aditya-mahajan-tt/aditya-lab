@@ -19,7 +19,7 @@ import { instantAnswers } from "@/data/ask";
  * test's /api/ask calls for the rest of the run.
  */
 
-test("Ask the Lab opens from the header button, is keyboard operable, and closes back to its trigger", async ({
+test("Ask the Lab opens from the corner button, is keyboard operable, and closes back to its trigger", async ({
   page,
 }) => {
   await page.goto("/");
@@ -152,18 +152,21 @@ test("typed suggestions work offline, preserve source links and dismiss the dial
   await expect(page).toHaveURL(/\/projects\/mezzala$/);
 });
 
-test("the labeled launcher shares the sticky header without covering navigation", async ({ page }) => {
+test("the bottom-right launcher stays clear of the map controls and header", async ({ page }) => {
   for (const route of ["/", "/about"]) {
     await page.goto(route);
     const launcher = page.getByRole("button", { name: "Open Ask the Lab" });
     await expect(launcher.getByText("Ask the Lab")).toBeVisible();
+    await expect(page.locator("header .chat-launcher")).toHaveCount(0);
+    await expect(launcher.locator("svg")).toBeVisible();
     for (const [width, height] of [[320, 568], [375, 812], [480, 800], [640, 800], [768, 1024], [1024, 768], [1280, 800], [1920, 1080]] as const) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
       await expect(launcher).toBeInViewport({ ratio: 1 });
       const clear = await launcher.evaluate((button) => {
         const rect = button.getBoundingClientRect();
-        return [...document.querySelectorAll("header a, header button, header summary")].every(el => {
+        if (rect.right < innerWidth - 40 || rect.bottom < innerHeight - 35) return false;
+        return [...document.querySelectorAll("header a, header button, header summary, .web-rail button")].every(el => {
           if (el === button || !el.checkVisibility()) return true;
           const b = el.getBoundingClientRect();
           return b.right <= rect.left || b.left >= rect.right || b.top >= rect.bottom || b.bottom <= rect.top;

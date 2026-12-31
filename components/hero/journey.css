@@ -131,25 +131,8 @@ body:has(.journey) > footer {
   text-transform: none;
   color: var(--color-text);
 }
-@media (max-width: 1023px) {
-  .journey .web-tools > div + div {
-    gap: 12px;
-  }
-}
-@media (max-width: 900px) {
-  .journey .web-tools {
-    justify-content: space-between;
-    flex-wrap: nowrap;
-  }
-  .journey .web-tools [aria-label="Travel effect"] button:not(.web-pause) {
-    display: none;
-  }
-  .journey .web-tools > div:first-child button {
-    min-height: 44px;
-  }
-  .journey .web-tools {
-    min-height: 68px;
-  }
+.journey .web-tools > div:first-child button {
+  min-height: 44px;
 }
 @media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
   .journey .web-actions {
@@ -190,7 +173,7 @@ body:has(.journey) > footer {
 }
 
 /* Keep the entry actions separate from the map's flight controls. */
-.journey .web-rail > button:not(.web-expand) {
+.journey .web-rail > button:first-child {
   color: var(--color-accent);
   border: 1px solid var(--color-accent-dim);
   padding-inline: 16px;
@@ -245,7 +228,7 @@ body:has(.journey) > footer {
   .journey .web-rail {
     padding-bottom: 10px;
   }
-  .journey .web-rail > button:not(.web-expand) {
+  .journey .web-rail > button:first-child {
     padding-inline: 8px;
     letter-spacing: 0;
   }
@@ -279,16 +262,6 @@ body:has(.journey) > footer {
     justify-content: space-between;
     min-height: 48px;
   }
-  .journey .cosmos[data-expanded="true"] .web-tools [aria-label="Travel effect"] {
-    padding-block: 6px;
-  }
-  .journey
-    .cosmos[data-expanded="true"]
-    .web-tools
-    [aria-label="Travel effect"]
-    button:not(.web-pause) {
-    display: flex;
-  }
   .journey .cosmos[data-expanded="true"] .web-tools button {
     font-size: 11px;
     letter-spacing: 0;
@@ -298,13 +271,6 @@ body:has(.journey) > footer {
   }
 }
 @media (max-width: 360px) {
-  .journey
-    .cosmos[data-expanded="true"]
-    .web-tools
-    [aria-label="Travel effect"]
-    button:not(.web-pause) {
-    display: none;
-  }
   .journey .web-tools [aria-label="Filter destinations"] {
     gap: 0;
   }
@@ -324,14 +290,6 @@ body:has(.journey) > footer {
 }
 .journey .web-tools [aria-label="Filter destinations"] button {
   font-size: var(--text-sm);
-}
-@media (min-width: 611px) and (max-width: 1090px) {
-  .journey
-    .web-tools:has([aria-label="Filter destinations"])
-    [aria-label="Travel effect"]
-    button:not(.web-pause) {
-    display: none;
-  }
 }
 @media (max-width: 460px) {
   .journey .web-tools [aria-label="Filter destinations"] {
@@ -364,31 +322,6 @@ body:has(.journey) > footer {
   }
 }
 
-/* Only scene controls live below the map. */
-.travel-caption {
-  font: 500 11px/1.4 var(--font-mono);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-.travel-caption span + span {
-  display: none;
-}
-.journey .cosmos[data-guided="true"] .web-tools {
-  justify-content: flex-start;
-  gap: 28px;
-}
-@media (max-width: 900px) {
-  .travel-caption span:first-child {
-    display: none;
-  }
-  .travel-caption span + span {
-    display: inline;
-  }
-  .journey .cosmos[data-guided="true"] .web-tools {
-    justify-content: space-between;
-    padding-left: var(--pad);
-  }
-}
 @media (max-width: 740px), (max-width: 900px) and (orientation: portrait) {
   .journey .cosmos[data-guided="true"] .web-field {
     min-height: clamp(316px, 91vw, 502px);
@@ -399,18 +332,9 @@ body:has(.journey) > footer {
     font-size: 10px;
   }
 }
-/* Reserve the controls’ final height before hydration and in reduced motion. */
-.journey .cosmos[data-guided="true"] .web-rail:last-child {
-  padding-bottom: 84px;
-}
 /* Keep the index usable if scripts fail. Hide only the changing hint. */
 .journey .cosmos[data-mounted="false"] .web-hint {
   visibility: hidden;
-}
-@media (max-width: 900px) {
-  .journey .cosmos[data-guided="true"] .web-rail:last-child {
-    padding-bottom: 78px;
-  }
 }
 @media (max-width: 480px) and (max-height: 789px) {
   .journey .web-rail {
@@ -418,5 +342,61 @@ body:has(.journey) > footer {
   }
   .journey .web-expand svg {
     display: none;
+  }
+}
+
+/* Keep the hero and its controls in the same viewport without a travel selector. */
+.journey .cosmos[data-guided="true"] .web-rail {
+  padding-right: clamp(280px, 25vw, 426px);
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  gap: clamp(10px, 1.6vw, 24px);
+}
+.journey .web-hint {
+  flex: 1;
+}
+.journey .web-expand {
+  margin-left: auto;
+}
+.journey .web-pause {
+  border-color: var(--color-border-strong);
+}
+.journey .cosmos[data-expanded="true"] .web-tools {
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+@media (max-width: 740px) {
+  .journey .cosmos[data-guided="true"] .web-rail {
+    padding-inline: 13px 112px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .journey .web-rail > button:first-child {
+    flex-shrink: 1;
+    text-wrap: balance;
+  }
+  .journey .cosmos[data-guided="true"] .web-expand {
+    margin-left: 0;
+    font-size: 0;
+    gap: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+  }
+  .journey .cosmos[data-guided="true"] .web-expand svg {
+    display: block;
+  }
+}
+@media (max-width: 399px) {
+  .journey .web-rail > button:first-child span {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .journey .cosmos[data-guided="true"] .web-rail {
+    padding-left: 6px;
+    padding-right: 106px;
+    gap: 4px;
+  }
+  .journey .web-rail > button:first-child {
+    padding-inline: 4px;
+    font-size: 10px;
   }
 }

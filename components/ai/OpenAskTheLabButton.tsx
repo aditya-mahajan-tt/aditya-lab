@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { askLabel } from "@/data/ask";
 import { useLabStore } from "@/lib/store";
+import { GravityDust } from "./GravityDust";
 import { analytics } from "@/lib/analytics/events";
 
 /** The "persistent contact-adjacent entry point" from AI_SPEC.md §6. */
@@ -30,6 +32,7 @@ export function OpenAskTheLabButton() {
 
 // Keep a real destination while React loads, including when scripts are disabled.
 export function AskLauncher() {
+  const home = usePathname() === "/";
   const setOpen = useLabStore((s) => s.setAiOpen);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -48,6 +51,9 @@ export function AskLauncher() {
         <path d="M8 10h8M8 14h5" />
       </svg>
       <span>{askLabel}</span>
+      <span className="ask-gravity" aria-hidden="true">
+        {home && ready && <GravityDust />}
+      </span>
     </>
   );
   if (!ready) {

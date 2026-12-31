@@ -31,9 +31,7 @@ export function CoreStage({
   const paused = useLabStore((s) => s.paused);
   const covered = useLabStore((s) => s.tourOpen || s.aiOpen || s.menuOpen || s.commandPaletteOpen);
   const reduced = useLabStore((s) => s.reducedMotion);
-  const mode = useLabStore((s) => s.transit);
   const setPaused = useLabStore((s) => s.setPaused);
-  const setMode = useLabStore((s) => s.setTransit);
   const guided = !!story && !expanded;
   const points = guided ? story.points : graph.points;
   const filters = story ? hero.sections : hero.filterLabels;
@@ -315,59 +313,34 @@ export function CoreStage({
             {expanded ? hero.close : hero.open}
           </button>
         )}
+        {ready && !reduced && (
+          <button
+            className="web-pause"
+            onClick={() => setPaused(!paused)}
+            aria-label={paused ? hero.play : hero.pause}
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
+              <path d={paused ? "M4 2 15 9 4 16Z" : "M5 3H8V15H5ZM11 3H14V15H11Z"} />
+            </svg>
+          </button>
+        )}
       </div>
-      {ready && (!guided || !reduced) && (
+      {ready && !guided && (
         <div className="web-tools">
-          {guided ? (
-            <span className="travel-caption">
-              <span>{hero.transitions}</span>
-              <span>{hero.tap}</span>
-            </span>
-          ) : (
-            <div role="group" aria-label="Filter destinations">
-              {(Object.entries(filters) as [Filter, string][]).map(([k, label]) => (
-                <button
-                  key={k}
-                  aria-pressed={k === filter}
-                  onClick={() => {
-                    choose(k);
-                    setHover(-1);
-                  }}
-                >
-                  {label} <small>{points.filter((p) => belongsTo(p, k)).length}</small>
-                </button>
-              ))}
-            </div>
-          )}
-          {!reduced && (
-            <div role="group" aria-label="Travel effect">
-              {(Object.keys(hero.modes) as Array<keyof typeof hero.modes>).map((m) => (
-                <button
-                  disabled={paused}
-                  key={m}
-                  aria-pressed={mode === m}
-                  onClick={() => setMode(m)}
-                >
-                  {hero.modes[m]}
-                </button>
-              ))}
+          <div role="group" aria-label="Filter destinations">
+            {(Object.entries(filters) as [Filter, string][]).map(([k, label]) => (
               <button
-                className="web-pause"
-                onClick={() => setPaused(!paused)}
-                aria-label={paused ? hero.play : hero.pause}
+                key={k}
+                aria-pressed={k === filter}
+                onClick={() => {
+                  choose(k);
+                  setHover(-1);
+                }}
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 18 18"
-                  aria-hidden="true"
-                  fill="currentColor"
-                >
-                  <path d={paused ? "M4 2 15 9 4 16Z" : "M5 3H8V15H5ZM11 3H14V15H11Z"} />
-                </svg>
+                {label} <small>{points.filter((p) => belongsTo(p, k)).length}</small>
               </button>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       )}
     </div>

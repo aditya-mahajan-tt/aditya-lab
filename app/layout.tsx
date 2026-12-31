@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { AskLauncher } from "@/components/ai/OpenAskTheLabButton";
 import { AskTheLab } from "@/components/ai/AskTheLab";
 import { Header } from "@/components/layout/Header";
 import { commandIndex } from "@/lib/search";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header commandItems={[...commandIndex,...workflowCommandItems()]} />
         <main id="main">
           <PageTransition>{children}</PageTransition>
+          <AskLauncher />
         </main>
         <Footer />
         <AskTheLab />

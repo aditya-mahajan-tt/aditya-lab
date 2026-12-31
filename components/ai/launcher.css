@@ -1,0 +1,122 @@
+/* The compact control stays reachable on reading pages and the full map. */
+.chat-launcher {
+  position: fixed;
+  z-index: var(--z-sticky);
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-accent);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 32px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 500 var(--text-xs)/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chat-launcher svg {
+  width: 17px;
+  height: 17px;
+}
+.chat-launcher:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.ask-gravity {
+  display: none;
+}
+
+html:has(.chat-launcher) {
+  scroll-padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+/* Anchor the node to the map on short screens so it never covers a star. */
+main:has(.journey) {
+  position: relative;
+  overflow: clip;
+}
+body:has(#stations) {
+  position: relative;
+}
+body:has(#stations) .chat-launcher,
+main:has(.journey) .chat-launcher {
+  position: absolute;
+}
+main:has(.journey [data-guided="true"]) .chat-launcher {
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  width: 240px;
+  height: 88px;
+  justify-content: flex-start;
+  padding: 0 0 0 7px;
+  gap: 7px;
+  font-size: var(--text-sm);
+  border: none;
+  background: transparent;
+}
+main:has(.journey [data-guided="true"]) .chat-launcher span:first-of-type {
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+}
+main:has(.journey [data-guided="true"]) .ask-gravity {
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  right: 68px;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+.ask-gravity::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 120px;
+  top: -60px;
+  left: -90px;
+  background: center / contain no-repeat url("/ask-gravity.webp");
+  transition: transform var(--duration-fast);
+}
+.ask-gravity canvas {
+  position: absolute;
+  right: -65px;
+  bottom: -30px;
+  width: 320px;
+  height: 290px;
+  max-width: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-launcher:is(:hover, :focus-visible) .ask-gravity::after {
+    transform: scale(1.08);
+  }
+}
+@media (max-width: 740px) {
+  main:has(.journey [data-guided="true"]) .chat-launcher {
+    right: max(4px, env(safe-area-inset-right));
+    bottom: calc(13px + env(safe-area-inset-bottom));
+    width: 102px;
+    height: 107px;
+    padding: 0;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 3px;
+    font-size: var(--text-xs);
+    letter-spacing: 0.02em;
+  }
+  main:has(.journey [data-guided="true"]) .chat-launcher svg {
+    width: 14px;
+    height: 14px;
+    margin-bottom: 6px;
+  }
+  main:has(.journey [data-guided="true"]) .ask-gravity {
+    right: 50%;
+    top: 47px;
+    transform: scale(0.78);
+  }
+}

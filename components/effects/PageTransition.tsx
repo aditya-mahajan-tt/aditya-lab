@@ -33,7 +33,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
     sync();
     function navigate(e: MouseEvent) {
       skip();
-      const { paused, quality, transit, tourOpen } = useLabStore.getState();
+      const { paused, quality, tourOpen } = useLabStore.getState();
       if (
         !begin ||
         tourOpen ||
@@ -58,7 +58,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       )
         return;
       try {
-        stop = begin(transit);
+        stop = begin();
       } catch {
         /* Canvas is optional. The link still navigates. */
       }

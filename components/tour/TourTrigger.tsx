@@ -20,7 +20,8 @@ export function TourTrigger() {
       }}
       className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-text-muted hover:text-accent transition-colors duration-[var(--duration-fast)] hover:underline"
     >
-      {tourPrompt.trigger} →
+      {tourPrompt.trigger}
+      <span aria-hidden="true">→</span>
     </button>
   );
 }

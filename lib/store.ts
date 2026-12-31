@@ -1,4 +1,3 @@
-import type { Transit } from "@/data/hero";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -22,9 +21,7 @@ type LabState = {
   webglAvailable: boolean | null;
   reducedMotion: boolean;
   paused: boolean;
-  transit: Transit;
   setPaused: (paused: boolean) => void;
-  setTransit: (transit: Transit) => void;
 
   setActiveSection: (id: string | null) => void;
   setCommandPaletteOpen: (open: boolean) => void;
@@ -52,9 +49,7 @@ export const useLabStore = create<LabState>()(
       webglAvailable: null,
       reducedMotion: false,
       paused: false,
-      transit: "bang",
       setPaused: (paused) => set({ paused }),
-      setTransit: (transit) => set({ transit }),
 
       setActiveSection: (id) => set({ activeSection: id }),
       // The menu overlay, the command palette and Ask the Lab are mutually
