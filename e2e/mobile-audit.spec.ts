@@ -157,6 +157,7 @@ test("the Strategy Wall diagram renders as a real SVG (not a text list) at 375px
   await page.goto("/systems", { waitUntil: "networkidle" });
 
   const strategySection = page.locator("section", { hasText: "Strategy Wall" }).first();
+  await strategySection.getByText(/Strategy Wall · explore/).click();
   const mobileFigure = strategySection.locator("figure svg").last();
   await expect(mobileFigure).toBeVisible();
 

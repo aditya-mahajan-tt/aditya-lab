@@ -18,7 +18,7 @@
  * bottom and back before capture specifically to trigger them first.
  */
 import { chromium } from "@playwright/test";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
 
@@ -57,6 +57,16 @@ const ROUTES = [
   ["404", "/this-route-does-not-exist"],
 ];
 
+// Include prerendered pages even if there is no navigation or sitemap link.
+// Keep the named captures above for stable comparisons across builds.
+const manifest = JSON.parse(readFileSync(join(ROOT, ".next/prerender-manifest.json"), "utf8"));
+for (const [route, entry] of Object.entries(manifest.routes)) {
+  if (route === "/_not-found" || !entry.dataRoute?.endsWith(".rsc")) continue;
+  if (!ROUTES.some(([, path]) => path === route)) {
+    ROUTES.push([route.slice(1).replaceAll("/", "-"), route]);
+  }
+}
+
 const VIEWPORTS = [
   ["375", 375, 812],
   ["768", 768, 1024],
@@ -64,7 +74,7 @@ const VIEWPORTS = [
   ["1920", 1920, 1080],
 ];
 
-rmSync(OUT, { recursive: true, force: true });
+// Overwrite only the named captures. Other review artifacts may share this folder.
 mkdirSync(OUT, { recursive: true });
 
 const server = spawn("npm", ["run", "--silent", "start", "--", "--port", String(PORT)], {
@@ -83,8 +93,12 @@ const browser = await chromium.launch(
 );
 const problems = [];
 
-for (const [vpName, width, height] of VIEWPORTS) {
-  const context = await browser.newContext({ viewport: { width, height } });
+async function capture([vpName, width, height]) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    // A static review should include content that normally fades in on scroll.
+    reducedMotion: process.env.SHOT_REDUCED_MOTION === "1" ? "reduce" : "no-preference",
+  });
   const page = await context.newPage();
 
   page.on("console", (msg) => {
@@ -98,7 +112,10 @@ for (const [vpName, width, height] of VIEWPORTS) {
   page.on("pageerror", (err) => problems.push(`pageerror @ ${page.url()} — ${err.message}`));
 
   for (const [name, route] of ROUTES) {
-    await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+    const response = await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+    if (response?.status() !== (name === "404" ? 404 : 200)) {
+      problems.push(`Unexpected status ${response?.status()} on ${route} @ ${width}px`);
+    }
 
     // body { overflow-x: hidden } (app/globals.css) clips
     // documentElement.scrollWidth to the viewport width, so that check can
@@ -147,15 +164,24 @@ for (const [vpName, width, height] of VIEWPORTS) {
     // Trigger every ScrollTrigger reveal (once:true, so this is permanent
     // for the rest of this page's life) before capturing, then return to
     // the top so the fullPage shot still composes naturally.
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(400);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(100);
+    await page.evaluate(async () => {
+      for (let top = 0; top < document.body.scrollHeight; top += innerHeight * 0.85) {
+        window.scrollTo({ top, behavior: "instant" });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    await page.waitForTimeout(800); // Allow the final 700ms section reveal to settle.
 
     await page.screenshot({ path: join(OUT, `${name}-${vpName}.png`), fullPage: true });
   }
 
   await context.close();
+}
+
+// Limit concurrent captures so the WebGL routes still have time to render.
+for (let i = 0; i < VIEWPORTS.length; i += 2) {
+  await Promise.all(VIEWPORTS.slice(i, i + 2).map(capture));
 }
 
 await browser.close();

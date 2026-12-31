@@ -28,6 +28,7 @@ export const menuItems = [
 ] satisfies NavItem[];
 
 export const systemsSections = [
+  { label: "ORBIT", href: "/systems#workflows-heading", description: "ORBIT Command Centre" },
   {
     label: "AUTOMATION",
     href: "/systems#automation-heading",

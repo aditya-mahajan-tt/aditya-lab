@@ -5,6 +5,7 @@
 @import "../components/ai/launcher.css";
 @import "../components/navigation/chapters.css";
 @import "../components/lab/stations.css";
+@import "../components/ui/editorial.css";
 
 /* ============================================================================
    DESIGN TOKENS — the single source of truth.
@@ -232,7 +233,7 @@ article[data-arrived] {
 @media (min-width: 1024px) {
   .case-section .container-lab > div {
     display: grid;
-    grid-template-columns: minmax(12rem, 25%) minmax(0, 68ch);
+    grid-template-columns: minmax(12rem, 30%) minmax(0, 68ch);
     align-items: baseline;
   }
 }
@@ -293,7 +294,7 @@ article[data-arrived] {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  border: 1px solid var(--color-border);
+  border-block: 1px solid var(--color-border);
   background: var(--color-border);
 }
 
@@ -301,13 +302,13 @@ article[data-arrived] {
   position: relative;
   min-width: 0;
   overflow: hidden;
-  background: var(--color-surface);
+  background: var(--color-bg);
   transition:
     flex-grow var(--duration-medium) var(--ease-in-out-lab),
     background-color var(--duration-fast);
 }
 .shutter-item[data-active="true"] {
-  background: var(--color-surface-raised);
+  background: var(--color-bg);
 }
 
 /* The accent rule: sweeps in from the left on the open strip. */

@@ -66,7 +66,7 @@ export const WorkflowSchema = z
     summary: Fillable,
     why: Fillable,
     principles: z.array(z.object({ title: z.string(), body: Fillable })).min(1),
-    checks: z.array(z.object({ rule: z.string(), prevents: Fillable })).min(1),
+    checks: z.array(z.object({ task: z.string().min(1), rule: z.string(), prevents: Fillable })).min(1),
     integrations: z
       .array(z.object({ name: z.string(), access: z.enum(["reads", "writes", "reads + writes", "runs on"]), note: Fillable }))
       .min(1),

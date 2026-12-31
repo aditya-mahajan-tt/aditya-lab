@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function LogPage() {
   return (
-    <section className="section">
+    <section className="editorial-intro">
       <div className="container-lab">
         <SurveyHeader subject="log">
           <RevealText>

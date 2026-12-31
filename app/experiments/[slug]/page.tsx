@@ -51,16 +51,25 @@ export default async function ExperimentPage({ params }: Params) {
           <Fill value={experiment.summary} />
         </p>
       </ConnectedWeb>
-      <div className="container-lab section">
-        <div className="space-y-12">
-          {sections.map((section) => (
+      <div className="container-lab editorial-intro">
+        <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
+          {sections.map((section, index) => (
             <RevealText key={section.label}>
               <section aria-labelledby={`e-${section.label}`}>
-                <p className="label mb-3">{section.label}</p>
-                <h2 id={`e-${section.label}`} className="sr-only">
-                  {section.label}
+                <h2
+                  id={`e-${section.label}`}
+                  className="editorial-heading mb-4 flex items-baseline gap-3"
+                >
+                  <span className="label text-accent">0{index + 1}</span>
+                  {section.label.charAt(0) + section.label.slice(1).toLowerCase()}
                 </h2>
-                <div className="prose-lab text-[length:var(--text-lg)] text-text-muted">
+                <div
+                  className={
+                    section.label === "RESULT"
+                      ? "prose-lab text-[length:var(--text-lg)]"
+                      : "prose-lab text-text-muted"
+                  }
+                >
                   <Fill value={section.body} as="p" />
                 </div>
               </section>

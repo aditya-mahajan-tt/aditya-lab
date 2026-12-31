@@ -11,12 +11,12 @@ const INSET = 16; // gate hexagon point inset (spec 6.2)
 
 type Kind = WorkflowNode["kind"];
 
-/** Spec 6.2. Shape carries meaning; accent colour appears only for the active node. */
+/** Spec 6.2. Shape and tone distinguish decisions from automated steps. */
 const KIND_STYLE: Record<Kind, { fill: string; stroke: string; dash?: string }> = {
   trigger: { fill: "var(--color-surface)", stroke: "var(--color-border-strong)" },
   step: { fill: "var(--color-surface)", stroke: "var(--color-border)" },
-  gate: { fill: "var(--color-surface)", stroke: "var(--color-border-strong)" },
-  human: { fill: "var(--color-surface)", stroke: "var(--color-border-strong)" },
+  gate: { fill: "var(--color-bg)", stroke: "var(--color-text-muted)" },
+  human: { fill: "var(--color-accent-glow)", stroke: "var(--color-accent-dim)" },
   surface: { fill: "var(--color-surface-raised)", stroke: "var(--color-border-strong)" },
   store: { fill: "var(--color-surface)", stroke: "var(--color-border-strong)", dash: "5 4" },
   end: { fill: "var(--color-bg)", stroke: "var(--color-border)" },

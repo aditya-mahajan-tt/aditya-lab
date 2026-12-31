@@ -172,10 +172,10 @@ test.describe("/systems @workflow-ui", () => {
   });
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("sections are numbered 01-05 with Workflows third and neural-heading intact", async ({ page }) => {
+  test("sections are numbered 01-05 with Workflows second and neural-heading intact", async ({ page }) => {
     await page.goto("/systems");
     const labels = await page.locator("p.label").allTextContents();
-    for (const l of ["01 — SYSTEMS", "02 — AUTOMATION", "03 — WORKFLOWS", "04 — STRATEGY", "05 — CAPABILITY"]) {
+    for (const l of ["01 — SYSTEMS", "02 — WORKFLOWS", "03 — AUTOMATION", "04 — STRATEGY", "05 — CAPABILITY"]) {
       expect(labels, `missing ${l}`).toContain(l);
     }
     await expect(page.locator("#neural-heading")).toHaveCount(1);
@@ -184,11 +184,14 @@ test.describe("/systems @workflow-ui", () => {
   test("Agent Pipeline renders as an h3 under Automation, and ORBIT links to its write-up", async ({ page }) => {
     await page.goto("/systems");
     await expect(page.getByRole("heading", { level: 3, name: "Agent Pipeline" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "ORBIT" })).toBeVisible();
-    const link = page.getByRole("link", { name: /SEE THE DIAGRAM AND WRITE-UP: ORBIT/i });
+    await expect(page.getByRole("heading", { level: 2, name: "ORBIT Command Centre" })).toBeVisible();
+    const link = page.getByRole("link", { name: /Full technical diagram and write-up/i });
     await expect(link).toHaveAttribute("href", "/systems/orbit");
-    // The flowchart itself lives on ORBIT's own page only.
-    await expect(page.getByText("SCHEDULED RUN", { exact: true })).toHaveCount(0);
+    await expect(page.locator(".workflow-field")).toHaveCount(0);
+    await expect(page.getByText("SCHEDULED RUN", {exact:true})).toBeHidden();
+    await page.locator('label[for="orbit-0"]').click();
+    await page.getByText("Daily and weekly reviews", { exact:true }).click();
+    await expect(page.getByText("SCHEDULED RUN", {exact:true})).toBeVisible();
   });
 });
 
@@ -200,6 +203,7 @@ test.describe("/systems/orbit at 1280 @workflow-ui", () => {
 
   test("49 node buttons; focus shows detail; Escape clears; caption stays in view mid-figure", async ({ page }) => {
     await page.goto("/systems/orbit");
+    await page.locator("#technical-flow > summary").click();
     const nodes = page.locator("figure svg [role='button']");
     await expect(nodes).toHaveCount(49);
 
@@ -219,6 +223,7 @@ test.describe("/systems/orbit at 1280 @workflow-ui", () => {
 
   test("Tab walks reading order, not the grid", async ({ page }) => {
     await page.goto("/systems/orbit");
+    await page.locator("#technical-flow > summary").click();
     await page.locator("figure svg [role='button']").first().focus();
     await page.keyboard.press("Tab");
     await expect(page.locator("figure figcaption")).toContainText("Every tap on the dashboard lands in a queue");
@@ -226,6 +231,7 @@ test.describe("/systems/orbit at 1280 @workflow-ui", () => {
 
   test("the skip link is first in the diagram and lands after it", async ({ page }) => {
     await page.goto("/systems/orbit");
+    await page.locator("#technical-flow > summary").click();
     const skip = page.getByRole("link", { name: "Skip the diagram" });
     await skip.focus();
     await expect(skip).toBeVisible();
@@ -235,9 +241,10 @@ test.describe("/systems/orbit at 1280 @workflow-ui", () => {
 
   test("the list sits closed under the diagram and opens", async ({ page }) => {
     await page.goto("/systems/orbit");
-    const details = page.locator("details", { hasText: "READ AS A LIST" });
+    await page.locator("#technical-flow > summary").click();
+    const details = page.locator("#technical-flow details", {hasText:"READ AS A LIST"});
     await expect(details).not.toHaveAttribute("open", "");
-    await details.locator("summary").click();
+    await details.locator(":scope > summary").click();
     await expect(details.getByRole("heading", { level: 3, name: /DAILY CONTROL LOOP/ })).toBeVisible();
   });
 
@@ -266,6 +273,7 @@ test.describe("/systems/orbit at 375 @workflow-ui", () => {
 
   test("no swimlane; four phase headings visible; no horizontal scroll", async ({ page }) => {
     await page.goto("/systems/orbit");
+    await page.locator("#technical-flow > summary").click();
     await expect(page.locator("figure")).toBeHidden();
     for (const label of ["DAILY CONTROL LOOP", "PROJECT INTAKE", "REELS SWEEP", "APPROVED INSTALL"]) {
       await expect(page.getByRole("heading", { level: 3, name: new RegExp(label) })).toBeVisible();
@@ -287,6 +295,7 @@ for (const size of [
 
     test("a node detail from each phase is in the DOM", async ({ page }) => {
       await page.goto("/systems/orbit");
+      await page.locator("#technical-flow > summary").click();
       const text = (await page.locator("body").textContent()) ?? "";
       for (const detail of [
         "Three scheduled agent runs", // A
@@ -311,4 +320,39 @@ test.describe("workflow wiring @workflow-wiring", () => {
     expect(hit?.group).toBe("Projects");
     expect(hit?.label).toBe("ORBIT");
   });
+});
+
+test("the Command Centre explains the handoff and switches tasks without JS", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 375, height: 812 },
+  });
+  try {
+    const page = await context.newPage();
+    for (const route of ["/systems", "/systems/orbit"]) {
+      await page.goto(route);
+      await expect(page.getByRole("heading", { name: "ORBIT Command Centre" })).toBeVisible();
+      await expect(page.getByText(/daily planner and AI tool shortlist/i).first()).toBeVisible();
+      await expect(page.locator(".orbit-flow:visible li")).toHaveCount(4);
+      await expect(page.getByText("Approve a trial?", { exact: true })).toBeVisible();
+      await page.locator('label[for="orbit-0"]').click();
+      await expect(page.getByText("Suggest one priority")).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByText("Choose a trade-off")).toBeVisible();
+    }
+    await page.locator('label[for="checks-2"]').click();
+    await expect(
+      page.locator("#checks-2-panel").getByText("Sandbox only", { exact: true }),
+    ).toBeVisible();
+    await page.locator("summary").filter({ hasText: "Google Calendar" }).click();
+    await expect(
+      page
+        .locator("details[open]")
+        .getByText("Deadlines and sessions for the next 48 hours.", { exact: true }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { timeline } from "@/data/timeline";
 import { LogEntry } from "@/components/log/LogEntry";
-import { cn } from "@/lib/utils/cn";
+
 import type { TimelineEntry } from "@/data/schema";
 
 const TYPES: TimelineEntry["type"][] = ["BUILD", "EXPERIMENT", "STRATEGY", "LEARNING", "LAUNCH"];
@@ -20,19 +20,14 @@ export function LabLog() {
 
   return (
     <div>
-      <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-x-6">
         {(["ALL", ...TYPES] as const).map((type) => (
           <button
             key={type}
             type="button"
             onClick={() => setFilter(type)}
             aria-pressed={filter === type}
-            className={cn(
-              "min-h-11 rounded-sm border px-3 font-mono text-xs uppercase tracking-widest transition-colors duration-[var(--duration-fast)]",
-              filter === type
-                ? "border-accent text-accent"
-                : "border-border text-text-muted hover:border-border-strong hover:text-text",
-            )}
+            className="lab-tab font-mono text-xs tracking-widest"
           >
             {type}
           </button>

@@ -70,19 +70,19 @@ const raw = [
     ],
 
     checks: [
-      { rule: "Chat wins over taps", prevents: "A stale tap on the dashboard overwriting something already agreed in conversation." },
-      { rule: "Deadlines outrank projects", prevents: "A project commitment being proposed on a day when a real deadline falls inside 48 hours." },
-      { rule: "Escalate by count", prevents: "A commitment being quietly rescheduled forever. The second slip is named; the third stops rescheduling until a decision is made." },
-      { rule: "Three active projects", prevents: "The active set growing silently. A fourth needs a trade or a logged override." },
-      { rule: "No reply, no invention", prevents: "A review filling in answers that were never given. It records what it observed and marks the rest as unanswered." },
-      { rule: "Read-only on project repos", prevents: "A scheduled run committing, staging or leaving a lock behind in a working repository." },
-      { rule: "Nothing new, nothing done", prevents: "Unchanged data being reprocessed for no reason." },
-      { rule: "Verify before recommending", prevents: "A tool being shortlisted on the strength of a caption alone." },
-      { rule: "Disambiguate by data", prevents: "The wrong project being picked when several share a name. A real trade-off goes to Aditya instead of being guessed." },
-      { rule: "Sweep never installs", prevents: "Discovery and installation happening in one unattended step." },
-      { rule: "Scan before copy", prevents: "Unreviewed code reaching the machine. A flagged candidate is held with an explanation." },
-      { rule: "Sandbox only", prevents: "A trial tool reaching global configuration. Only the skill folder is copied, its scripts are never run, and the source and commit are recorded." },
-      { rule: "Unreachable means stop", prevents: "A run guessing at data when the laptop or browser cannot be reached." },
+      { task: "Planning", rule: "Chat wins over taps", prevents: "A stale tap on the dashboard overwriting something already agreed in conversation." },
+      { task: "Planning", rule: "Deadlines outrank projects", prevents: "A project commitment being proposed on a day when a real deadline falls inside 48 hours." },
+      { task: "Planning", rule: "Escalate by count", prevents: "A commitment being quietly rescheduled forever. The second slip is named; the third stops rescheduling until a decision is made." },
+      { task: "Projects", rule: "Three active projects", prevents: "The active set growing silently. A fourth needs a trade or a logged override." },
+      { task: "Planning", rule: "No reply, no invention", prevents: "A review filling in answers that were never given. It records what it observed and marks the rest as unanswered." },
+      { task: "Projects", rule: "Read-only on project repos", prevents: "A scheduled run committing, staging or leaving a lock behind in a working repository." },
+      { task: "AI tools", rule: "Nothing new, nothing done", prevents: "Unchanged data being reprocessed for no reason." },
+      { task: "AI tools", rule: "Verify before recommending", prevents: "A tool being shortlisted on the strength of a caption alone." },
+      { task: "Projects", rule: "Disambiguate by data", prevents: "The wrong project being picked when several share a name. A real trade-off goes to Aditya instead of being guessed." },
+      { task: "AI tools", rule: "Sweep never installs", prevents: "Discovery and installation happening in one unattended step." },
+      { task: "AI tools", rule: "Scan before copy", prevents: "Unreviewed code reaching the machine. A flagged candidate is held with an explanation." },
+      { task: "AI tools", rule: "Sandbox only", prevents: "A trial tool reaching global configuration. Only the skill folder is copied, its scripts are never run, and the source and commit are recorded." },
+      { task: "AI tools", rule: "Unreachable means stop", prevents: "A run guessing at data when the laptop or browser cannot be reached." },
     ],
 
     integrations: [
@@ -283,10 +283,3 @@ const raw = [
 ];
 
 export const workflows = z.array(WorkflowSchema).parse(raw);
-
-/**
- * Intro copy for the Workflows section on /systems (spec 7.1). Draft: Aditya
- * reviews it with the rest.
- */
-export const workflowsIntro =
-  "The diagrams above show the shape work takes. This one is a system that runs: scheduled agents, real integrations, and the checks that decide what they are allowed to do.";

@@ -15,9 +15,10 @@ export function ProjectDetail({ project }: { project: Project }) {
   const brief = briefs[project.slug];
   const work = project.kind === "work";
   const isMezzala = project.slug === "mezzala";
+  const paired = !isMezzala && !work && !!brief;
 
   /** The nine-section case study structure. Sections with no content are omitted. */
-  const sections: Array<{ n: string; label: string; body?: string }> = [
+  const sections: Array<{ n: string; label: string; body?: string | string[] }> = [
     { n: "01", label: "CONTEXT", body: project.context },
     { n: "02", label: "PROBLEM", body: project.problem },
     { n: "03", label: "ROLE", body: project.role },
@@ -25,6 +26,7 @@ export function ProjectDetail({ project }: { project: Project }) {
     { n: "05", label: "APPROACH", body: project.approach },
     { n: "06", label: "EXECUTION", body: project.execution },
     { n: "07", label: "OUTCOME", body: project.outcome },
+    { n: "08", label: "LEARNING", body: project.learnings.length ? project.learnings : undefined },
     { n: "09", label: "REFLECTION", body: project.reflection },
   ];
 
@@ -45,7 +47,7 @@ export function ProjectDetail({ project }: { project: Project }) {
               : "mt-5"
           }
         >
-          <div className={isMezzala ? "explainer-intro" : "max-w-[68ch]"}>
+          <div className={isMezzala ? "explainer-intro" : paired ? "lab-pair" : "max-w-[68ch]"}>
             <div>
               <p className="label mb-4">
                 {brief?.role ?? project.subtitle} · {project.year}
@@ -57,8 +59,20 @@ export function ProjectDetail({ project }: { project: Project }) {
             <div>
               {brief && (
                 <>
-                  <h2 className="label mt-7 text-accent">{brief.label}</h2>
-                  <p className="mt-2 text-text-muted">{brief.evidence}</p>
+                  <h2
+                    className={
+                      paired ? "editorial-heading flex items-center gap-3" : "label mt-7 text-accent"
+                    }
+                  >
+                    {paired && (
+                      <span
+                        className="signal-glow size-2 rounded-full bg-accent"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {brief.label}
+                  </h2>
+                  <p className="mt-3 text-text-muted">{brief.evidence}</p>
                 </>
               )}
               <div className="mt-6 flex flex-wrap gap-3">
@@ -174,47 +188,43 @@ export function ProjectDetail({ project }: { project: Project }) {
 
         {sections
           .filter((s) => s.body !== undefined)
-          .map((section) => (
+          .map(({ n, label, body }, index) => (
             <section
-              key={section.n}
-              id={section.label.toLowerCase()}
+              key={n}
+              id={label.toLowerCase()}
               className="case-section border-t border-border py-10"
-              aria-labelledby={`s-${section.n}`}
+              aria-labelledby={`s-${n}`}
             >
               <div className="container-lab">
                 <RevealText>
-                  <p className="label mb-4">{section.label}</p>
-                  <h2 id={`s-${section.n}`} className="sr-only">
-                    {section.label}
+                  <h2 id={`s-${n}`} className="editorial-heading mb-4 flex items-baseline gap-3">
+                    <span className="label text-accent">{String(index + 1).padStart(2, "0")}</span>
+                    {label.charAt(0) + label.slice(1).toLowerCase()}
                   </h2>
-                  <div className="prose-lab text-[length:var(--text-lg)] text-text-muted">
-                    <Fill value={section.body!} as="p" />
+                  <div
+                    className={
+                      label === "OUTCOME" || label === "PROBLEM"
+                        ? "prose-lab text-[length:var(--text-lg)]"
+                        : "prose-lab text-text-muted"
+                    }
+                  >
+                    {Array.isArray(body) ? (
+                      <ul className="space-y-4">
+                        {body.map((text, i) => (
+                          <li className="flex gap-4" key={i}>
+                            <span className="text-accent">—</span>
+                            <Fill value={text} />
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <Fill value={body!} as="p" />
+                    )}
                   </div>
                 </RevealText>
               </div>
             </section>
           ))}
-
-        {project.learnings.length > 0 && (
-          <section className="case-section border-t border-border py-10" aria-labelledby="s-08">
-            <div className="container-lab">
-              <RevealText>
-                <p className="label mb-4">LEARNING</p>
-                <h2 id="s-08" className="sr-only">
-                  Learning
-                </h2>
-                <ul className="prose-lab space-y-4 text-[length:var(--text-lg)] text-text-muted">
-                  {project.learnings.map((l, i) => (
-                    <li key={i} className="flex gap-4">
-                      <span className="text-accent">—</span>
-                      <Fill value={l} />
-                    </li>
-                  ))}
-                </ul>
-              </RevealText>
-            </div>
-          </section>
-        )}
       </details>
       <details suppressHydrationWarning className="case-more border-t border-border">
         <summary className="container-lab flex min-h-16 items-center justify-between py-4 text-[length:var(--text-lg)] hover:text-accent">

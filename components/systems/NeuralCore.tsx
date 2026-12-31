@@ -7,7 +7,6 @@ import { skillGroups } from "@/data/skills";
 import { projectHref } from "@/data/queries";
 import { Fill } from "@/components/ui/Placeholder";
 import { Instrument } from "@/components/cosmos/Instrument";
-import { cn } from "@/lib/utils/cn";
 
 import { capabilityProjects } from "@/data/capabilities";
 export function NeuralCore() {
@@ -27,7 +26,7 @@ export function NeuralCore() {
   const relatedProjects = capabilityProjects(active);
   return (
     <div className="grid items-center gap-6 lg:grid-cols-2">
-      <div className="relative mx-auto w-full max-w-[540px]">
+      <div className="relative mx-auto w-full max-w-[540px] lg:order-last">
         <Instrument subject="neural-core" still />
         <svg
           viewBox="0 0 600 440"
@@ -75,19 +74,18 @@ export function NeuralCore() {
         <p className="prose-lab text-[length:var(--text-lg)] text-text-muted">
           How the five capability groups connect to real work.
         </p>
-        <div role="group" aria-label="Select a capability" className="mt-8 flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Select a capability"
+          className="mt-5 flex flex-wrap gap-x-3 lg:gap-x-5"
+        >
           {skillGroups.map((group) => (
             <button
               key={group.id}
               type="button"
               onClick={() => setActive(group.id)}
               aria-pressed={active === group.id}
-              className={cn(
-                "min-h-11 rounded-sm border px-3 font-mono text-xs uppercase tracking-widest transition-colors duration-[var(--duration-fast)]",
-                active === group.id
-                  ? "border-accent text-accent"
-                  : "border-border text-text-muted hover:border-border-strong hover:text-text",
-              )}
+              className="lab-tab font-mono text-xs uppercase"
             >
               {group.id}
             </button>

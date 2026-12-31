@@ -55,7 +55,7 @@ export function DraggableArtifact() {
   return (
     <div
       ref={boundsRef}
-      className="workflow-field relative h-56 w-full rounded-sm border border-border md:h-72"
+      className="workflow-field relative h-56 w-full border-y border-border md:h-72"
       aria-hidden={!ready}
     >
       <p className="pointer-events-none absolute inset-x-0 top-3 text-center font-mono text-[10px] uppercase tracking-widest text-text-faint">

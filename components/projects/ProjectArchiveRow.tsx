@@ -18,12 +18,15 @@ export function ProjectArchiveRow({ item }: { item: ArchiveItem }) {
       onClick={() => analytics.projectOpen(item.slug)}
       className="group flex flex-col gap-4 py-8 transition-colors hover:bg-surface md:flex-row md:items-baseline md:gap-10"
     >
-      <span className="label md:w-28 md:shrink-0">{item.label}</span>
+      <span className="label md:w-28 md:shrink-0">
+        <span className="mr-3 text-accent">{item.number}</span>
+        {item.label}
+      </span>
 
       <div className="flex-1">
         <h3 className="text-[length:var(--text-xl)]">
           <Fill value={item.title} />
-          {item.subtitle && <span className="text-text-muted"> — {item.subtitle}</span>}
+          {item.subtitle && <span className="label mt-2 block">{item.subtitle}</span>}
         </h3>
         <p className="prose-lab mt-2 text-sm text-text-muted">
           <Fill value={item.summary} />

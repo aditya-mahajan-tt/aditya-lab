@@ -40,7 +40,7 @@ export default function ContactPage() {
   ];
 
   return (
-    <section className="section">
+    <section className="editorial-intro">
       <div className="container-lab">
         <SurveyHeader subject="communication-terminal">
           <RevealText>
@@ -57,9 +57,14 @@ export default function ContactPage() {
           </RevealText>
         </SurveyHeader>
 
-        <ul className="mt-14 divide-y divide-border border-y border-border">
+        <ul className="mt-6 grid gap-x-10 border-y border-border sm:grid-cols-3">
           {links.map((link) => (
-            <li key={link.label}>
+            <li
+              key={link.label}
+              className={
+                link.label === "Email" ? "border-b border-border sm:col-span-3" : undefined
+              }
+            >
               <TrackedLink
                 href={link.url}
                 data-cursor={link.url.startsWith("/") ? "interact" : "open"}
@@ -69,7 +74,7 @@ export default function ContactPage() {
                 <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
                   {link.label}
                   {link.label === "Email" && (
-                    <span className="break-all font-sans text-base normal-case tracking-normal text-text">
+                    <span className="break-all font-sans text-base sm:text-[length:var(--text-xl)] normal-case tracking-normal text-text">
                       {site.email}
                     </span>
                   )}

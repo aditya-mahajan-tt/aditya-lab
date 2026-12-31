@@ -61,3 +61,18 @@ const raw = [
 export const systemDiagrams = z.array(SystemDiagramSchema).parse(raw);
 
 export const getSystemDiagram = (id: string) => systemDiagrams.find((d) => d.id === id);
+
+export const systemsCopy = {
+  title: "How the work actually runs.",
+  intro: "See how I review AI output, plan a launch and choose the tools for a project.",
+  automation: "From paper and phone calls to one shared record.",
+  operations: "Payments, compliance and communication come together in one system. Five agents split the engineering work.",
+  strategy: "Who would book a monsoon offsite?",
+  research: "We used survey responses to group companies by behaviour and decide which offer to make.",
+  offers: [
+    ["Monsoon-Ready Hostel-Lovers", "Founder’s Cabin & Tech Sprints"],
+    ["Deal Hunters", "Weekday flash pricing"],
+    ["Curious but Cautious", "Flexible rebooking during monsoon"],
+  ],
+  skills: "Where I used each skill",
+};
