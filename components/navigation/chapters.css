@@ -183,7 +183,7 @@
 }
 @media (max-width: 375px) {
   .chapter-track {
-    grid-template-columns: 1fr 1fr 1fr 1.15fr 1fr;
+    grid-template-columns: 0.85fr 0.85fr 1.14fr 1.35fr 0.84fr;
     letter-spacing: -0.03em;
   }
   .journey-nav {

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Experiment } from "@/data/schema";
-import { cn } from "@/lib/utils/cn";
+
 import { useScrollReveal } from "@/lib/utils/useScrollReveal";
 import { Fill } from "@/components/ui/Placeholder";
 import { StatusChip } from "@/components/experiments/StatusChip";
@@ -25,17 +25,12 @@ export function StatusFilter({ experiments }: { experiments: Experiment[] }) {
 
   return (
     <>
-      <div role="group" aria-label="Filter by status" className="mt-10 flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter by status" className="mt-10 flex flex-wrap gap-x-6">
         <button
           type="button"
           onClick={() => setActive(ALL)}
           aria-pressed={active === ALL}
-          className={cn(
-            "min-h-11 rounded-sm border px-3 font-mono text-xs uppercase tracking-widest transition-colors duration-[var(--duration-fast)]",
-            active === ALL
-              ? "border-accent text-accent"
-              : "border-border text-text-muted hover:border-border-strong hover:text-text",
-          )}
+          className="lab-tab font-mono text-xs tracking-widest"
         >
           ALL
         </button>
@@ -45,12 +40,7 @@ export function StatusFilter({ experiments }: { experiments: Experiment[] }) {
             type="button"
             onClick={() => setActive(status)}
             aria-pressed={active === status}
-            className={cn(
-              "min-h-11 rounded-sm border px-3 font-mono text-xs uppercase tracking-widest transition-colors duration-[var(--duration-fast)]",
-              active === status
-                ? "border-accent text-accent"
-                : "border-border text-text-muted hover:border-border-strong hover:text-text",
-            )}
+            className="lab-tab font-mono text-xs tracking-widest"
           >
             {status}
           </button>
@@ -61,31 +51,29 @@ export function StatusFilter({ experiments }: { experiments: Experiment[] }) {
         {filtered.length} {filtered.length === 1 ? "EXPERIMENT" : "EXPERIMENTS"}
       </p>
 
-      <ul
-        ref={gridRef}
-        className="mt-6 grid gap-px border border-border bg-border md:[grid-template-columns:repeat(auto-fit,minmax(21rem,1fr))]"
-      >
+      <ul ref={gridRef} className="mt-6 divide-y divide-border border-y border-border">
         {filtered.map((experiment) => (
-          <li key={experiment.slug} className="bg-surface">
+          <li key={experiment.slug}>
             <TrackedLink
               href={`/experiments/${experiment.slug}`}
               data-cursor="view"
               event="experiment_open"
               eventProps={{ slug: experiment.slug }}
-              className="flex h-full flex-col gap-6 p-6 transition-colors hover:bg-surface-raised"
+              className="group grid items-baseline gap-6 py-8 md:grid-cols-[1fr_2fr_auto]"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <span className="label">EXPERIMENT_{experiment.id}</span>
                 <StatusChip status={experiment.status} />
               </div>
               <div>
-                <h2 className="text-[length:var(--text-xl)]">
+                <h2 className="editorial-heading group-hover:text-accent">
                   <Fill value={experiment.title} />
                 </h2>
                 <p className="mt-3 text-sm text-text-muted">
                   <Fill value={experiment.summary} />
                 </p>
               </div>
+              <span className="text-sm text-accent">Explore →</span>
             </TrackedLink>
           </li>
         ))}

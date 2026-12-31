@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function BuildPage() {
   return (
     <>
-      <section className="section">
+      <section className="editorial-intro">
         <div className="container-lab">
           <SurveyHeader subject="workstation">
             <RevealText>
@@ -34,7 +34,7 @@ export default function BuildPage() {
         </div>
       </section>
 
-      <section className="section border-t border-border" aria-labelledby="stack-heading">
+      <section className="lab-band" aria-labelledby="stack-heading">
         <div className="container-lab">
           <RevealText>
             <p className="label mb-4">STACK</p>
@@ -48,7 +48,7 @@ export default function BuildPage() {
         </div>
       </section>
 
-      <section className="section border-t border-border" aria-labelledby="architecture-heading">
+      <section className="lab-band" aria-labelledby="architecture-heading">
         <div className="container-lab">
           <RevealText>
             <p className="label mb-4">ARCHITECTURE</p>
@@ -62,7 +62,7 @@ export default function BuildPage() {
         </div>
       </section>
 
-      <section className="section border-t border-border" aria-labelledby="decisions-heading">
+      <section className="lab-band" aria-labelledby="decisions-heading">
         <div className="container-lab">
           <RevealText>
             <p className="label mb-4">DECISIONS TAKEN</p>
@@ -71,13 +71,13 @@ export default function BuildPage() {
             </h2>
           </RevealText>
 
-          <ol className="mt-12 divide-y divide-border border-y border-border">
+          <ol className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-2">
             {buildMode.decisions.map((decision, i) => (
               <li key={decision.title}>
-                <RevealText className="flex flex-col gap-2 py-6 md:flex-row md:gap-10">
-                  <div className="flex items-baseline gap-4 md:w-64 md:shrink-0">
-                    <span className="label">{String(i + 1).padStart(2, "0")}</span>
-                    <h3 className="font-mono text-sm uppercase tracking-widest text-text">
+                <RevealText className="flex flex-col gap-3">
+                  <div className="flex items-baseline gap-4">
+                    <span className="label text-accent">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="text-[length:var(--text-lg)]">
                       {decision.title}
                     </h3>
                   </div>

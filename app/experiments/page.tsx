@@ -14,7 +14,7 @@ export default function ExperimentsPage() {
   const experiments = getAllExperiments();
 
   return (
-    <section className="section">
+    <section className="editorial-intro">
       <div className="container-lab">
         <SurveyHeader subject="experiment-table">
           <RevealText>

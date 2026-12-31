@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function HiddenExperimentPage() {
   return (
     <section className="section">
-      <div className="container-lab max-w-[var(--container-prose)]">
+      <div className="container-lab lab-pair">
         <RevealText>
           <p className="label mb-4">UNLISTED — NOT IN THE MENU, NOT IN SEARCH</p>
           <h1 className="text-[length:var(--text-3xl)]">You found the hidden room.</h1>
@@ -30,7 +30,7 @@ export default function HiddenExperimentPage() {
         </RevealText>
 
         <RevealText>
-          <div className="mt-14">
+          <div className="py-4">
             <p className="label mb-3">A PHYSICS OBJECT, JUST FOR THIS ROOM</p>
             <p className="prose-lab mb-6 text-sm text-text-muted">
               Drag it, throw it, watch it settle. It exists only here — nothing else on the site

@@ -1,0 +1,108 @@
+.orbit-flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 2rem 0 2.5rem;
+  isolation: isolate;
+}
+.orbit-flow > li {
+  position: relative;
+  text-align: center;
+}
+.orbit-symbol {
+  width: 104px;
+  height: 104px;
+  display: block;
+  margin: 0 auto 0.65rem;
+}
+[data-step="human"] :is(.orbit-symbol, .label) {
+  color: var(--color-accent);
+}
+[data-step="human"] .orbit-symbol {
+  background: radial-gradient(closest-side, var(--color-accent-glow), transparent);
+}
+.orbit-thread {
+  position: absolute;
+  top: 22px;
+  left: calc(50% + 36px);
+  height: 60px;
+  width: calc(100% - 72px);
+  stroke: var(--color-text-muted);
+  z-index: -1;
+}
+.orbit-thread path {
+  vector-effect: non-scaling-stroke;
+}
+.orbit-flow > li:not(:last-child):after {
+  position: absolute;
+  content: "";
+  width: 7px;
+  height: 7px;
+  top: 48px;
+  left: calc(100% - 5px);
+  transform: rotate(45deg);
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+.orbit-pulse {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-pulse {
+    display: block;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 3 105;
+    animation: travel-path var(--duration-medium) linear both;
+  }
+  li:nth-child(2) .orbit-pulse {
+    animation-delay: var(--duration-medium);
+  }
+  li:nth-child(3) .orbit-pulse {
+    animation-delay: calc(2 * var(--duration-medium));
+  }
+  @keyframes travel-path {
+    from {
+      stroke-dashoffset: 4;
+    }
+    to {
+      stroke-dashoffset: -101;
+    }
+  }
+}
+@media (max-width: 767px) {
+  .orbit-flow {
+    display: block;
+    padding: 1.5rem 0;
+  }
+  .orbit-flow > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    text-align: left;
+  }
+  .orbit-flow > li:not(:last-child) {
+    padding-bottom: 1.65rem;
+  }
+  .orbit-symbol {
+    flex: none;
+    width: 66px;
+    height: 66px;
+    margin: 0;
+  }
+  .orbit-flow > li:not(:last-child):after {
+    top: calc(50% + 26px);
+    left: 29px;
+    transform: rotate(135deg);
+  }
+  .orbit-thread {
+    width: 20px;
+    height: calc(100% - 50px);
+    top: 58px;
+    left: 23px;
+  }
+  /* Map the horizontal 300 × 60 thread onto the vertical axis. */
+  .orbit-thread path {
+    transform: matrix(0, 0.2, 5, 0, 0, 0);
+  }
+}

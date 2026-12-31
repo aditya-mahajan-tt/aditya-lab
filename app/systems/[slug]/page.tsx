@@ -1,3 +1,6 @@
+import { PathSelector } from "@/components/ui/PathSelector";
+import { orbitHeading } from "@/data/orbit";
+import { OrbitPaths } from "@/components/systems/OrbitPaths";
 import { ProjectExplainer } from "@/components/projects/ProjectExplainer";
 import { ProjectNavigation } from "@/components/projects/ProjectNavigation";
 import { SurveyHeader } from "@/components/cosmos/SurveyHeader";
@@ -23,7 +26,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const w = getWorkflow(slug);
   if (!w) return {};
   return {
-    title: w.title,
+    title: w.slug === "orbit" ? orbitHeading : w.title,
     description: stripDraftMarker(w.summary),
     alternates: { canonical: `/systems/${w.slug}` },
   };
@@ -34,10 +37,8 @@ function Section({ n, label, children }: { n: string; label: string; children: R
     <section className="border-t border-border py-14" aria-labelledby={`s-${n}`}>
       <div className="container-lab">
         <RevealText>
-          <p className="label mb-4">
-            {n} — {label}
-          </p>
-          <h2 id={`s-${n}`} className="sr-only">
+          <h2 id={`s-${n}`} className="editorial-heading mb-6 flex items-baseline gap-4">
+            <span className="label text-accent">{n}</span>
             {label}
           </h2>
         </RevealText>
@@ -70,7 +71,7 @@ export default async function WorkflowPage({ params }: Params) {
                 WORKFLOW_{w.id} · {w.year}
               </p>
               <h1 className="text-[length:var(--text-3xl)]">
-                <Fill value={w.title} />
+                <Fill value={w.slug === "orbit" ? orbitHeading : w.title} />
               </h1>
               {w.subtitle && (
                 <p className="mt-2 text-[length:var(--text-lg)] text-text-muted">{w.subtitle}</p>
@@ -100,7 +101,7 @@ export default async function WorkflowPage({ params }: Params) {
         </div>
       </header>
 
-      <Section n="01" label="WHY">
+      <Section n="01" label="Why I built it">
         <SurveyHeader subject="strategy-wall">
           <RevealText>
             <p className="prose-lab text-[length:var(--text-lg)] text-text-muted">
@@ -110,55 +111,75 @@ export default async function WorkflowPage({ params }: Params) {
         </SurveyHeader>
       </Section>
 
-      <Section n="02" label="THE FLOW">
-        <div className="mt-2">
+      <Section n="02" label="How it runs">
+        {w.slug === "orbit" && <OrbitPaths workflow={w} />}
+        <details className="lab-disclosure mt-4" id="technical-flow">
+          <summary>Explore all {w.nodes.length} steps and connections</summary>
           <WorkflowDiagram workflow={w} />
-        </div>
+        </details>
       </Section>
 
-      <Section n="03" label="CHECKS">
-        <RevealText>
-          <dl className="divide-y divide-border">
-            {w.checks.map((c) => (
-              <div key={c.rule} className="grid gap-2 py-4 md:grid-cols-[16rem_1fr] md:gap-8">
-                <dt className="font-mono text-sm uppercase tracking-[0.08em] text-text">
-                  {c.rule}
-                </dt>
-                <dd className="prose-lab text-text-muted">
-                  <Fill value={c.prevents} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </RevealText>
+      <Section n="03" label="What the checks prevent">
+        <PathSelector
+          name="checks"
+          legend="Checks by task"
+          options={Array.from(new Set(w.checks.map((c) => c.task)), (task) => ({
+            label: task,
+            content: (
+              <dl className="grid gap-x-12 md:grid-cols-2">
+                {w.checks
+                  .filter((c) => c.task === task)
+                  .map((c) => (
+                    <div
+                      key={c.rule}
+                      className="grid content-start gap-2 border-t border-border py-5"
+                    >
+                      <dt className="text-[length:var(--text-lg)]">{c.rule}</dt>
+                      <dd className="prose-lab text-text-muted">
+                        <Fill value={c.prevents} />
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            ),
+          }))}
+        />
       </Section>
 
-      <Section n="04" label="INTEGRATIONS">
-        <RevealText>
-          <ul className="divide-y divide-border">
-            {w.integrations.map((i) => (
-              <li key={i.name} className="grid gap-2 py-4 md:grid-cols-[16rem_9rem_1fr] md:gap-8">
-                <span className="text-text">{i.name}</span>
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-text-faint">
-                  {i.access}
+      <Section n="04" label={`What ${w.title} can access`}>
+        {Array.from(new Set(w.integrations.map((i) => i.access)), (access) => {
+          const tools = w.integrations.filter((i) => i.access === access);
+          return (
+            <details key={access} className="lab-disclosure border-t border-border py-2">
+              <summary className="w-full">
+                <span className="grid flex-1 items-baseline gap-2 py-2 md:grid-cols-[12rem_1fr]">
+                  <span className="label text-accent">{access}</span>
+                  <span className="text-base text-text">
+                    {tools.map((i) => i.name).join(" · ")}
+                  </span>
                 </span>
-                <span className="prose-lab text-text-muted">
-                  <Fill value={i.note} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </RevealText>
+              </summary>
+              <dl className="grid gap-4 py-4">
+                {tools.map((i) => (
+                  <div key={i.name} className="grid gap-2 md:grid-cols-[12rem_1fr]">
+                    <dt>{i.name}</dt>
+                    <dd className="prose-lab text-text-muted">
+                      <Fill value={i.note} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          );
+        })}
       </Section>
 
-      <Section n="05" label="PRINCIPLES">
+      <Section n="05" label="Design principles">
         <RevealText>
-          <ul className="space-y-6">
+          <ul className="grid gap-x-12 gap-y-8 lg:grid-cols-3">
             {w.principles.map((p) => (
               <li key={p.title}>
-                <h3 className="font-mono text-sm uppercase tracking-[0.08em] text-text">
-                  {p.title}
-                </h3>
+                <h3 className="text-[length:var(--text-lg)]">{p.title}</h3>
                 <p className="prose-lab mt-2 text-text-muted">
                   <Fill value={p.body} />
                 </p>
@@ -168,7 +189,7 @@ export default async function WorkflowPage({ params }: Params) {
         </RevealText>
       </Section>
 
-      <Section n="06" label="LIMITS">
+      <Section n="06" label="Where it stops">
         <RevealText>
           <ul className="prose-lab space-y-4 text-[length:var(--text-lg)] text-text-muted">
             {w.limits.map((l, i) => (
@@ -182,7 +203,7 @@ export default async function WorkflowPage({ params }: Params) {
       </Section>
 
       {w.reflection && (
-        <Section n="07" label="REFLECTION">
+        <Section n="07" label="Reflection">
           <RevealText>
             <p className="prose-lab text-[length:var(--text-lg)] text-text-muted">{w.reflection}</p>
           </RevealText>

@@ -1,3 +1,4 @@
+import { orbitHeading } from "@/data/orbit";
 import type { Project } from "@/data/schema";
 import { briefs, projectPaths, projectGroups } from "@/data/journey";
 import { getAllWorkflows } from "@/data/workflowQueries";
@@ -43,7 +44,7 @@ export function getArchive(): ArchiveItem[] {
     stages: projectPaths[w.slug] ?? [],
     label: w.year,
     href: `/systems/${w.slug}`,
-    title: w.title,
+    title: w.slug === "orbit" ? orbitHeading : w.title,
     subtitle: w.subtitle,
     summary: w.summary,
     category: w.planes.map((plane) => PLANE_CATEGORY[plane]),

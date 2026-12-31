@@ -18,7 +18,7 @@ export default function ResumePage() {
   const ready = filled(site.resumePath);
 
   return (
-    <section className="section">
+    <section className="editorial-intro">
       <div className="container-lab">
         <p className="label mb-4">DOCUMENT</p>
         <h1 className="text-[length:var(--text-3xl)]">Resume</h1>
@@ -30,7 +30,7 @@ export default function ResumePage() {
               download
               prefetch={false} // a file, not a route: prefetching it 404s
               event="resume_click"
-              className="mt-8 inline-flex min-h-11 items-center rounded-sm border border-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-accent transition-colors duration-200 hover:bg-accent hover:text-bg"
+              className="mt-5 inline-flex min-h-11 items-center rounded-sm border border-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-accent transition-colors duration-200 hover:bg-accent hover:text-bg"
             >
               Download PDF ↓
             </TrackedLink>
